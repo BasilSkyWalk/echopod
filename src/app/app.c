@@ -37,7 +37,6 @@
 #include "music_check.h"
 #include "player.h"
 #include "screens/charge_screen.h"
-#include "scrobbler_log.h"
 #include "settings/rocker.h"
 #include "settings_store.h"
 #include "theme_store.h"
@@ -1151,10 +1150,14 @@ void app_release_audio(void)
 {
     if (history_on()) {
         listen_history_note_computer(&app.history, hal_clock_milliseconds());
-        (void)scrobbler_log_write(&app.history, hal_system_version());
     }
     spoken_store_flush(&app.spoken, player_status(&app.player), hal_clock_milliseconds());
     player_release_output(&app.player);
+}
+
+struct ListenHistory *app_history_to_export(void)
+{
+    return history_on() ? &app.history : NULL;
 }
 
 void app_remember_dac_volume(uint8_t level)

@@ -171,8 +171,15 @@ set(ECHO_OVERLAY_IMPORTS
     hal_audio_set_volume
     hal_clock_milliseconds
     hal_display_set_power
+    hal_file_close
+    hal_file_grow
+    hal_file_open
+    hal_file_read
+    hal_file_reserve
+    hal_file_write_at
     hal_input_next_transition
     hal_power_battery
+    hal_system_keep_alive
     hash_update
     i18n_format
     i18n_text
@@ -183,6 +190,8 @@ set(ECHO_OVERLAY_IMPORTS
     library_read_album
     library_read_string
     library_read_track
+    listen_history_decode
+    LISTEN_HISTORY_PATH
     sd_health
     sd_prepare
     sd_read
@@ -290,6 +299,7 @@ add_executable(echo_usb_overlay
     board/usb_dac_session.c
     board/usb_port.c
     board/usb_session.c
+    ${PROJECT_SOURCE_DIR}/src/app/scrobbler_log.c
 )
 set_target_properties(echo_usb_overlay PROPERTIES
     SUFFIX .elf
@@ -298,6 +308,7 @@ set_target_properties(echo_usb_overlay PROPERTIES
 add_dependencies(echo_usb_overlay echo_device)
 target_include_directories(echo_usb_overlay PRIVATE
     board
+    ${PROJECT_SOURCE_DIR}/src/app
     $<TARGET_PROPERTY:echo_app,INTERFACE_INCLUDE_DIRECTORIES>
     $<TARGET_PROPERTY:echo_settings,INTERFACE_INCLUDE_DIRECTORIES>
     $<TARGET_PROPERTY:echo_playback,INTERFACE_INCLUDE_DIRECTORIES>

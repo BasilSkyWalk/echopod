@@ -3512,6 +3512,11 @@ static bool log_after_a_play(bool history_on)
     play_first_album_track();
     wait_ms(40000);
     app_release_audio();
+    struct ListenHistory *history = app_history_to_export();
+    CHECK_EQUAL(history_on, history != NULL);
+    if (history != NULL) {
+        (void)scrobbler_log_write(history, hal_system_version());
+    }
     const char *log = (const char *)fake_hal_file_bytes(SCROBBLER_LOG_PATH, &size);
     static const char HEADER[] = "#AUDIOSCROBBLER/1.1\n#TZ/UTC\n#CLIENT/EchoPod test\n";
     if (log == NULL) {

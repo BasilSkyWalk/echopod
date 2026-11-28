@@ -81,6 +81,10 @@ static const UsbOverlayEntry *load_usb_code(void)
     (void)board_startup_keep();
     const UsbOverlayEntry *entry = board_usb_overlay_load();
     if (entry != NULL && entry->magic == USB_OVERLAY_MAGIC) {
+        struct ListenHistory *history = app_history_to_export();
+        if (history != NULL) {
+            (void)entry->write_scrobbler_log(history, hal_system_version());
+        }
         return entry;
     }
     usb_power_down();

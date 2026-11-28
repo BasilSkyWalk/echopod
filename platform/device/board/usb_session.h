@@ -7,6 +7,8 @@
 #include "hal/system.h"
 #include "usb.h"
 
+struct ListenHistory;
+
 typedef enum UsbSessionEnd {
     USB_SESSION_NO_HOST,
     USB_SESSION_EJECTED,
@@ -41,6 +43,7 @@ typedef struct UsbOverlayEntry {
     uint32_t magic;
     UsbStorageOutcome (*storage)(UsbShared *shared);
     void (*dac)(UsbShared *shared);
+    uint32_t (*write_scrobbler_log)(struct ListenHistory *history, const char *version);
 } UsbOverlayEntry;
 
 bool usb_session_listen(void);

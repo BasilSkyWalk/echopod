@@ -13,7 +13,10 @@ const char *app_screen_title(void);
 int app_screen_depth(void);
 void app_show_notice(const char *title, const char *message);
 void app_wake(void);
+struct ListenHistory;
+
 void app_release_audio(void);
+struct ListenHistory *app_history_to_export(void);
 void app_remember_dac_volume(uint8_t level);
 
 typedef enum AppDacKey {

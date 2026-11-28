@@ -22,7 +22,7 @@ add_library(echo_app STATIC
     library_store.c
     listen_history.c
     player.c
-    scrobbler_log.c
+    $<$<NOT:$<BOOL:${CMAKE_CROSSCOMPILING}>>:scrobbler_log.c>
     settings_screens.c
     settings_store.c
     theme_assets.c
