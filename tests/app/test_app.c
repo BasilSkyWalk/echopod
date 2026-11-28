@@ -505,6 +505,9 @@ static void now_playing_keys_control_the_player(void)
     tap(KEY_PLAY);
     CHECK_EQUAL(PLAYER_PAUSED, app_player_status().state);
     hold(KEY_VOLUME_UP);
+    CHECK_EQUAL(PLAYER_PAUSED, app_player_status().state);
+    CHECK(playing_path_is(HELLS_BELLS_PATH));
+    tap(KEY_PLAY);
     CHECK(playing_path_is(SHOOT_TO_THRILL_PATH));
     CHECK_EQUAL(volume + 1, fake_hal_audio_volume());
     hold(KEY_VOLUME_DOWN);

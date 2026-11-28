@@ -144,6 +144,36 @@ static void skipping_forward_plays_the_next_track(void)
     CHECK_EQUAL(SHOOT_TO_THRILL, player_status(started).track);
 }
 
+static void skipping_while_paused_stays_paused_on_the_next_track(void)
+{
+    Player *started = playing(0);
+    player_toggle_pause(started);
+    player_skip(started, 1);
+    PlayerStatus status = player_status(started);
+    CHECK_EQUAL(PLAYER_PAUSED, status.state);
+    CHECK_EQUAL(SHOOT_TO_THRILL, status.track);
+    CHECK_EQUAL(0, status.position_ms);
+    CHECK_EQUAL(1, fake_hal_audio_play_count());
+    player_toggle_pause(started);
+    CHECK_EQUAL(PLAYER_PLAYING, player_status(started).state);
+    CHECK(path_is(fake_hal_audio_playing_path(), SHOOT_TO_THRILL_PATH));
+    CHECK_EQUAL(2, fake_hal_audio_play_count());
+}
+
+static void skipping_back_while_paused_stays_paused(void)
+{
+    Player *started = playing(1);
+    player_toggle_pause(started);
+    fake_hal_audio_set_position(EARLY_IN_TRACK_MS);
+    player_skip(started, -1);
+    CHECK_EQUAL(PLAYER_PAUSED, player_status(started).state);
+    CHECK_EQUAL(HELLS_BELLS, player_status(started).track);
+    player_skip(started, 1);
+    CHECK_EQUAL(PLAYER_PAUSED, player_status(started).state);
+    CHECK_EQUAL(SHOOT_TO_THRILL, player_status(started).track);
+    CHECK_EQUAL(1, fake_hal_audio_play_count());
+}
+
 static void skipping_back_early_plays_the_previous_track(void)
 {
     Player *started = playing(1);
@@ -603,6 +633,8 @@ int main(void)
         TEST_CASE(repeat_one_queues_the_same_track),
         TEST_CASE(repeat_all_wraps_back_to_the_first_track),
         TEST_CASE(skipping_forward_plays_the_next_track),
+        TEST_CASE(skipping_while_paused_stays_paused_on_the_next_track),
+        TEST_CASE(skipping_back_while_paused_stays_paused),
         TEST_CASE(skipping_back_early_plays_the_previous_track),
         TEST_CASE(skipping_back_late_restarts_the_track),
         TEST_CASE(skipping_back_from_the_first_track_restarts_it),

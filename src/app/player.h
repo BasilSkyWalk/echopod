@@ -57,6 +57,7 @@ typedef struct Player {
     PlayerState state;
     bool has_track;
     bool loaded;
+    bool cueing;
     uint16_t track;
     uint32_t paused_position_ms;
     uint32_t token_counter;

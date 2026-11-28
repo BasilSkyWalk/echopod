@@ -159,6 +159,14 @@ static bool start_current(Player *player, uint32_t start_ms)
     player->track = track;
     player->has_track = true;
     player->current_token = new_token(player);
+    if (player->cueing) {
+        player->loaded = false;
+        player->has_next = false;
+        player->paused_position_ms = start_ms;
+        player->state = PLAYER_PAUSED;
+        save_later(player);
+        return true;
+    }
     player->loaded = hal_audio_play(path, start_ms, player->current_token);
     if (!player->loaded) {
         player->refusal = hal_audio_refusal();
@@ -247,6 +255,7 @@ void player_init(Player *player, const Library *library)
     player->shuffle = SHUFFLE_OFF;
     player->volume = PLAYER_DEFAULT_VOLUME;
     player->has_track = false;
+    player->cueing = false;
     player->track = 0;
     player->token_counter = 0;
     player->current_token = 0;
@@ -359,7 +368,10 @@ void player_skip(Player *player, int direction)
         return;
     }
     bool wrap = direction > 0 ? player->repeat != REPEAT_OFF : player->repeat == REPEAT_ALL;
-    if (!move_and_start(player, direction, wrap) && direction < 0) {
+    player->cueing = player->state == PLAYER_PAUSED;
+    bool moved = move_and_start(player, direction, wrap);
+    player->cueing = false;
+    if (!moved && direction < 0) {
         restart_track(player);
     }
 }
