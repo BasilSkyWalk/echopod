@@ -9,7 +9,7 @@ Read `docs/known-issues.md` before you install. EchoPod has been tested on one p
 ## Which players
 
 - **Echo Mini 8 GB: supported.** Its FiiO update file is called `HIFIECnn.IMG`.
-- **Echo Mini 512 MB: supported from 0.14.0, and new.** Its FiiO update file is called `MINIVnnn.IMG`, so download `MINIV898.IMG` instead: the same firmware under the name that model installs. Wherever this guide says `HIFIEC90.IMG`, read `MINIV898.IMG`. It has run on two 512 MB players, both owned by contributors (see `docs/known-issues.md`).
+- **Echo Mini 512 MB: supported from 0.14.0, and new.** Its FiiO update file is called `MINIVnnn.IMG`, so download `MINIV898.IMG` instead: the same firmware under the name that model installs. Wherever this guide says `HIFIEC90.IMG`, read `MINIV898.IMG`. 0.14.0 has run on two 512 MB players, owned by people who tested it (see `docs/known-issues.md`).
 
 Each model ignores the other's file. If you're not sure which you have, look at the size of the ECHO MINI drive on a computer: about 500 MB or less on the 512 MB model, several GB on the 8 GB one.
 
@@ -332,7 +332,7 @@ The player keeps a log of the songs you play in `/.echo/history.bin` on the card
 4. Eject both drives. The player checks the file (this takes a while) and shows "Installing FiiO firmware", then "FiiO firmware installed".
 5. Unplug, take the microSD card out, hold Power to turn the player off, and switch it on. FiiO's firmware starts, shows "Updating" once more for a minute or two while it installs the same file, and deletes it.
 
-**On the 512 MB model** the two file names swap: download FiiO's firmware for the 512 MB Echo Mini, delete `MINIV898.IMG`, and copy FiiO's `MINIVnnn.IMG` (for example `MINIV400.IMG`); EchoPod refuses the 8 GB model's `HIFIECnn.IMG` there. Nobody has gone back this way on a 512 MB player yet. The way back that has been used on that model is maskrom (`docs/device-recovery.md`).
+**On the 512 MB model** the two file names swap: download FiiO's firmware for the 512 MB Echo Mini, delete `MINIV898.IMG`, and copy FiiO's `MINIVnnn.IMG` (for example `MINIV400.IMG`); EchoPod refuses the 8 GB model's `HIFIECnn.IMG` there. This has been done on one 512 MB player with FiiO's `MINIV400.IMG`, and EchoPod installed again from FiiO's firmware afterwards.
 
 ## If something goes wrong
 
