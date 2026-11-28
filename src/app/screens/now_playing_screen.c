@@ -9,6 +9,7 @@
 #include "hal/audio.h"
 #include "hal/storage.h"
 #include "hal/system.h"
+#include "settings/rocker.h"
 #include "settings/settings.h"
 #include "theme_store.h"
 #include "ui/backdrop.h"
@@ -194,7 +195,8 @@ NowPlayingControls now_playing_controls_of(const uint8_t *options)
         return (NowPlayingControls){0};
     }
     return (NowPlayingControls){.rocker = options[OPTION_ROCKER],
-                                .menu_skips = options[OPTION_MENU_KEY] == MENU_KEY_NEXT};
+                                .menu_skips = options[OPTION_MENU_KEY] == MENU_KEY_NEXT,
+                                .volume_turned = rocker_turns_volume(options[OPTION_VOLUME_KEYS])};
 }
 
 static NowPlayingCommand rocker_command(KeyGesture gesture, NowPlayingControls controls, bool up)
@@ -222,6 +224,7 @@ NowPlayingCommand now_playing_command_for(KeyEvent event, bool scrubbing)
 NowPlayingCommand now_playing_command_with(KeyEvent event, bool scrubbing,
                                            NowPlayingControls controls)
 {
+    event.key = rocker_key(event.key, controls.volume_turned);
     if (scrubbing) {
         return scrub_command_for(event);
     }

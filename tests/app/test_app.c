@@ -776,6 +776,55 @@ static void dac_keys_follow_the_swap_setting(void)
     app_dac_keys_stop();
 }
 
+static void choose_swap(int volume_keys)
+{
+    open_setting(SETTINGS_BUTTONS, BUTTONS_SWAP_ROW);
+    CHECK(title_is("Swap volume buttons"));
+    move_down(volume_keys);
+    tap(KEY_PLAY);
+}
+
+static void volume_only_swaps_the_volume_and_keeps_the_lists(void)
+{
+    start_app_with_library();
+    choose_swap(VOLUME_KEYS_VOLUME_ONLY);
+    app_dac_keys_start();
+    CHECK_EQUAL(APP_DAC_KEY_VOLUME_DOWN, dac_tap(KEY_VOLUME_UP));
+    CHECK_EQUAL(APP_DAC_KEY_VOLUME_UP, dac_tap(KEY_VOLUME_DOWN));
+    app_dac_keys_stop();
+    tap(KEY_VOLUME_UP);
+    tap(KEY_PLAY);
+    CHECK(title_is("Menu button"));
+}
+
+static void lists_only_swaps_the_lists_and_keeps_the_volume(void)
+{
+    start_app_with_library();
+    choose_swap(VOLUME_KEYS_LISTS_ONLY);
+    app_dac_keys_start();
+    CHECK_EQUAL(APP_DAC_KEY_VOLUME_UP, dac_tap(KEY_VOLUME_UP));
+    CHECK_EQUAL(APP_DAC_KEY_VOLUME_DOWN, dac_tap(KEY_VOLUME_DOWN));
+    app_dac_keys_stop();
+    tap(KEY_VOLUME_UP);
+    tap(KEY_PLAY);
+    CHECK(title_is("Volume buttons"));
+}
+
+static void volume_only_in_a_swapping_portrait_raises_the_volume_from_the_top(void)
+{
+    start_app_with_library();
+    choose_swap(VOLUME_KEYS_VOLUME_ONLY);
+    restart_app();
+    choose_orientation(swapping_portrait());
+    app_dac_keys_start();
+    CHECK_EQUAL(APP_DAC_KEY_VOLUME_UP, dac_tap(KEY_VOLUME_UP));
+    CHECK_EQUAL(APP_DAC_KEY_VOLUME_DOWN, dac_tap(KEY_VOLUME_DOWN));
+    app_dac_keys_stop();
+    tap(KEY_VOLUME_DOWN);
+    tap(KEY_PLAY);
+    CHECK(title_is("Animations"));
+}
+
 static void dac_keys_turn_around_in_a_swapping_portrait(void)
 {
     start_app_with_library();
@@ -4274,6 +4323,9 @@ int main(void)
         TEST_CASE(a_clock_record_written_over_usb_sets_the_clock),
         TEST_CASE(dac_keys_follow_the_swap_setting),
         TEST_CASE(dac_keys_turn_around_in_a_swapping_portrait),
+        TEST_CASE(volume_only_swaps_the_volume_and_keeps_the_lists),
+        TEST_CASE(lists_only_swaps_the_lists_and_keeps_the_volume),
+        TEST_CASE(volume_only_in_a_swapping_portrait_raises_the_volume_from_the_top),
         TEST_CASE(dac_keys_skip_on_a_held_rocker_and_play_pause_on_play),
         TEST_CASE(dac_keys_keep_changing_the_volume_when_held_right_after_a_tap),
         TEST_CASE(dac_keys_leave_on_a_long_back_press_and_then_serve_the_screens_again),

@@ -325,8 +325,9 @@ static Key oriented_key(HalKeyTransition transition)
 {
     if (transition.pressed) {
         const Settings *settings = &app.settings.settings;
-        app.rocker_swapped[transition.key] = rocker_swapped_in(settings->orientation) !=
-                                             (settings->options[OPTION_VOLUME_KEYS] != 0);
+        app.rocker_swapped[transition.key] =
+            rocker_swapped_in(settings->orientation) !=
+            rocker_swaps_lists(settings->options[OPTION_VOLUME_KEYS]);
     }
     return rocker_key(transition.key, app.rocker_swapped[transition.key]);
 }

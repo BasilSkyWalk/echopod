@@ -20,3 +20,13 @@ Key rocker_key(Key key, bool swapped)
     }
     return key;
 }
+
+bool rocker_swaps_lists(uint8_t volume_keys)
+{
+    return volume_keys == VOLUME_KEYS_SWAPPED || volume_keys == VOLUME_KEYS_LISTS_ONLY;
+}
+
+bool rocker_turns_volume(uint8_t volume_keys)
+{
+    return volume_keys == VOLUME_KEYS_VOLUME_ONLY || volume_keys == VOLUME_KEYS_LISTS_ONLY;
+}

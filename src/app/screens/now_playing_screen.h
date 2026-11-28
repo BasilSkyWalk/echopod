@@ -48,6 +48,7 @@ typedef enum NowPlayingCommand {
 typedef struct NowPlayingControls {
     uint8_t rocker;
     bool menu_skips;
+    bool volume_turned;
     bool volume_shown;
 } NowPlayingControls;
 

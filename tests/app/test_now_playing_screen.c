@@ -251,6 +251,15 @@ static void the_menu_button_can_skip_to_the_next_track(void)
     CHECK_EQUAL(NOW_PLAYING_EQUALIZER, controlled(KEY_MENU, KEY_GESTURE_LONG_PRESS, controls));
 }
 
+static void a_turned_rocker_swaps_volume_skip_and_scrub(void)
+{
+    NowPlayingControls controls = {.rocker = ROCKER_VOLUME_SKIP, .volume_turned = true};
+    CHECK_EQUAL(NOW_PLAYING_VOLUME_DOWN, controlled(KEY_VOLUME_UP, KEY_GESTURE_PRESS, controls));
+    CHECK_EQUAL(NOW_PLAYING_NEXT, controlled(KEY_VOLUME_DOWN, KEY_GESTURE_LONG_PRESS, controls));
+    KeyEvent forward = {.key = KEY_VOLUME_DOWN, .gesture = KEY_GESTURE_PRESS};
+    CHECK_EQUAL(NOW_PLAYING_SCRUB_FORWARD, now_playing_command_with(forward, true, controls));
+}
+
 static void controls_follow_the_saved_options(void)
 {
     uint8_t options[SETTINGS_OPTION_COUNT] = {0};
@@ -259,6 +268,11 @@ static void controls_follow_the_saved_options(void)
     NowPlayingControls controls = now_playing_controls_of(options);
     CHECK_EQUAL(ROCKER_VOLUME_SEEK, controls.rocker);
     CHECK(controls.menu_skips);
+    CHECK(!controls.volume_turned);
+    options[OPTION_VOLUME_KEYS] = VOLUME_KEYS_LISTS_ONLY;
+    CHECK(now_playing_controls_of(options).volume_turned);
+    options[OPTION_VOLUME_KEYS] = VOLUME_KEYS_SWAPPED;
+    CHECK(!now_playing_controls_of(options).volume_turned);
     CHECK(!now_playing_controls_of(NULL).menu_skips);
 }
 
@@ -267,6 +281,7 @@ int main(void)
     static const TestCase cases[] = {
         TEST_CASE(the_detail_line_shows_the_chapter_of_a_book_with_chapters),
         TEST_CASE(tap_skip_hold_volume_swaps_the_rocker_gestures),
+        TEST_CASE(a_turned_rocker_swaps_volume_skip_and_scrub),
         TEST_CASE(hold_to_seek_moves_within_the_track),
         TEST_CASE(holding_while_the_volume_shows_keeps_changing_it),
         TEST_CASE(the_menu_button_can_skip_to_the_next_track),
