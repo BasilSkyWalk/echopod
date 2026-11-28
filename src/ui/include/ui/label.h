@@ -10,6 +10,11 @@ typedef struct LabelFit {
     bool ellipsis;
 } LabelFit;
 
+typedef struct LabelRow {
+    size_t byte_count;
+    int width;
+} LabelRow;
+
 typedef struct Label {
     Rect area;
     const char *text;
@@ -21,6 +26,7 @@ typedef struct Marquee {
 } Marquee;
 
 LabelFit label_fit(const Font *font, const char *text, int max_width);
+LabelRow label_wrap(const Font *font, const char *text, int max_width);
 int label_baseline(const Font *font, Rect area);
 Rect label_centered_area(const Font *font, Rect bounds, const char *text);
 void label_draw(Canvas *canvas, TextStyle style, Label label);

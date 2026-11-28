@@ -51,6 +51,32 @@ static void a_width_too_small_for_any_character_keeps_only_the_ellipsis(void)
     CHECK(fit.ellipsis);
 }
 
+static void wrapping_keeps_a_row_that_fits_whole(void)
+{
+    LabelRow row = label_wrap(&TINY_FONT, "AB", 7);
+    CHECK_EQUAL(2, row.byte_count);
+    CHECK_EQUAL(7, row.width);
+}
+
+static void wrapping_breaks_at_the_last_space_that_fits(void)
+{
+    LabelRow row = label_wrap(&TINY_FONT, "AB AB", 12);
+    CHECK_EQUAL(2, row.byte_count);
+    CHECK_EQUAL(7, row.width);
+    row = label_wrap(&TINY_FONT, "AB AB", 8);
+    CHECK_EQUAL(2, row.byte_count);
+}
+
+static void a_word_wider_than_the_row_is_broken_between_characters(void)
+{
+    LabelRow row = label_wrap(&TINY_FONT, "AAA", 9);
+    CHECK_EQUAL(2, row.byte_count);
+    CHECK_EQUAL(8, row.width);
+    row = label_wrap(&TINY_FONT, "AB", 2);
+    CHECK_EQUAL(1, row.byte_count);
+    CHECK_EQUAL(4, row.width);
+}
+
 static void the_baseline_centres_the_line_in_its_area(void)
 {
     CHECK_EQUAL(4, label_baseline(&TINY_FONT, (Rect){0, 0, 10, 7}));
@@ -106,6 +132,9 @@ int main(void)
         TEST_CASE(text_too_wide_is_cut_to_make_room_for_the_ellipsis),
         TEST_CASE(the_cut_never_splits_a_character),
         TEST_CASE(a_width_too_small_for_any_character_keeps_only_the_ellipsis),
+        TEST_CASE(wrapping_keeps_a_row_that_fits_whole),
+        TEST_CASE(wrapping_breaks_at_the_last_space_that_fits),
+        TEST_CASE(a_word_wider_than_the_row_is_broken_between_characters),
         TEST_CASE(the_baseline_centres_the_line_in_its_area),
         TEST_CASE(a_label_never_paints_outside_its_area),
         TEST_CASE(a_scrolling_label_shifts_its_text_and_repeats_it),

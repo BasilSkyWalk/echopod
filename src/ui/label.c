@@ -32,6 +32,24 @@ LabelFit label_fit(const Font *font, const char *text, int max_width)
     return (LabelFit){.byte_count = (size_t)(cursor - text), .ellipsis = false};
 }
 
+LabelRow label_wrap(const Font *font, const char *text, int max_width)
+{
+    LabelRow row = {0, 0};
+    LabelRow before_space = {0, 0};
+    const char *cursor = text;
+    for (uint32_t codepoint = utf8_next(&cursor); codepoint != 0; codepoint = utf8_next(&cursor)) {
+        int advance = advance_of(font, codepoint);
+        if (row.width + advance > max_width && row.byte_count > 0) {
+            return before_space.byte_count > 0 ? before_space : row;
+        }
+        if (codepoint == ' ') {
+            before_space = row;
+        }
+        row = (LabelRow){(size_t)(cursor - text), row.width + advance};
+    }
+    return row;
+}
+
 int label_baseline(const Font *font, Rect area)
 {
     int top = area.y + (area.height - font_line_height(font)) / 2;

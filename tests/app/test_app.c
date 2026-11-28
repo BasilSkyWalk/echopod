@@ -3061,6 +3061,55 @@ static void lyrics_in_capitals_are_found_and_the_setting_hides_them(void)
     CHECK(app_now_playing_lyric() == NULL);
 }
 
+static const uint8_t LONG_LYRICS[] =
+    "[00:00.50]First line\n[00:01.00]\n"
+    "[00:02.00]A much longer line of lyrics that cannot fit on one row of the screen at all\n"
+    "[00:03.00]Fourth\n[00:04.00]Fifth\n[00:05.00]Sixth\n[00:06.00]Seventh\n[00:07.00]Eighth\n";
+
+static void the_playing_row_of_up_next_opens_and_closes_the_lyrics_page(void)
+{
+    start_app_with_library();
+    fake_hal_add_file("/AC DC/Back In Black/1-01 - Hells Bells.lrc", LONG_LYRICS,
+                      sizeof LONG_LYRICS - 1);
+    play_first_album_track();
+    CHECK(!app_now_playing_shows_lyrics_page());
+    tap(KEY_MENU);
+    CHECK(title_is("Up Next"));
+    tap(KEY_PLAY);
+    CHECK(title_is("Now Playing"));
+    CHECK(app_now_playing_shows_lyrics_page());
+    for (uint32_t position = 0; position < 9000; position += 500) {
+        fake_hal_audio_set_position(position);
+        wait_ms(20);
+    }
+    hold(KEY_PLAY);
+    CHECK(!app_now_playing_shows_lyrics_page());
+    tap(KEY_BACK);
+    CHECK(app_now_playing_shows_lyrics_page());
+    tap(KEY_BACK);
+    CHECK(title_is("Now Playing"));
+    CHECK(!app_now_playing_shows_lyrics_page());
+    tap(KEY_MENU);
+    tap(KEY_PLAY);
+    CHECK(app_now_playing_shows_lyrics_page());
+    hold_back();
+    CHECK(title_is("EchoPod"));
+    tap(KEY_MENU);
+    CHECK(title_is("Now Playing"));
+    CHECK(!app_now_playing_shows_lyrics_page());
+}
+
+static void without_lyrics_the_playing_row_only_closes_up_next(void)
+{
+    start_app_with_library();
+    play_first_album_track();
+    tap(KEY_MENU);
+    CHECK(title_is("Up Next"));
+    tap(KEY_PLAY);
+    CHECK(title_is("Now Playing"));
+    CHECK(!app_now_playing_shows_lyrics_page());
+}
+
 static void a_track_without_lyrics_shows_none(void)
 {
     start_app_with_library();
@@ -4326,6 +4375,8 @@ int main(void)
         TEST_CASE(synced_lyrics_beside_a_track_follow_its_position),
         TEST_CASE(lyrics_in_capitals_are_found_and_the_setting_hides_them),
         TEST_CASE(a_track_without_lyrics_shows_none),
+        TEST_CASE(the_playing_row_of_up_next_opens_and_closes_the_lyrics_page),
+        TEST_CASE(without_lyrics_the_playing_row_only_closes_up_next),
         TEST_CASE(the_standard_now_playing_keeps_its_pixels),
         TEST_CASE(the_cassette_and_turntable_frames_keep_their_pixels_in_every_state),
         TEST_CASE(a_playing_face_changes_pixels_a_tick_later_and_a_paused_one_does_not),

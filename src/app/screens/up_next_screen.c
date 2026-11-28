@@ -124,6 +124,12 @@ static const char *state_text(const Player *player)
     return i18n_text(player->state == PLAYER_PLAYING ? STR_BT_PLAYING : STR_MENU_PAUSED);
 }
 
+static bool lyrics_ready(const UpNextScreen *up_next)
+{
+    return up_next->config.now_playing != NULL &&
+           now_playing_has_lyrics(up_next->config.now_playing);
+}
+
 static void load_chapter_row(UpNextScreen *up_next, int row, int index)
 {
     const Player *player = up_next->config.player;
@@ -160,7 +166,8 @@ static void load_row(UpNextScreen *up_next, int row, int index, QueueWalk *walk)
     library_read_string(library, track.title, label, UP_NEXT_LABEL_CAPACITY);
     if (index == 0) {
         StringBuilder builder = string_builder_make(detail, UP_NEXT_DETAIL_CAPACITY);
-        string_builder_append(&builder, state_text(up_next->config.player));
+        string_builder_append(&builder, lyrics_ready(up_next) ? i18n_text(STR_SETTINGS_LYRICS)
+                                                              : state_text(up_next->config.player));
         return;
     }
     LibraryGroup artist;
@@ -223,6 +230,9 @@ static ScreenAction select_row(void *context, int index)
     }
     switch (kind_of(up_next, index)) {
     case ROW_PLAYING:
+        if (lyrics_ready(up_next)) {
+            now_playing_toggle_lyrics(up_next->config.now_playing);
+        }
         break;
     case ROW_ADDED:
         player_jump_to_up_next(player, (uint16_t)(index - 1));

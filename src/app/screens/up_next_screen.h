@@ -4,6 +4,7 @@
 
 #include "library/library.h"
 #include "player.h"
+#include "screens/now_playing_screen.h"
 #include "ui/list_view.h"
 #include "ui/screen.h"
 #include "ui/theme.h"
@@ -19,6 +20,7 @@ typedef struct UpNextConfig {
     const Library *library;
     const Theme *theme;
     Player *player;
+    NowPlayingScreen *now_playing;
 } UpNextConfig;
 
 typedef struct UpNextScreen {

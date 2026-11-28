@@ -1580,6 +1580,11 @@ const char *app_now_playing_lyric(void)
     return now_playing_lyric(&app.screens.now_playing);
 }
 
+bool app_now_playing_shows_lyrics_page(void)
+{
+    return app.screens.now_playing.lyrics_view && now_playing_has_lyrics(&app.screens.now_playing);
+}
+
 const char *app_toast_text(void)
 {
     return app.toast.visible ? app.toast.text : NULL;

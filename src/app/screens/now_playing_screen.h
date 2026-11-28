@@ -99,6 +99,7 @@ typedef struct NowPlayingScreen {
     char artist[NOW_PLAYING_TEXT_CAPACITY];
     char album[NOW_PLAYING_TEXT_CAPACITY];
     NowPlayingLyrics lyrics;
+    bool lyrics_view;
 } NowPlayingScreen;
 
 NowPlayingCommand now_playing_command_for(KeyEvent event, bool scrubbing);
@@ -117,6 +118,8 @@ int now_playing_volume_width(uint8_t volume, int width);
 const char *now_playing_lyric(const NowPlayingScreen *now_playing);
 const ThemeColors *now_playing_face_colors(const NowPlayingScreen *now_playing);
 void now_playing_follow(NowPlayingScreen *now_playing, uint32_t now_ms);
+bool now_playing_has_lyrics(const NowPlayingScreen *now_playing);
+void now_playing_toggle_lyrics(NowPlayingScreen *now_playing);
 bool now_playing_draw_home(const NowPlayingScreen *now_playing, const NowPlayingHome *home,
                            Canvas *canvas);
 const ThemeColors *now_playing_home_colors(void);
