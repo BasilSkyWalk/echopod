@@ -27,9 +27,17 @@ typedef struct VorbisKey {
 } VorbisKey;
 
 static const VorbisKey KEYS[] = {
-    {"title", TAG_TITLE},     {"artist", TAG_ARTIST},     {"albumartist", TAG_ALBUM_ARTIST},
-    {"album", TAG_ALBUM},     {"genre", TAG_GENRE},       {"date", TAG_DATE},
-    {"discnumber", TAG_DISC}, {"tracknumber", TAG_TRACK}, {"albumversion", TAG_ALBUM_VERSION},
+    {"title", TAG_TITLE},
+    {"artist", TAG_ARTIST},
+    {"albumartist", TAG_ALBUM_ARTIST},
+    {"album", TAG_ALBUM},
+    {"genre", TAG_GENRE},
+    {"date", TAG_DATE},
+    {"discnumber", TAG_DISC},
+    {"tracknumber", TAG_TRACK},
+    {"albumversion", TAG_ALBUM_VERSION},
+    {"replaygain_track_gain", TAG_TRACK_GAIN},
+    {"replaygain_album_gain", TAG_ALBUM_GAIN},
 };
 
 static const char PICTURE_KEY[] = "metadata_block_picture";

@@ -86,6 +86,7 @@ typedef enum SettingOption {
     OPTION_STATUS_BAR,
     OPTION_POWER_ON,
     OPTION_NOW_PLAYING_FACE,
+    OPTION_REPLAY_GAIN,
     SETTINGS_OPTION_COUNT
 } SettingOption;
 
@@ -166,6 +167,13 @@ enum {
 enum {
     POWER_ON_PRESS,
     POWER_ON_HOLD
+};
+
+enum {
+    REPLAY_GAIN_OFF,
+    REPLAY_GAIN_TRACK,
+    REPLAY_GAIN_ALBUM,
+    REPLAY_GAIN_COUNT
 };
 
 enum {

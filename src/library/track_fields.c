@@ -191,6 +191,36 @@ static void fill_names(const TrackTags *tags, BuilderTrack *track)
     track->genre = chosen(tags->text[TAG_GENRE], UNKNOWN_GENRE);
 }
 
+bool track_fields_gain(const char *text, int8_t *half_db)
+{
+    const char *cursor = text;
+    bool negative = *cursor == '-';
+    if (*cursor == '-' || *cursor == '+') {
+        cursor++;
+    }
+    uint32_t whole = 0;
+    bool digits = false;
+    for (; *cursor >= '0' && *cursor <= '9'; cursor++) {
+        whole = whole < 1000 ? whole * 10 + (uint32_t)(*cursor - '0') : whole;
+        digits = true;
+    }
+    uint32_t hundredths = whole * 100;
+    if (*cursor == '.') {
+        cursor++;
+        for (uint32_t scale = 10; *cursor >= '0' && *cursor <= '9'; cursor++, scale /= 10) {
+            hundredths += (uint32_t)(*cursor - '0') * scale;
+            digits = true;
+        }
+    }
+    if (!digits) {
+        return false;
+    }
+    uint32_t half = (hundredths + 25) / 50;
+    half = half > INT8_MAX ? INT8_MAX : half;
+    *half_db = (int8_t)(negative ? -(int32_t)half : (int32_t)half);
+    return true;
+}
+
 void track_fields_from_tags(const char *path, const TrackTags *tags, TrackFields *fields)
 {
     size_t name_length = 0;
@@ -221,4 +251,8 @@ void track_fields_from_tags(const char *path, const TrackTags *tags, TrackFields
     track->number = capped(number != 0 ? number : prefix.number);
     track->duration_ms = tags->duration_ms;
     track->chapters = tags->chapters > UINT8_MAX ? UINT8_MAX : (uint8_t)tags->chapters;
+    track->track_gain = 0;
+    track->album_gain = 0;
+    (void)track_fields_gain(tags->text[TAG_TRACK_GAIN], &track->track_gain);
+    track->album_gain_known = track_fields_gain(tags->text[TAG_ALBUM_GAIN], &track->album_gain);
 }

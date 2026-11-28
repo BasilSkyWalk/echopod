@@ -110,6 +110,18 @@ bool tag_same_text_folded(const char *text, uint32_t length, const char *wanted)
     return index == length && wanted[index] == '\0';
 }
 
+TagField tag_user_field(const char *text, uint32_t length)
+{
+    static const char *const NAMES[] = {"albumversion", "replaygain_track_gain",
+                                        "replaygain_album_gain"};
+    for (uint32_t index = 0; index < sizeof NAMES / sizeof NAMES[0]; index++) {
+        if (tag_same_text_folded(text, length, NAMES[index])) {
+            return (TagField)(TAG_ALBUM_VERSION + index);
+        }
+    }
+    return TAG_FIELD_COUNT;
+}
+
 void tag_mark_present(TagReader *reader, TagField field)
 {
     reader->present[field] = true;

@@ -704,6 +704,28 @@ int fake_hal_audio_output(void)
     return (int)fake.audio.output;
 }
 
+static HalReplayGain replay_mode;
+static int replay_track;
+static int replay_album;
+static bool replay_album_known;
+
+void hal_audio_set_replay_gain_mode(HalReplayGain mode)
+{
+    replay_mode = mode;
+}
+
+void hal_audio_set_replay_gain(int8_t track_half_db, int8_t album_half_db, bool album_known)
+{
+    replay_track = track_half_db;
+    replay_album = album_half_db;
+    replay_album_known = album_known;
+}
+
+FakeReplayGain fake_hal_audio_replay_gain(void)
+{
+    return (FakeReplayGain){replay_mode, replay_track, replay_album, replay_album_known};
+}
+
 static HalAudioBluetoothLevel bluetooth_level;
 
 void hal_audio_set_bluetooth_level(HalAudioBluetoothLevel level)

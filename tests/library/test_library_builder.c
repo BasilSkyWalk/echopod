@@ -206,7 +206,7 @@ static char *next_field(char **cursor)
 
 static BuilderTrack parse_track(char **cursor)
 {
-    BuilderTrack parsed;
+    BuilderTrack parsed = {0};
     parsed.path = next_field(cursor);
     parsed.title = next_field(cursor);
     parsed.artist = next_field(cursor);
@@ -572,6 +572,38 @@ static void a_books_chapter_count_reaches_its_track_record(void)
     free(opened.built.output.bytes);
 }
 
+static void replay_gains_reach_the_track_and_album_records(void)
+{
+    BuilderTrack tracks[] = {
+        track("Band/Album/01 - One.flac", "One", "Band", "Band", "Album", "Rock", 2000, 1),
+        track("Band/Album/02 - Two.flac", "Two", "Band", "Band", "Album", "Rock", 2000, 2),
+        track("Band/Other/01 - Three.flac", "Three", "Band", "Band", "Other", "Rock", 2001, 1),
+    };
+    tracks[0].track_gain = -15;
+    tracks[0].album_gain = -12;
+    tracks[0].album_gain_known = true;
+    tracks[1].track_gain = 6;
+    tracks[1].album_gain = -12;
+    tracks[1].album_gain_known = true;
+    tracks[2].track_gain = -3;
+    Opened opened;
+    build_tracks(tracks, sizeof tracks / sizeof tracks[0], &opened);
+    LibraryTrack track_record;
+    CHECK(library_read_track(&opened.library, 0, &track_record));
+    CHECK_EQUAL(-15, track_record.replay_gain);
+    CHECK(library_read_track(&opened.library, 1, &track_record));
+    CHECK_EQUAL(6, track_record.replay_gain);
+    CHECK(library_read_track(&opened.library, 2, &track_record));
+    CHECK_EQUAL(-3, track_record.replay_gain);
+    CHECK_EQUAL(0, track_record.chapters);
+    LibraryAlbum album;
+    CHECK(library_read_album(&opened.library, 0, &album));
+    CHECK_EQUAL((uint8_t)-12, album.replay_gain);
+    CHECK(library_read_album(&opened.library, 1, &album));
+    CHECK_EQUAL(LIBRARY_NONE, album.replay_gain);
+    free(opened.built.output.bytes);
+}
+
 static void a_featured_artist_stays_with_the_album(void)
 {
     const BuilderTrack tracks[] = {
@@ -744,6 +776,7 @@ int main(void)
         TEST_CASE(a_library_bigger_than_its_room_writes_nothing),
         TEST_CASE(an_empty_library_still_writes_a_valid_header),
         TEST_CASE(a_books_chapter_count_reaches_its_track_record),
+        TEST_CASE(replay_gains_reach_the_track_and_album_records),
         TEST_CASE(a_featured_artist_stays_with_the_album),
         TEST_CASE(a_tie_goes_to_the_artist_first_in_order),
         TEST_CASE(tagged_album_artists_and_other_folders_keep_their_albums),

@@ -17,4 +17,5 @@ typedef struct TrackFields {
 
 uint32_t track_fields_number(const char *text);
 uint32_t track_fields_year(const char *text);
+bool track_fields_gain(const char *text, int8_t *half_db);
 void track_fields_from_tags(const char *path, const TrackTags *tags, TrackFields *fields);

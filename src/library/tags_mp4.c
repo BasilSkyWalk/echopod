@@ -204,26 +204,32 @@ static void read_cover(TagReader *reader, const Atom *data)
     }
 }
 
-static bool named_album_version(const TagReader *reader, const Atom *item_atom)
+static TagField named_field(const TagReader *reader, const Atom *item_atom)
 {
     Atom name;
-    char text[16];
+    char text[24];
     if (!find_child(reader, item_atom, 0, "name", &name) || name.end - name.body < 4 ||
         name.end - name.body - 4 > sizeof text) {
-        return false;
+        return TAG_FIELD_COUNT;
     }
     uint32_t length = name.end - name.body - 4;
-    return tag_read(reader, name.body + 4, text, length) &&
-           tag_same_text_folded(text, length, "albumversion");
+    return tag_read(reader, name.body + 4, text, length) ? tag_user_field(text, length)
+                                                         : TAG_FIELD_COUNT;
 }
 
 static void read_item(TagReader *reader, const Atom *item_atom, const Atom *genre_fallback)
 {
     const Mp4Item *item = item_for(item_atom->type);
     bool cover = tag_same_text(item_atom->type, 4, "covr");
-    if ((item == NULL && !cover && genre_fallback == NULL) ||
-        (item != NULL && item->field == TAG_ALBUM_VERSION &&
-         !named_album_version(reader, item_atom))) {
+    Mp4Item named = {"----", TAG_FIELD_COUNT, false};
+    if (item != NULL && item->field == TAG_ALBUM_VERSION) {
+        named.field = named_field(reader, item_atom);
+        item = named.field == TAG_FIELD_COUNT ? NULL : &named;
+        if (item == NULL) {
+            return;
+        }
+    }
+    if (item == NULL && !cover && genre_fallback == NULL) {
         return;
     }
     uint32_t cursor = item_atom->body;

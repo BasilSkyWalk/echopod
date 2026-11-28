@@ -287,9 +287,14 @@ void builder_row_encode(const TrackRow *row, uint8_t *bytes)
     bytes[40] = row->disc;
     bytes[41] = row->number;
     bytes[42] =
-        (uint8_t)(row->spoken * BUILDER_ROW_SPOKEN_BIT | row->guessed * BUILDER_ROW_GUESSED_BIT);
+        (uint8_t)(row->spoken * BUILDER_ROW_SPOKEN_BIT | row->guessed * BUILDER_ROW_GUESSED_BIT |
+                  row->album_gain_known * BUILDER_ROW_ALBUM_GAIN_BIT);
     bytes[43] = row->chapters;
     builder_put32(bytes + 44, row->duration_ms);
+    bytes[48] = (uint8_t)row->track_gain;
+    bytes[49] = (uint8_t)row->album_gain;
+    bytes[50] = 0;
+    bytes[51] = 0;
 }
 
 void builder_row_decode(const uint8_t *bytes, TrackRow *row)
@@ -304,8 +309,11 @@ void builder_row_decode(const uint8_t *bytes, TrackRow *row)
     row->number = bytes[41];
     row->spoken = (bytes[42] & BUILDER_ROW_SPOKEN_BIT) != 0;
     row->guessed = (bytes[42] & BUILDER_ROW_GUESSED_BIT) != 0;
+    row->album_gain_known = (bytes[42] & BUILDER_ROW_ALBUM_GAIN_BIT) != 0;
     row->chapters = bytes[43];
     row->duration_ms = builder_get32(bytes + 44);
+    row->track_gain = (int8_t)bytes[48];
+    row->album_gain = (int8_t)bytes[49];
 }
 
 void builder_folder_encode(const FolderRow *row, uint8_t *bytes)

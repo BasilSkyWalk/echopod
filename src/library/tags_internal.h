@@ -51,6 +51,7 @@ uint32_t tag_be32(const uint8_t *bytes);
 uint64_t tag_be64(const uint8_t *bytes);
 bool tag_same_text(const char *text, uint32_t length, const char *wanted);
 bool tag_same_text_folded(const char *text, uint32_t length, const char *wanted);
+TagField tag_user_field(const char *text, uint32_t length);
 void tag_mark_present(TagReader *reader, TagField field);
 void tag_decode(char *out, const uint8_t *text, uint32_t length, TagEncoding encoding);
 void tag_offer(TagReader *reader, TagField field, const uint8_t *text, uint32_t length,

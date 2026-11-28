@@ -309,6 +309,9 @@ BuilderResult library_builder_add_track(LibraryBuilder *builder, const BuilderTr
                     .spoken = spoken_kind_of(track->path) != SPOKEN_NONE,
                     .guessed = track->album_artist_guessed ? 1 : 0,
                     .chapters = track->chapters,
+                    .album_gain_known = track->album_gain_known ? 1 : 0,
+                    .track_gain = track->track_gain,
+                    .album_gain = track->album_gain,
                     .duration_ms = track->duration_ms};
     const char *texts[BUILDER_FIELDS - 1] = {track->title, track->artist, track->album_artist,
                                              track->album, track->genre};

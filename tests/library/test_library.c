@@ -111,7 +111,7 @@ static void albums_decode_every_field(void)
     CHECK_EQUAL(2001, album.year);
     CHECK_EQUAL(2, album.first_track);
     CHECK_EQUAL(2, album.track_count);
-    CHECK_EQUAL(LIBRARY_NONE, album.cover);
+    CHECK_EQUAL(LIBRARY_NONE, album.replay_gain);
 }
 
 static void groups_link_to_their_albums(void)

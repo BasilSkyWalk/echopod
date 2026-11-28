@@ -55,6 +55,7 @@ enum {
     SETTINGS_SLEEP_INDEX = 4,
     SETTINGS_FIRST_GROUP_INDEX = 5,
     SOUND_GAIN_ROW = 0,
+    SOUND_REPLAY_GAIN_ROW = 5,
     DISPLAY_THEME_ROW = 0,
     DISPLAY_ACCENT_ROW = 1,
     DISPLAY_HIGHLIGHT_ROW = 2,
@@ -2557,6 +2558,22 @@ static void back_leaves_a_setting_then_its_group_then_settings(void)
     CHECK(title_is("EchoPod"));
 }
 
+static void the_replay_gain_setting_reaches_the_audio_driver(void)
+{
+    start_app_with_library();
+    CHECK_EQUAL(HAL_REPLAY_GAIN_OFF, fake_hal_audio_replay_gain().mode);
+    open_setting(SETTINGS_SOUND, SOUND_REPLAY_GAIN_ROW);
+    CHECK(title_is("ReplayGain"));
+    move_down(REPLAY_GAIN_ALBUM);
+    tap(KEY_PLAY);
+    CHECK_EQUAL(HAL_REPLAY_GAIN_ALBUM, fake_hal_audio_replay_gain().mode);
+    Settings settings;
+    CHECK(saved_settings(&settings));
+    CHECK_EQUAL(REPLAY_GAIN_ALBUM, settings.options[OPTION_REPLAY_GAIN]);
+    restart_app();
+    CHECK_EQUAL(HAL_REPLAY_GAIN_ALBUM, fake_hal_audio_replay_gain().mode);
+}
+
 static void settings_and_its_groups_keep_their_selected_rows(void)
 {
     start_app_with_library();
@@ -4352,6 +4369,7 @@ int main(void)
         TEST_CASE(set_now_opens_the_date_and_time_at_the_build_date),
         TEST_CASE(a_new_firmware_does_not_ask_when_the_clock_is_set),
         TEST_CASE(back_leaves_a_setting_then_its_group_then_settings),
+        TEST_CASE(the_replay_gain_setting_reaches_the_audio_driver),
         TEST_CASE(settings_and_its_groups_keep_their_selected_rows),
         TEST_CASE(holding_menu_opens_settings_once),
         TEST_CASE(the_light_theme_lightens_the_screens_and_keeps_the_accent),

@@ -109,6 +109,10 @@ static uint8_t stream_hardware_value;
 static void (*stream_service)(void);
 static bool volume_set;
 static bool bluetooth_louder;
+static HalReplayGain replay_mode;
+static int8_t replay_track;
+static int8_t replay_album;
+static bool replay_album_known;
 static HalAudioOutput output_setting;
 static uint32_t last_jack_poll_ms;
 static HalAudioStats stats;
@@ -742,7 +746,11 @@ static uint8_t hardware_volume_value(void)
     if (stream_service != NULL) {
         return stream_hardware_value;
     }
-    return dac_volume_value(volume_level, output_curve());
+    int gain = replay_mode == HAL_REPLAY_GAIN_OFF                           ? 0
+               : replay_mode == HAL_REPLAY_GAIN_ALBUM && replay_album_known ? replay_album
+                                                                            : replay_track;
+    DacCurve curve = output_curve();
+    return dac_volume_with_gain(dac_volume_value(volume_level, curve), gain, curve);
 }
 
 static void apply_volume(void)
@@ -762,6 +770,20 @@ void hal_audio_set_volume(uint8_t level)
 void hal_audio_set_gain(HalAudioGain gain)
 {
     dac_path_set_gain(gain == HAL_AUDIO_GAIN_HIGH);
+}
+
+void hal_audio_set_replay_gain_mode(HalReplayGain mode)
+{
+    replay_mode = mode;
+    apply_volume();
+}
+
+void hal_audio_set_replay_gain(int8_t track_half_db, int8_t album_half_db, bool album_known)
+{
+    replay_track = track_half_db;
+    replay_album = album_half_db;
+    replay_album_known = album_known;
+    apply_volume();
 }
 
 void hal_audio_set_bluetooth_level(HalAudioBluetoothLevel level)

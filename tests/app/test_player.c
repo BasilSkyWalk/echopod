@@ -136,6 +136,18 @@ static void repeat_all_wraps_back_to_the_first_track(void)
     CHECK(path_is(fake_hal_audio_queued_path(), HELLS_BELLS_PATH));
 }
 
+static void starting_a_track_hands_its_replay_gain_to_the_audio_driver(void)
+{
+    hal_audio_set_replay_gain(9, 9, true);
+    Player *started = playing(0);
+    FakeReplayGain gain = fake_hal_audio_replay_gain();
+    CHECK_EQUAL(0, gain.track);
+    CHECK(!gain.album_known);
+    hal_audio_set_replay_gain(9, 9, true);
+    player_skip(started, 1);
+    CHECK_EQUAL(0, fake_hal_audio_replay_gain().track);
+}
+
 static void skipping_forward_plays_the_next_track(void)
 {
     Player *started = playing(0);
@@ -633,6 +645,7 @@ int main(void)
         TEST_CASE(repeat_one_queues_the_same_track),
         TEST_CASE(repeat_all_wraps_back_to_the_first_track),
         TEST_CASE(skipping_forward_plays_the_next_track),
+        TEST_CASE(starting_a_track_hands_its_replay_gain_to_the_audio_driver),
         TEST_CASE(skipping_while_paused_stays_paused_on_the_next_track),
         TEST_CASE(skipping_back_while_paused_stays_paused),
         TEST_CASE(skipping_back_early_plays_the_previous_track),

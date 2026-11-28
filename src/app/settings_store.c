@@ -95,6 +95,7 @@ void settings_store_apply_hardware(const Settings *settings)
                                           BLUETOOTH_LEVEL_LOUDER
                                       ? HAL_AUDIO_BLUETOOTH_LOUDER
                                       : HAL_AUDIO_BLUETOOTH_STANDARD);
+    hal_audio_set_replay_gain_mode((HalReplayGain)settings->options[OPTION_REPLAY_GAIN]);
     hal_system_set_usb_mode(HAL_USB_MODES[settings->usb_mode]);
     hal_system_set_dac_volume(settings->dac_volume);
     hal_system_set_usb_prompt(settings->options[OPTION_USB_PROMPT] == USB_PROMPT_ON);

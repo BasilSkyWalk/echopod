@@ -297,12 +297,12 @@ static void read_text_frame(TagReader *reader, const Frame *frame, const FrameNa
         uint32_t end = value_end(data, 1, length, width);
         char description[TRACK_TAG_TEXT_CAPACITY];
         decode_value(description, data + 1, end - 1, data[0]);
-        if (end + width > length ||
-            !tag_same_text_folded(description, length_of(description), "albumversion")) {
+        TagField field = tag_user_field(description, length_of(description));
+        if (end + width > length || field == TAG_FIELD_COUNT) {
             return;
         }
         data[end + width - 1] = data[0];
-        for_each_value(reader, name->field, data + end + width - 1, length - (end + width - 1),
+        for_each_value(reader, field, data + end + width - 1, length - (end + width - 1),
                        offer_value, tag);
         return;
     }

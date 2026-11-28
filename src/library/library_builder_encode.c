@@ -351,7 +351,7 @@ static bool write_tracks(Encode *encode)
         put_u32(writer, row.duration_ms);
         put_byte(writer, row.disc);
         put_byte(writer, row.number);
-        put_u16(writer, row.chapters);
+        put_u16(writer, (uint16_t)(row.chapters | (uint8_t)row.track_gain << 8));
     }
     return true;
 }
@@ -371,7 +371,12 @@ static bool write_albums(Encode *encode)
         put_u16(writer, builder_get16(record + 10));
         put_u16(writer, builder_get16(record + 12));
         put_u16(writer, builder_get16(record + 14));
-        put_u16(writer, BUILDER_NONE);
+        TrackRow first;
+        if (!builder_read_row(&encode->prepared->rows, encode->state,
+                              encode->final_tracks[builder_get16(record + 12)], &first)) {
+            return false;
+        }
+        put_u16(writer, first.album_gain_known ? (uint8_t)first.album_gain : BUILDER_NONE);
     }
     return true;
 }

@@ -66,6 +66,20 @@ class TagParsingTest(unittest.TestCase):
         track = library_index.track_from_tags("A/B/01 - x.flac", {"albumversion": ["Live"]}, 1.0)
         self.assertEqual("B", track.album)
 
+    def test_replay_gains_become_half_decibels_like_the_players(self):
+        cases = {"-7.89 dB": -16, "+2.24 dB": 4, "2.25": 5, "-.5 dB": -1, "0.00 dB": 0,
+                 "-99.999 dB": -127, "": None, "dB": None, "-.": None}
+        for text, half_db in cases.items():
+            self.assertEqual(half_db, library_index.parse_gain(text), text)
+
+    def test_replay_gains_reach_the_track(self):
+        track = library_index.track_from_tags("A/B/01 - x.flac",
+                                              {"replaygain_track_gain": ["-3.10 dB"],
+                                               "replaygain_album_gain": ["-4.00 dB"]}, 1.0)
+        self.assertEqual((-6, -8), (track.track_gain, track.album_gain))
+        track = library_index.track_from_tags("A/B/01 - x.flac", {}, 1.0)
+        self.assertEqual((0, None), (track.track_gain, track.album_gain))
+
     def test_numbers_take_the_leading_integer(self):
         self.assertEqual(1, library_index.parse_number("1/10"))
         self.assertEqual(7, library_index.parse_number("07"))

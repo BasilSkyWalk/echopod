@@ -70,7 +70,7 @@ EchoPod is early firmware made by one person and tested on one player. It comes 
 
 ## Not there yet
 
-- No ReplayGain. Lyrics come only from `.lrc` files next to the song (UTF-8, up to 3 KB of text and 160 lines); lyrics inside the music file aren't read.
+- ReplayGain is new and hasn't been heard on a player yet: it needs a library rescan after updating, reads only `REPLAYGAIN_*` values (not Opus `R128_*` or WMA), and between gapless songs in Track mode the new level can start a moment early. Lyrics come only from `.lrc` files next to the song (UTF-8, up to 3 KB of text and 160 lines); lyrics inside the music file aren't read.
 - The equalizer is off for 176.4 and 192 kHz tracks and in USB DAC mode. Turning it on or off while a FLAC or ALAC track plays takes effect on the second core from the next track; until then the main core does the work, so on 88.2/96 kHz tracks the screen can be less smooth for the rest of that track.
 - Bluetooth pairing with a PIN or a six-digit number, LDAC or other codecs, and DSD/DSF files aren't supported. What is known about each so far is in `docs/research.md`.
 - Bluetooth has been tested with one pair of headphones (OnePlus Buds 3). While music goes to Bluetooth the player can't read the headphone jack: pause, plug wired headphones in and press Play to switch.

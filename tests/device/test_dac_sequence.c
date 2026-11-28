@@ -366,6 +366,17 @@ static void volume_levels_map_onto_the_pcm_volume_scale(void)
     CHECK_EQUAL(0x02, dac_volume_value(80, DAC_CURVE_SINGLE_ENDED));
 }
 
+static void replay_gain_moves_the_volume_but_never_past_the_top(void)
+{
+    CHECK_EQUAL(0x6E, dac_volume_with_gain(0x5E, -16, DAC_CURVE_SINGLE_ENDED));
+    CHECK_EQUAL(0x5A, dac_volume_with_gain(0x5E, 4, DAC_CURVE_SINGLE_ENDED));
+    CHECK_EQUAL(0x5E, dac_volume_with_gain(0x5E, 0, DAC_CURVE_SINGLE_ENDED));
+    CHECK_EQUAL(0x02, dac_volume_with_gain(0x05, 10, DAC_CURVE_SINGLE_ENDED));
+    CHECK_EQUAL(0x02, dac_volume_with_gain(0x02, 10, DAC_CURVE_SINGLE_ENDED));
+    CHECK_EQUAL(0xFE, dac_volume_with_gain(0xF0, -40, DAC_CURVE_SINGLE_ENDED));
+    CHECK_EQUAL(0xFF, dac_volume_with_gain(0xFF, 10, DAC_CURVE_SINGLE_ENDED));
+}
+
 static void the_balanced_curve_sits_three_units_lower(void)
 {
     CHECK_EQUAL(0xFF, dac_volume_value(0, DAC_CURVE_BALANCED));
@@ -452,6 +463,7 @@ int main(void)
         TEST_CASE(setting_the_volume_writes_both_pcm_volume_registers),
         TEST_CASE(the_gain_setting_writes_the_headphone_gain_register),
         TEST_CASE(volume_levels_map_onto_the_pcm_volume_scale),
+        TEST_CASE(replay_gain_moves_the_volume_but_never_past_the_top),
         TEST_CASE(the_balanced_curve_sits_three_units_lower),
         TEST_CASE(the_quietest_steps_start_at_stock_s_floor_and_rise_smoothly),
         TEST_CASE(the_bluetooth_curve_sits_thirteen_units_below_single_ended),

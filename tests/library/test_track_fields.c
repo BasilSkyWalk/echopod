@@ -126,6 +126,44 @@ static void an_album_version_follows_the_album_title(void)
     CHECK_EQUAL(0, strcmp("Folder", fields.track.album));
 }
 
+static void replay_gains_become_half_decibels(void)
+{
+    int8_t gain = 99;
+    CHECK(track_fields_gain("-7.89 dB", &gain));
+    CHECK_EQUAL(-16, gain);
+    CHECK(track_fields_gain("+2.24 dB", &gain));
+    CHECK_EQUAL(4, gain);
+    CHECK(track_fields_gain("2.25", &gain));
+    CHECK_EQUAL(5, gain);
+    CHECK(track_fields_gain("-.5 dB", &gain));
+    CHECK_EQUAL(-1, gain);
+    CHECK(track_fields_gain("0.00 dB", &gain));
+    CHECK_EQUAL(0, gain);
+    CHECK(track_fields_gain("-99.999 dB", &gain));
+    CHECK_EQUAL(-127, gain);
+    gain = 7;
+    CHECK(!track_fields_gain("", &gain));
+    CHECK(!track_fields_gain("dB", &gain));
+    CHECK(!track_fields_gain("-.", &gain));
+    CHECK_EQUAL(7, gain);
+}
+
+static void replay_gains_come_from_the_tags(void)
+{
+    TrackTags tags = empty_tags();
+    static TrackFields fields;
+    strcpy(tags.text[TAG_TRACK_GAIN], "-3.10 dB");
+    strcpy(tags.text[TAG_ALBUM_GAIN], "-4.00 dB");
+    track_fields_from_tags("a/b/c.flac", &tags, &fields);
+    CHECK_EQUAL(-6, fields.track.track_gain);
+    CHECK_EQUAL(-8, fields.track.album_gain);
+    CHECK(fields.track.album_gain_known);
+    tags = empty_tags();
+    track_fields_from_tags("a/b/c.flac", &tags, &fields);
+    CHECK_EQUAL(0, fields.track.track_gain);
+    CHECK(!fields.track.album_gain_known);
+}
+
 int main(void)
 {
     static const TestCase cases[] = {
@@ -137,6 +175,8 @@ int main(void)
         TEST_CASE(file_names_give_titles_and_numbers),
         TEST_CASE(numbers_over_255_are_capped),
         TEST_CASE(an_album_version_follows_the_album_title),
+        TEST_CASE(replay_gains_become_half_decibels),
+        TEST_CASE(replay_gains_come_from_the_tags),
     };
     return test_run_all(cases, TEST_CASE_COUNT(cases));
 }

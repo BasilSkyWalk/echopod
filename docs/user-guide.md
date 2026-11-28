@@ -183,7 +183,7 @@ At the top of an artist's, album artist's or genre's album list, **Play all** pl
 
 Choose Settings on Home, or hold ≡ anywhere except on Now Playing. The top of the list holds the settings you change most: **Shuffle**, **Repeat**, **Bluetooth** (see Bluetooth headphones), **Equalizer** (see Equalizer) and **Sleep timer**. The rest are in five groups: ▶ opens a group, and Back goes back to Settings. Each row shows its current value, and a change applies as soon as you pick it.
 
-- **Sound:** **Gain** (Low or High), **Output** (Auto, 3.5 mm or 4.4 mm), **Filter**, **Balance**, and **Bluetooth level**, which makes Bluetooth headphones louder (see Bluetooth headphones).
+- **Sound:** **Gain** (Low or High), **Output** (Auto, 3.5 mm or 4.4 mm), **Filter**, **Balance**, **Bluetooth level**, which makes Bluetooth headphones louder (see Bluetooth headphones), and **ReplayGain** (see ReplayGain).
 - **Display:** **Theme** picks the look of menus, lists, headers and Now Playing:
   - **Dark:** the default, light text on near-black, with a blue bar.
   - **Light:** dark text on a light background.
@@ -238,6 +238,12 @@ In Cover Flow (Music → Cover Flow), the tile before the first album, with a sh
 Settings → Display → Orientation has Landscape, Portrait and Portrait, flipped. The screen turns as soon as you pick, and the player starts the same way next time. Pick whichever portrait way round puts the buttons where you like them.
 
 In portrait, Home shows the album art under the menu, Now Playing puts the cover above the track, Cover Flow scrolls albums from top to bottom, and the Custom EQ shows its bands as rows. The volume rocker turns with the screen, so the button on top moves up through lists. In Portrait (not flipped) that same button also turns the volume down; set Settings → Buttons → Swap volume buttons to *Volume only* to make it turn the volume up.
+
+## ReplayGain
+
+Settings → Sound → **ReplayGain** evens out loudness between songs using the ReplayGain values your tagging software wrote into the files (foobar2000, beets, Mp3tag, MusicBrainz Picard, rsgain and others): *Off* (the default), *Track* (every song at the same loudness) or *Album* (every album at the same loudness, songs within it as mastered; a song without an album value uses its track value). The player reads `REPLAYGAIN_TRACK_GAIN` and `REPLAYGAIN_ALBUM_GAIN` from FLAC, Ogg and Opus comments, ID3 user text frames (`TXXX`) in MP3, iTunes-style freeform atoms in M4A and APE tags, when it builds the library: after updating, run Settings → Library → Rescan library (or sync with echo-sync) once so the values are read.
+
+The gain moves the player's volume in 0.5 dB steps and never makes a song louder than your volume at its top: a quiet song with a positive gain only gets louder while you're below the top of the range. Opus files tagged only with `R128_TRACK_GAIN` and WMA files aren't read. Between two songs that play gaplessly with different gains (Track mode), the new level can start a moment before the new song does.
 
 ## Language
 

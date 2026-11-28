@@ -16,6 +16,9 @@ typedef struct BuilderTrack {
     uint32_t duration_ms;
     bool album_artist_guessed;
     uint8_t chapters;
+    int8_t track_gain;
+    int8_t album_gain;
+    bool album_gain_known;
 } BuilderTrack;
 
 typedef struct ByteSink {

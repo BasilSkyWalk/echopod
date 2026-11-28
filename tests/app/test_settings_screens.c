@@ -20,7 +20,8 @@ static const char *const TOP[SETTINGS_TOP_COUNT] = {
     "Shuffle", "Repeat",  "Bluetooth", "Equalizer", "Sleep timer",
     "Sound",   "Display", "Library",   "Buttons",   "System"};
 
-static const char *const SOUND[] = {"Gain", "Output", "Filter", "Balance", "Bluetooth level"};
+static const char *const SOUND[] = {"Gain",    "Output",          "Filter",
+                                    "Balance", "Bluetooth level", "ReplayGain"};
 static const char *const DISPLAY[] = {
     "Theme",       "Accent color", "Highlight",       "Brightness",          "Screen timeout",
     "Orientation", "Animations",   "Battery percent", "Portrait status bar", "Clock"};

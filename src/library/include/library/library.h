@@ -56,7 +56,8 @@ typedef struct LibraryTrack {
     uint32_t duration_ms;
     uint8_t disc;
     uint8_t number;
-    uint16_t chapters;
+    uint8_t chapters;
+    int8_t replay_gain;
 } LibraryTrack;
 
 typedef struct LibraryAlbum {
@@ -66,7 +67,7 @@ typedef struct LibraryAlbum {
     uint16_t year;
     uint16_t first_track;
     uint16_t track_count;
-    uint16_t cover;
+    uint16_t replay_gain;
 } LibraryAlbum;
 
 typedef struct LibraryGroup {

@@ -33,6 +33,8 @@ typedef enum TagField {
     TAG_DISC,
     TAG_TRACK,
     TAG_ALBUM_VERSION,
+    TAG_TRACK_GAIN,
+    TAG_ALBUM_GAIN,
     TAG_FIELD_COUNT
 } TagField;
 

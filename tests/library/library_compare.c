@@ -96,6 +96,8 @@ static void compare_tracks(Pair *pair)
         same_number(pair, "track", index, "disc", left.disc, right.disc);
         same_number(pair, "track", index, "number", left.number, right.number);
         same_number(pair, "track", index, "chapters", left.chapters, right.chapters);
+        same_number(pair, "track", index, "replay gain", (uint32_t)(uint8_t)left.replay_gain,
+                    (uint32_t)(uint8_t)right.replay_gain);
     }
 }
 
@@ -115,7 +117,7 @@ static void compare_albums(Pair *pair)
         same_number(pair, "album", index, "year", left.year, right.year);
         same_number(pair, "album", index, "first track", left.first_track, right.first_track);
         same_number(pair, "album", index, "track count", left.track_count, right.track_count);
-        same_number(pair, "album", index, "cover", left.cover, right.cover);
+        same_number(pair, "album", index, "replay gain", left.replay_gain, right.replay_gain);
     }
 }
 

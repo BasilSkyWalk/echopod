@@ -155,7 +155,8 @@ bool library_read_track(const Library *library, uint32_t index, LibraryTrack *tr
         .duration_ms = u32_at(record, 16),
         .disc = record[20],
         .number = record[21],
-        .chapters = u16_at(record, 22),
+        .chapters = record[22],
+        .replay_gain = (int8_t)record[23],
     };
     return true;
 }
@@ -173,7 +174,7 @@ bool library_read_album(const Library *library, uint32_t index, LibraryAlbum *al
         .year = u16_at(record, 8),
         .first_track = u16_at(record, 10),
         .track_count = u16_at(record, 12),
-        .cover = u16_at(record, 14),
+        .replay_gain = u16_at(record, 14),
     };
     return true;
 }

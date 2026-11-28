@@ -372,6 +372,89 @@ static void album_versions_come_from_every_tag_kind_that_has_one(void)
     CHECK_EQUAL(0, strcmp("", tags.text[TAG_ALBUM_VERSION]));
 }
 
+static uint32_t put_le32(uint8_t *at, uint32_t value)
+{
+    for (int index = 0; index < 4; index++) {
+        at[index] = (uint8_t)(value >> (8 * index));
+    }
+    return 4;
+}
+
+static uint32_t put_comment(uint8_t *at, const char *text)
+{
+    uint32_t length = (uint32_t)strlen(text);
+    put_le32(at, length);
+    memcpy(at + 4, text, length);
+    return 4 + length;
+}
+
+static void flac_comments_carry_replay_gains(void)
+{
+    Fixture fixture;
+    CHECK(load(&fixture, "untagged.flac"));
+    static uint8_t bytes[65536];
+    uint8_t block[128];
+    uint32_t length = put_le32(block, 0);
+    length += put_le32(block + length, 2);
+    length += put_comment(block + length, "REPLAYGAIN_TRACK_GAIN=-7.89 dB");
+    length += put_comment(block + length, "replaygain_album_gain=+1.25 dB");
+    bool streaminfo_last = (fixture.bytes[4] & 0x80) != 0;
+    memcpy(bytes, fixture.bytes, 42);
+    bytes[4] &= 0x7F;
+    uint8_t header[4] = {(uint8_t)(4 | (streaminfo_last ? 0x80 : 0)), 0, 0, (uint8_t)length};
+    memcpy(bytes + 42, header, 4);
+    memcpy(bytes + 46, block, length);
+    memcpy(bytes + 46 + length, fixture.bytes + 42, fixture.size - 42);
+    uint32_t size = fixture.size + 4 + length;
+    MemorySource memory = {.bytes = bytes, .size = size};
+    static TrackTags tags;
+    CHECK(track_tags_read(memory_source(&memory), size, TAG_FORMAT_FLAC, &tags));
+    CHECK_EQUAL(0, strcmp("-7.89 dB", tags.text[TAG_TRACK_GAIN]));
+    CHECK_EQUAL(0, strcmp("+1.25 dB", tags.text[TAG_ALBUM_GAIN]));
+    free(fixture.bytes);
+}
+
+static uint32_t put_txxx(uint8_t *at, const char *description, const char *value)
+{
+    uint32_t description_length = (uint32_t)strlen(description);
+    uint32_t value_length = (uint32_t)strlen(value);
+    uint32_t body = 1 + description_length + 1 + value_length;
+    memcpy(at, "TXXX", 4);
+    at[4] = (uint8_t)(body >> 24);
+    at[5] = (uint8_t)(body >> 16);
+    at[6] = (uint8_t)(body >> 8);
+    at[7] = (uint8_t)body;
+    at[8] = 0;
+    at[9] = 0;
+    at[10] = 0;
+    memcpy(at + 11, description, description_length);
+    at[11 + description_length] = 0;
+    memcpy(at + 12 + description_length, value, value_length);
+    return 10 + body;
+}
+
+static void id3_user_frames_carry_replay_gains(void)
+{
+    Fixture fixture;
+    CHECK(load(&fixture, "id3v1_no_xing.mp3"));
+    static uint8_t bytes[65536];
+    uint32_t frames = put_txxx(bytes + 10, "replaygain_album_gain", "-4.10 dB");
+    frames += put_txxx(bytes + 10 + frames, "REPLAYGAIN_TRACK_GAIN", "-3.50 dB");
+    frames += put_txxx(bytes + 10 + frames, "comment", "ignored");
+    uint8_t header[10] = {
+        'I', 'D', '3', 3, 0, 0, 0, 0, (uint8_t)(frames >> 7), (uint8_t)(frames & 0x7F)};
+    memcpy(bytes, header, sizeof header);
+    memcpy(bytes + 10 + frames, fixture.bytes, fixture.size);
+    uint32_t size = 10 + frames + fixture.size;
+    MemorySource memory = {.bytes = bytes, .size = size};
+    static TrackTags tags;
+    (void)track_tags_read(memory_source(&memory), size, TAG_FORMAT_MP3, &tags);
+    CHECK_EQUAL(0, strcmp("-3.50 dB", tags.text[TAG_TRACK_GAIN]));
+    CHECK_EQUAL(0, strcmp("-4.10 dB", tags.text[TAG_ALBUM_GAIN]));
+    CHECK_EQUAL(0, strcmp("", tags.text[TAG_ALBUM_VERSION]));
+    free(fixture.bytes);
+}
+
 int main(void)
 {
     static const TestCase cases[] = {
@@ -386,6 +469,8 @@ int main(void)
         TEST_CASE(a_truncated_file_fails_cleanly),
         TEST_CASE(damaged_files_never_read_outside_the_file),
         TEST_CASE(album_versions_come_from_every_tag_kind_that_has_one),
+        TEST_CASE(flac_comments_carry_replay_gains),
+        TEST_CASE(id3_user_frames_carry_replay_gains),
     };
     return test_run_all(cases, TEST_CASE_COUNT(cases));
 }

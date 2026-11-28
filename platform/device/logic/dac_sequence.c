@@ -302,6 +302,20 @@ static uint32_t curve_floor(DacCurve curve)
     return 0;
 }
 
+uint8_t dac_volume_with_gain(uint8_t value, int gain_half_db, DacCurve curve)
+{
+    if (value == DAC_VOLUME_MUTED) {
+        return value;
+    }
+    int32_t loudest = (int32_t)(curve_top(curve) - VOLUME_STEP_NUMERATOR * DAC_VOLUME_LEVELS /
+                                                       VOLUME_STEP_DENOMINATOR);
+    int32_t gained = (int32_t)value - gain_half_db;
+    if (gained < loudest) {
+        gained = value < loudest ? value : loudest;
+    }
+    return gained < DAC_VOLUME_MUTED ? (uint8_t)gained : (uint8_t)(DAC_VOLUME_MUTED - 1);
+}
+
 uint8_t dac_volume_value(uint8_t level, DacCurve curve)
 {
     if (level == 0) {

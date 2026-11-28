@@ -67,6 +67,8 @@ class TrackInfo:
     duration_ms: int
     album_artist_guessed: bool = False
     chapters: int = 0
+    track_gain: int = 0
+    album_gain: "int | None" = None
 
 
 @dataclass
@@ -198,6 +200,24 @@ def chapter_count(audio):
     return min(len(chapters), MAX_CHAPTERS)
 
 
+GAIN_TEXT = re.compile(r"([+-]?)([0-9]*)(?:\.([0-9]*))?")
+GAIN_LIMIT = 127
+
+
+def parse_gain(text):
+    """A ReplayGain tag such as "-7.89 dB" in half decibels, or None without a number."""
+    match = GAIN_TEXT.match(text)
+    whole, fraction = match.group(2), match.group(3) or ""
+    if not whole and not fraction:
+        return None
+    value = 0
+    for digit in whole:
+        value = value * 10 + int(digit) if value < 1000 else value
+    hundredths = value * 100 + int((fraction + "00")[:2])
+    half = min((hundredths + 25) // 50, GAIN_LIMIT)
+    return -half if match.group(1) == "-" else half
+
+
 def track_from_tags(relative_path, tags, duration_seconds, chapters=0):
     path = PurePosixPath(relative_path)
     file_disc, file_number = numbers_from_filename(path.stem)
@@ -219,6 +239,8 @@ def track_from_tags(relative_path, tags, duration_seconds, chapters=0):
         duration_ms=min(round(duration_seconds * 1000), MAX_U32),
         album_artist_guessed=not album_artist,
         chapters=chapters,
+        track_gain=parse_gain(first_tag(tags, TRACK_GAIN_KEY)) or 0,
+        album_gain=parse_gain(first_tag(tags, ALBUM_GAIN_KEY)),
     )
 
 
@@ -245,6 +267,9 @@ ID3_FRAMES = ("TIT2", "TPE1", "TPE2", "TALB", "TCON", "TDRC", "TPOS", "TRCK")
 MP4_ATOMS = ("\xa9nam", "\xa9ART", "aART", "\xa9alb", "\xa9gen", "\xa9day", "disk", "trkn")
 APE_KEYS = ("title", "artist", "album artist", "album", "genre", "year", "disc", "track")
 VERSION_KEY = "albumversion"
+TRACK_GAIN_KEY = "replaygain_track_gain"
+ALBUM_GAIN_KEY = "replaygain_album_gain"
+USER_KEYS = (VERSION_KEY, TRACK_GAIN_KEY, ALBUM_GAIN_KEY)
 ASF_KEYS = ("Title", "Author", "WM/AlbumArtist", "WM/AlbumTitle", "WM/Genre", "WM/Year",
             "WM/PartOfSet", "WM/TrackNumber")
 
@@ -256,8 +281,8 @@ def id3_values(tags):
         if frame is not None:
             values[field_name] = frame.genres if frame_id == "TCON" else [str(text) for text in frame.text]
     for frame in tags.getall("TXXX"):
-        if frame.desc.lower() == VERSION_KEY:
-            values.setdefault(VERSION_KEY, []).extend(str(text) for text in frame.text)
+        if frame.desc.lower() in USER_KEYS:
+            values.setdefault(frame.desc.lower(), []).extend(str(text) for text in frame.text)
     return values
 
 
@@ -271,16 +296,17 @@ def mp4_values(tags):
         if atom in tags:
             values[field_name] = [mp4_text(value) for value in tags[atom]]
     for key, value in tags.items():
-        if key.startswith("----:") and key.split(":", 2)[-1].lower() == VERSION_KEY:
-            values.setdefault(VERSION_KEY, []).extend(bytes(text).decode("utf-8", "replace")
-                                                      for text in value)
+        name = key.split(":", 2)[-1].lower()
+        if key.startswith("----:") and name in USER_KEYS:
+            values.setdefault(name, []).extend(bytes(text).decode("utf-8", "replace")
+                                               for text in value)
     return values
 
 
 def ape_values(tags):
     by_key = {key.lower(): value for key, value in tags.items()}
     values = {}
-    for field_name, key in zip((*FIELDS, VERSION_KEY), (*APE_KEYS, VERSION_KEY)):
+    for field_name, key in zip((*FIELDS, *USER_KEYS), (*APE_KEYS, *USER_KEYS)):
         value = by_key.get(key)
         if value is not None and value.kind == 0:
             values[field_name] = list(value)
@@ -299,7 +325,8 @@ def vorbis_values(tags):
     values = {}
     for key, value in tags:
         values.setdefault(key.lower(), []).append(value)
-    return {field_name: values[field_name] for field_name in (*FIELDS, VERSION_KEY) if field_name in values}
+    return {field_name: values[field_name] for field_name in (*FIELDS, *USER_KEYS)
+            if field_name in values}
 
 
 def raw_tag_values(tags):
@@ -615,16 +642,18 @@ def encode_tracks(model, strings):
         data += TRACK_RECORD.pack(strings.add(track.title), strings.add(track.path),
                                   model.track_albums[position], model.track_artists[position],
                                   model.track_genres[position], model.track_folders[position],
-                                  track.duration_ms, track.disc, track.number, track.chapters)
+                                  track.duration_ms, track.disc, track.number,
+                                  track.chapters | (track.track_gain & 0xFF) << 8)
     return data
 
 
 def encode_albums(model, strings):
     data = bytearray()
     for album in model.albums:
+        gain = model.tracks[album.first_track].album_gain
         data += ALBUM_RECORD.pack(strings.add(album.title), album.album_artist, album.genre,
                                   min(album.year, MAX_U16), album.first_track, album.track_count,
-                                  NONE)
+                                  NONE if gain is None else gain & 0xFF)
     return data
 
 

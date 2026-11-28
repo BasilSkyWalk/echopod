@@ -145,6 +145,17 @@ static uint32_t resume_point(const Player *player, uint16_t track, uint32_t star
     return player->resume.position_for(player->resume.context, track);
 }
 
+static void apply_replay_gain(const Player *player)
+{
+    LibraryTrack track = {.replay_gain = 0};
+    LibraryAlbum album = {.replay_gain = LIBRARY_NONE};
+    if (library_read_track(player->library, player->track, &track)) {
+        (void)library_read_album(player->library, track.album, &album);
+    }
+    hal_audio_set_replay_gain(track.replay_gain, (int8_t)album.replay_gain,
+                              album.replay_gain != LIBRARY_NONE);
+}
+
 static bool start_current(Player *player, uint32_t start_ms)
 {
     char path[PLAYER_PATH_CAPACITY];
@@ -167,6 +178,7 @@ static bool start_current(Player *player, uint32_t start_ms)
         save_later(player);
         return true;
     }
+    apply_replay_gain(player);
     player->loaded = hal_audio_play(path, start_ms, player->current_token);
     if (!player->loaded) {
         player->refusal = hal_audio_refusal();
@@ -459,6 +471,7 @@ static void take_next_and_note(Player *player)
 static void advance_to_next(Player *player)
 {
     take_next_and_note(player);
+    apply_replay_gain(player);
     player->current_token = player->next_token;
     player->has_next = false;
     queue_upcoming(player);
