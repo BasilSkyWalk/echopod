@@ -34,7 +34,7 @@ The hardware knowledge it relies on comes largely from the [ReChord](https://git
 - **Equalizer:** FiiO's presets and a 7-band Custom EQ.
 - **Themes:** thirteen built in, four of which (Cassette, VU meters, Turntable and LCD deck) redraw Now Playing. From 0.13.0, a theme file on the card changes the colours, shapes, fonts and wallpaper, and can draw Home and Now Playing itself. Make one in the [theme editor](https://basilskywalk.github.io/echopod/).
 - **Portrait mode:** Settings → Orientation turns the screen upright either way, with layouts made for it. The volume rocker turns with it.
-- **Languages:** Settings → Language: English, Simplified Chinese, Japanese, Korean, German, French, Spanish, Italian, Portuguese, Dutch, Swedish, Danish, Norwegian, Finnish, Russian, Ukrainian, Polish and Indonesian. The choice applies after a restart. Titles and artists in Cyrillic, Greek, Polish, Czech, Turkish, Romanian and Vietnamese letters draw too.
+- **Languages:** Settings → Language: English, Simplified Chinese, Japanese, Korean, German, French, Spanish, Italian, Portuguese, Dutch, Swedish, Danish, Norwegian, Finnish, Russian, Ukrainian, Polish, Indonesian and Vietnamese. The choice applies after a restart. Titles and artists in Cyrillic, Greek, Polish, Czech, Turkish, Romanian and Vietnamese letters draw too.
 - **Audiobooks and podcasts** on their own shelves, with a bookmark for each.
 - **Bluetooth headphones:** pairing, up to six remembered, reconnecting by itself.
 - **USB:** both drives as mass storage, or the player as a USB DAC.

@@ -73,17 +73,29 @@ static void polish_translates_the_menus(void)
     i18n_detach();
 }
 
-static void indonesian_is_the_last_language_and_translates_the_menus(void)
+static void indonesian_translates_the_menus(void)
 {
     static uint8_t pack[PACK_LIMIT + 1];
-    CHECK_EQUAL(LANGUAGE_INDONESIAN + 1, LANGUAGE_COUNT);
-    CHECK(strstr(strrchr(PACK_PATHS, '|'), "id.bin") != NULL);
     uint32_t size = read_language_pack(LANGUAGE_INDONESIAN, pack);
     CHECK(size > 0 && size <= PACK_LIMIT);
     CHECK(i18n_attach(pack, size));
     CHECK(strcmp("Pengaturan", i18n_text(STR_MENU_SETTINGS)) == 0);
     CHECK(strcmp("Mulai ulang untuk menerapkan", i18n_text(STR_LANGUAGE_RESTART)) == 0);
     CHECK(strcmp("Bahasa Indonesia", i18n_text(STR_LANGUAGE_ID)) == 0);
+    i18n_detach();
+}
+
+static void vietnamese_is_the_last_language_and_translates_the_menus(void)
+{
+    static uint8_t pack[PACK_LIMIT + 1];
+    CHECK_EQUAL(LANGUAGE_VIETNAMESE + 1, LANGUAGE_COUNT);
+    CHECK(strstr(strrchr(PACK_PATHS, '|'), "vi.bin") != NULL);
+    uint32_t size = read_language_pack(LANGUAGE_VIETNAMESE, pack);
+    CHECK(size > 0 && size <= PACK_LIMIT);
+    CHECK(i18n_attach(pack, size));
+    CHECK(strcmp("Cài đặt", i18n_text(STR_MENU_SETTINGS)) == 0);
+    CHECK(strcmp("Khởi động lại để áp dụng", i18n_text(STR_LANGUAGE_RESTART)) == 0);
+    CHECK(strcmp("Tiếng Việt", i18n_text(STR_LANGUAGE_VI)) == 0);
     i18n_detach();
 }
 
@@ -115,7 +127,8 @@ int main(void)
         TEST_CASE(every_language_has_a_pack_that_attaches),
         TEST_CASE(every_translation_has_its_own_chapters_title),
         TEST_CASE(polish_translates_the_menus),
-        TEST_CASE(indonesian_is_the_last_language_and_translates_the_menus),
+        TEST_CASE(indonesian_translates_the_menus),
+        TEST_CASE(vietnamese_is_the_last_language_and_translates_the_menus),
     };
     return test_run_all(cases, TEST_CASE_COUNT(cases));
 }
