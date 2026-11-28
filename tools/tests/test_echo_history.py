@@ -289,6 +289,21 @@ class HistoryTest(unittest.TestCase):
                 self.assertIn("\tNew\t", lines[3])
                 self.assertEqual(b"0000000002\n", marker.read_bytes())
 
+    def test_plays_dated_without_a_clock_are_warned_about(self):
+        records = [play(1, 1, 50_000, 200_000, title="Clocked", unix_time=1_600_000_250),
+                   play(2, 2, 10_000, 200_000, title="Unclocked")]
+        with tempfile.TemporaryDirectory() as directory:
+            root = self.make_card(directory, records)
+            errors = io.StringIO()
+            with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(errors):
+                self.assertEqual(0, echo_history.main([str(root)]))
+            self.assertIn("1 of these plays were recorded while the player's clock",
+                          errors.getvalue())
+            errors = io.StringIO()
+            with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(errors):
+                self.assertEqual(0, echo_history.main([str(root), "--all", "--now", str(NOW)]))
+            self.assertEqual("", errors.getvalue())
+
     def test_a_card_without_history_is_reported(self):
         with tempfile.TemporaryDirectory() as directory:
             errors = io.StringIO()

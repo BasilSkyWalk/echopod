@@ -315,7 +315,7 @@ The player keeps a log of the songs you play in `/.echo/history.bin` on the card
 
 `python tools/echo_history.py E:\` (with the player's card drive or mount folder) does the same on a computer, and is optional. It shares the record of what was exported with the player (`/.echo/history-exported.txt`), so neither adds a play twice; it writes only listened plays unless you add `--include-skipped`. If you sync with echo-sync, `--history` runs it at the end of a sync. Without a set clock it works out the dates when it runs:
 
-- Run the tool while the player is still connected. Plays since the player was last switched on get their exact time. For plays before a power-off, the tool doesn't know how long the player was off, so it places them just before the next start: they can show up later in the day than you really played them. `--now <unix time>` sets the reference time if you run the tool later with a card reader.
+- Run the tool while the player is still connected. Plays since the player was last switched on get their exact time. For plays before a power-off, the tool doesn't know how long the player was off, so it places them just before the next start: they can show up later in the day than you really played them. `--now <unix time>` sets the reference time if you run the tool later with a card reader. When it dates plays this way, it says so with a warning, since a session played yesterday and exported today would otherwise land on today.
 - `--output <file>` writes the log somewhere else, `--all` exports every play on the card again, and `--json` prints the new plays instead of writing anything.
 
 ## Updating EchoPod

@@ -232,6 +232,7 @@ class Export:
     plays: list
     skipped: int
     lost: int
+    guessed: int = 0
 
 
 def export(card, output=None, now_ms=None, include_skipped=False, everything=False,
@@ -247,6 +248,9 @@ def export(card, output=None, now_ms=None, include_skipped=False, everything=Fal
     lost = max(0, oldest - exported - 1) if exported else 0
     fresh = [play for play in plays_of(records, now_ms) if play.sequence > exported]
     chosen = [play for play in fresh if include_skipped or play.rating == "L"]
+    clocked = {record.session for record in records if record.unix_time}
+    sessions = {record.sequence: record.session for record in records}
+    guessed = len([play for play in chosen if sessions[play.sequence] not in clocked])
     if not dry_run:
         if chosen:
             write_log(Path(output) if output else root / LOG_NAME, chosen,
@@ -254,7 +258,7 @@ def export(card, output=None, now_ms=None, include_skipped=False, everything=Fal
         if records:
             marker.write_bytes(f"{newest:010d}\n".encode("ascii"))
     return Export(chosen, len(fresh) - len([play for play in fresh if play.rating == "L"]),
-                  lost)
+                  lost, guessed)
 
 
 def clock_text(timestamp):
@@ -303,6 +307,12 @@ def main(arguments=None):
         print(f"Left out {result.skipped} skipped plays (--include-skipped writes them).")
     if result.lost:
         print(f"{result.lost} older records were overwritten before they were exported.")
+    if result.guessed and options.now is None:
+        print(f"Warning: {result.guessed} of these plays were recorded while the player's clock "
+              "wasn't set, so their dates are a guess: the newest is taken to have ended just "
+              "now. If you played them earlier, run again with --all --now <Unix time the "
+              "newest one ended> and a fresh --output, and set the clock (Settings -> System -> "
+              "Date & time, or echo-sync) so later plays are dated exactly.", file=sys.stderr)
     return 0
 
 
