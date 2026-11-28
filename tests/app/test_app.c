@@ -838,6 +838,20 @@ static void dac_keys_turn_around_in_a_swapping_portrait(void)
     app_dac_keys_stop();
 }
 
+static void dac_power_tap_toggles_the_screen_and_a_hold_does_nothing(void)
+{
+    start_app_with_library();
+    CHECK_EQUAL(settings_screen_timeout_ms(
+                    &(Settings){.screen_timeout = settings_defaults().screen_timeout}),
+                app_dac_keys_start());
+    CHECK_EQUAL(APP_DAC_KEY_SCREEN, dac_tap(KEY_POWER));
+    dac_press(KEY_POWER, 2500);
+    CHECK_EQUAL(APP_DAC_KEY_NONE, app_dac_next_key());
+    dac_release(KEY_POWER);
+    CHECK_EQUAL(APP_DAC_KEY_NONE, app_dac_next_key());
+    app_dac_keys_stop();
+}
+
 static void dac_keys_skip_on_a_held_rocker_and_play_pause_on_play(void)
 {
     start_app_with_library();
@@ -4327,6 +4341,7 @@ int main(void)
         TEST_CASE(dac_keys_follow_the_swap_setting),
         TEST_CASE(dac_keys_turn_around_in_a_swapping_portrait),
         TEST_CASE(volume_only_swaps_the_volume_and_keeps_the_lists),
+        TEST_CASE(dac_power_tap_toggles_the_screen_and_a_hold_does_nothing),
         TEST_CASE(lists_only_swaps_the_lists_and_keeps_the_volume),
         TEST_CASE(volume_only_in_a_swapping_portrait_raises_the_volume_from_the_top),
         TEST_CASE(dac_keys_skip_on_a_held_rocker_and_play_pause_on_play),

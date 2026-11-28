@@ -10,6 +10,7 @@
 #include "device/usb_audio_sink.h"
 #include "hal/audio.h"
 #include "hal/clock.h"
+#include "hal/display.h"
 #include "hal/power.h"
 #include "settings/settings.h"
 #include "usb.h"
@@ -38,6 +39,9 @@ static uint32_t last_packet_ms;
 static bool receiving;
 static bool playing;
 static uint32_t notice_refreshed_ms;
+static uint32_t screen_timeout_ms;
+static uint32_t screen_used_ms;
+static bool screen_dark;
 static char shown_text[NOTICE_CAPACITY];
 static uint8_t reports[REPORT_QUEUE_CAPACITY];
 static uint8_t report_start;
@@ -144,7 +148,9 @@ static void show_state(void)
 {
     state_text(shown_text, sizeof shown_text);
     notice_refreshed_ms = hal_clock_milliseconds();
-    app_show_notice(TITLE, shown_text);
+    if (!screen_dark) {
+        app_show_notice(TITLE, shown_text);
+    }
 }
 
 static void refresh_state(void)
@@ -242,11 +248,41 @@ static void send_reports(void)
     }
 }
 
+static void light_screen(bool lit)
+{
+    screen_used_ms = hal_clock_milliseconds();
+    if (screen_dark != lit) {
+        return;
+    }
+    screen_dark = !lit;
+    hal_display_set_power(lit);
+    if (lit) {
+        show_state();
+    }
+}
+
+static void dim_when_idle(void)
+{
+    if (!screen_dark && screen_timeout_ms != 0 &&
+        hal_clock_milliseconds() - screen_used_ms >= screen_timeout_ms) {
+        light_screen(false);
+    }
+}
+
 static bool user_left(void)
 {
     for (;;) {
-        switch (app_dac_next_key()) {
+        AppDacKey key = app_dac_next_key();
+        if (key == APP_DAC_KEY_SCREEN) {
+            light_screen(screen_dark);
+            continue;
+        }
+        if (key != APP_DAC_KEY_NONE) {
+            light_screen(true);
+        }
+        switch (key) {
         case APP_DAC_KEY_NONE:
+        case APP_DAC_KEY_SCREEN:
             return false;
         case APP_DAC_KEY_VOLUME_UP:
             step_volume(1);
@@ -271,8 +307,11 @@ static bool user_left(void)
 
 static void serve(void)
 {
-    app_dac_keys_start();
+    screen_timeout_ms = app_dac_keys_start();
+    screen_dark = false;
+    screen_used_ms = hal_clock_milliseconds();
     while (usb_vbus_present() && !user_left()) {
+        dim_when_idle();
         serve_usb();
         hal_audio_service();
         board_display_service();
@@ -281,6 +320,7 @@ static void serve(void)
         send_reports();
         refresh_state();
     }
+    light_screen(true);
     app_dac_keys_stop();
 }
 

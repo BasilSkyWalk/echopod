@@ -23,10 +23,11 @@ typedef enum AppDacKey {
     APP_DAC_KEY_PLAY_PAUSE,
     APP_DAC_KEY_NEXT,
     APP_DAC_KEY_PREVIOUS,
-    APP_DAC_KEY_LEAVE
+    APP_DAC_KEY_LEAVE,
+    APP_DAC_KEY_SCREEN
 } AppDacKey;
 
-void app_dac_keys_start(void);
+uint32_t app_dac_keys_start(void);
 AppDacKey app_dac_next_key(void);
 void app_dac_keys_stop(void);
 void app_choice_show(const char *title, const StringId *options, int count, int current);

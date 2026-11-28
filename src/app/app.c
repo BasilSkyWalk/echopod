@@ -1163,10 +1163,11 @@ void app_remember_dac_volume(uint8_t level)
     settings_store_save(&app.settings);
 }
 
-void app_dac_keys_start(void)
+uint32_t app_dac_keys_start(void)
 {
     key_tracker_init(&app.keys, &DAC_KEY_CONFIG);
     app.dac_volume_until_ms = hal_clock_milliseconds();
+    return settings_screen_timeout_ms(&app.settings.settings);
 }
 
 static AppDacKey dac_key_of(NowPlayingCommand command)
@@ -1191,6 +1192,9 @@ static AppDacKey dac_key_of(NowPlayingCommand command)
 
 static AppDacKey dac_key_for(KeyEvent event, uint32_t now_ms)
 {
+    if (event.key == KEY_POWER) {
+        return event.gesture == KEY_GESTURE_PRESS ? APP_DAC_KEY_SCREEN : APP_DAC_KEY_NONE;
+    }
     NowPlayingControls controls = now_playing_controls_of(app.settings.settings.options);
     controls.volume_shown = !deadline_reached(now_ms, app.dac_volume_until_ms);
     AppDacKey key = dac_key_of(now_playing_command_with(event, false, controls));

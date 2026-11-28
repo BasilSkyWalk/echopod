@@ -219,10 +219,12 @@ if(CMAKE_CROSSCOMPILING)
         board/bluetooth.c
         board/clock_switch.c
         board/core1.c
+        board/cru.c
         board/dac.c
         board/dmac.c
         board/emmc.c
         board/glyphs.c
+        board/gpio.c
         board/high_ram.c
         board/i2c.c
         board/input.c
@@ -245,6 +247,7 @@ if(CMAKE_CROSSCOMPILING)
         board/usb_listen.c
         board/usb_report.c
         board/usb_session.c
+        board/watchdog.c
         PROPERTIES COMPILE_OPTIONS -Os
     )
 endif()
