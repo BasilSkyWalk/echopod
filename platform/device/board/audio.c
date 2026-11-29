@@ -35,6 +35,8 @@ enum {
     AUDIO_CLOCK_MHZ = 200,
     SLOW_CLOCK_MHZ = 96,
     SLOW_CLOCK_MAX_RATE = 48000,
+    ID3_HEADER_BYTES = 10,
+    ID3_FOOTER_FLAG = 0x10,
     FLAC_RATE_OFFSET = 18,
     WAV_FORMAT_OFFSET = 12,
     WAV_RATE_OFFSET = 24,
@@ -92,7 +94,12 @@ static uint32_t position_before_clock_change;
 static AudioEngine engine;
 static EqualizerCurve equalizer_curve;
 static DmaItem items[RING_BLOCKS];
-static HalFile file;
+typedef struct TrackFile {
+    HalFile open;
+    uint32_t base;
+} TrackFile;
+
+static TrackFile file;
 static bool engine_ready;
 static bool path_up;
 static uint32_t path_rate;
@@ -132,9 +139,9 @@ static uint32_t lead_frames;
 
 static bool read_file(void *context, uint32_t offset, void *buffer, uint32_t length)
 {
-    const HalFile *open = context;
+    const TrackFile *track = context;
     uint32_t started_us = hal_clock_microseconds();
-    bool read = hal_file_read(*open, offset, buffer, length);
+    bool read = hal_file_read(track->open, track->base + offset, buffer, length);
     uint32_t read_us = hal_clock_microseconds() - started_us;
     read_us_pending += read_us;
     stats.read_total_us += read_us;
@@ -168,20 +175,45 @@ static void pump(uint32_t consumed_frames)
     stats.read_max_us = larger(stats.read_max_us, stats.read_us);
 }
 
+static uint32_t flac_after_id3(const HalFile *open)
+{
+    uint8_t head[ID3_HEADER_BYTES];
+    if (open->size < ID3_HEADER_BYTES || !hal_file_read(*open, 0, head, sizeof head) ||
+        head[0] != 'I' || head[1] != 'D' || head[2] != '3') {
+        return 0;
+    }
+    uint32_t start =
+        ID3_HEADER_BYTES + ((uint32_t)(head[6] & 0x7F) << 21 | (uint32_t)(head[7] & 0x7F) << 14 |
+                            (uint32_t)(head[8] & 0x7F) << 7 | (uint32_t)(head[9] & 0x7F));
+    start += (head[5] & ID3_FOOTER_FLAG) != 0 ? ID3_HEADER_BYTES : 0;
+    uint8_t magic[4];
+    bool flac = start + sizeof magic <= open->size &&
+                hal_file_read(*open, start, magic, sizeof magic) && magic[0] == 'f' &&
+                magic[1] == 'L' && magic[2] == 'a' && magic[3] == 'C';
+    return flac ? start : 0;
+}
+
+static bool open_track(TrackFile *track, const char *path, FlacInput *input)
+{
+    if (!hal_file_open(&track->open, path)) {
+        return false;
+    }
+    track->base = flac_after_id3(&track->open);
+    *input =
+        (FlacInput){.read = read_file, .context = track, .size = track->open.size - track->base};
+    return true;
+}
+
 static bool open_file(void *context, const char *path, FlacInput *input)
 {
     (void)context;
-    if (!hal_file_open(&file, path)) {
-        return false;
-    }
-    *input = (FlacInput){.read = read_file, .context = &file, .size = file.size};
-    return true;
+    return open_track(&file, path, input);
 }
 
 static void close_file(void *context)
 {
     (void)context;
-    hal_file_close(&file);
+    hal_file_close(&file.open);
 }
 
 static bool tag_is(const uint8_t *bytes, const char *tag)
@@ -253,13 +285,13 @@ static TrackProbe probe_input(FlacInput input)
 
 static TrackProbe probe_path(const char *path)
 {
-    HalFile open;
-    if (path == NULL || !hal_file_open(&open, path)) {
+    TrackFile track;
+    FlacInput input;
+    if (path == NULL || !open_track(&track, path, &input)) {
         return (TrackProbe){SOURCE_FLAC, 0};
     }
-    TrackProbe probe =
-        probe_input((FlacInput){.read = read_file, .context = &open, .size = open.size});
-    hal_file_close(&open);
+    TrackProbe probe = probe_input(input);
+    hal_file_close(&track.open);
     return probe;
 }
 
