@@ -35,9 +35,7 @@ typedef struct OggVorbisInfo {
     uint32_t sample_rate;
     uint32_t audio_start;
     uint32_t last_granule;
-    uint32_t setup_page;
     uint32_t setup_bytes;
-    uint8_t setup_segment;
     uint8_t channels;
     uint8_t identification[OGG_VORBIS_IDENTIFICATION_BYTES];
 } OggVorbisInfo;
@@ -88,8 +86,7 @@ void ogg_reader_start(OggReader *reader, FlacInput input, uint32_t position, uin
                       uint8_t *buffer, uint32_t capacity);
 void ogg_reader_follow_first(OggReader *reader);
 void ogg_reader_raw(OggReader *reader);
-bool ogg_vorbis_probe(FlacInput file, OggVorbisInfo *info);
-bool ogg_vorbis_setup(FlacInput file, const OggVorbisInfo *info, uint8_t *buffer,
-                      uint32_t capacity);
-uint32_t ogg_vorbis_seek(FlacInput file, const OggVorbisInfo *info, uint32_t granule);
+bool ogg_vorbis_probe(FlacInput file, OggVorbisInfo *info, uint8_t *setup, uint32_t capacity);
+uint32_t ogg_seek(FlacInput file, uint32_t serial, uint32_t audio_start, uint32_t granule,
+                  uint32_t margin);
 OggResult ogg_reader_next(OggReader *reader, OggPacket *packet);

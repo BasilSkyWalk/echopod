@@ -28,6 +28,7 @@ CORE1_MP3_OFFSET = 0x240000
 CORE1_FLAC_OFFSET = 0x280000
 CORE1_AAC_OFFSET = 0x2A0200
 CORE1_OPUS_OFFSET = 0x218000
+CORE1_VORBIS_OFFSET = 0x429000
 RESIDENT_OFFSET = 0x238200
 RESIDENT_BASE = 0x0309A800
 RESIDENT_CAPACITY = 0x4800
@@ -54,12 +55,13 @@ CORE1_MODULE_MAGIC = b"EC1M"
 GLYPH_TABLE_OFFSET = 0x2C0000
 GLYPH_TABLE_MAGIC = b"EGPT"
 CORE1_AAC_CAPACITY = GLYPH_TABLE_OFFSET - CORE1_AAC_OFFSET - CORE1_MODULE_HEADER_SIZE
+CORE1_VORBIS_CAPACITY = USB_OVERLAY_OFFSET - CORE1_VORBIS_OFFSET - CORE1_MODULE_HEADER_SIZE
 GLYPH_TABLE_SIZE = 512
 GLYPH_FACE_LIMIT = (GLYPH_TABLE_SIZE - 8) // 8
 GLYPH_PAYLOAD_LIMIT = 0x30000
 GLYPH_REGIONS = (
     (GLYPH_PAYLOAD_LIMIT, OVERLAY_OFFSET),
-    (GLYPH_TABLE_OFFSET + GLYPH_TABLE_SIZE, USB_OVERLAY_OFFSET),
+    (GLYPH_TABLE_OFFSET + GLYPH_TABLE_SIZE, CORE1_VORBIS_OFFSET),
     (CORE1_MP3_OFFSET + CORE1_MODULE_HEADER_SIZE + CORE1_MODULE_CAPACITY, CORE1_FLAC_OFFSET),
 )
 TABLE_CAPACITY = 91
@@ -138,6 +140,7 @@ class ImageParts:
     usb_overlay: bytes = b""
     np_faces: bytes = b""
     startup: bytes = b""
+    core1_vorbis: bytes = b""
 
 
 def crc_table():
@@ -236,6 +239,7 @@ def assemble(parts):
     place_core1_module(image, parts.core1_flac, CORE1_FLAC_OFFSET)
     place_core1_module(image, parts.core1_aac, CORE1_AAC_OFFSET, CORE1_AAC_CAPACITY)
     place_core1_module(image, parts.core1_opus, CORE1_OPUS_OFFSET)
+    place_core1_module(image, parts.core1_vorbis, CORE1_VORBIS_OFFSET, CORE1_VORBIS_CAPACITY)
     place_glyph_faces(image, parts)
     end = fw_end(FW_SIZE)
     struct.pack_into("<I", image, end, crc32(image[:end]))
@@ -499,7 +503,7 @@ def generated_header(version):
 
 def build_image(firmware, brand, build_tag, date, overlay=b"", core1_mp3=b"", core1_flac=b"",
                 version=DEFAULT_VERSION, glyph_faces=(), core1_aac=b"", core1_opus=b"",
-                usb_overlay=b""):
+                usb_overlay=b"", core1_vorbis=b""):
     check_firmware(firmware)
     code_size, data_size = len(firmware.code), len(firmware.data)
     header = generated_header(version)
@@ -517,7 +521,7 @@ def build_image(firmware, brand, build_tag, date, overlay=b"", core1_mp3=b"", co
     return assemble(ImageParts(bytes(header), tuple(rows), payload, bytes(MARKER_SIZE), overlay,
                                core1_mp3, core1_flac, tuple(glyph_faces), core1_aac, core1_opus,
                                firmware.resident, usb_overlay, firmware.np_faces,
-                               firmware.startup))
+                               firmware.startup, core1_vorbis))
 
 
 def validate_image(image):
@@ -788,6 +792,7 @@ def parse_arguments(argv):
     parser.add_argument("--core1-flac", type=Path, help="core 1 FLAC program, a raw binary")
     parser.add_argument("--core1-aac", type=Path, help="core 1 AAC program, a raw binary")
     parser.add_argument("--core1-opus", type=Path, help="core 1 Opus program, a raw binary")
+    parser.add_argument("--core1-vorbis", type=Path, help="core 1 Vorbis program, a raw binary")
     parser.add_argument("--glyph-face", type=Path, action="append", default=[],
                         help="glyph pack face, in face order; a missing file is an empty face")
     parser.add_argument("--output", type=Path, required=True)
@@ -823,11 +828,12 @@ def main(argv=None):
         core1_flac = arguments.core1_flac.read_bytes() if arguments.core1_flac else b""
         core1_aac = arguments.core1_aac.read_bytes() if arguments.core1_aac else b""
         core1_opus = arguments.core1_opus.read_bytes() if arguments.core1_opus else b""
+        core1_vorbis = arguments.core1_vorbis.read_bytes() if arguments.core1_vorbis else b""
         glyph_faces = [path.read_bytes() if path.exists() else b""
                        for path in arguments.glyph_face]
         image = build_image(firmware, arguments.brand, build_tag, date, overlay, core1_mp3,
                             core1_flac, arguments.version, glyph_faces, core1_aac, core1_opus,
-                            usb_overlay)
+                            usb_overlay, core1_vorbis)
     except ImageError as error:
         print(f"error: {error}", file=sys.stderr)
         return 1
@@ -844,7 +850,7 @@ def main(argv=None):
           f"start-up {len(firmware.startup):,} bytes, "
           f"USB overlay {len(usb_overlay):,} bytes, "
           f"core 1 MP3 {len(core1_mp3):,} bytes, "
-          f"core 1 FLAC {len(core1_flac):,} bytes, core 1 AAC {len(core1_aac):,} bytes, core 1 Opus {len(core1_opus):,} bytes, "
+          f"core 1 FLAC {len(core1_flac):,} bytes, core 1 AAC {len(core1_aac):,} bytes, core 1 Opus {len(core1_opus):,} bytes, core 1 Vorbis {len(core1_vorbis):,} bytes, "
           f"glyph faces {sum(len(face) for face in glyph_faces):,} bytes, "
           f".data {len(firmware.data)} bytes, .bss {firmware.bss_size:,} bytes, "
           f"crc {word(image, fw_end(FW_SIZE)):#010x}")

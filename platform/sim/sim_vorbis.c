@@ -25,7 +25,8 @@ static void start_at(SimVorbis *vorbis, uint32_t sample)
 {
     uint32_t last = vorbis->info.last_granule;
     uint32_t target = sample < last ? sample : last;
-    uint32_t start = ogg_vorbis_seek(file_input(vorbis), &vorbis->info, target);
+    uint32_t start = ogg_seek(file_input(vorbis), vorbis->info.serial, vorbis->info.audio_start,
+                              target, OGG_VORBIS_SEEK_MARGIN);
     vorbis_decoder_restart(&vorbis->decoder, start == vorbis->info.audio_start);
     ogg_reader_start(&vorbis->reader, file_input(vorbis), start, vorbis->info.serial,
                      vorbis->packet, sizeof vorbis->packet);
@@ -45,12 +46,12 @@ bool sim_vorbis_open(SimVorbis *vorbis, const char *path)
     fseek(vorbis->file, 0, SEEK_END);
     long size = ftell(vorbis->file);
     vorbis->file_size = size > 0 ? (uint32_t)size : 0;
-    bool opened = ogg_vorbis_probe(file_input(vorbis), &vorbis->info);
+    bool opened = ogg_vorbis_probe(file_input(vorbis), &vorbis->info, NULL, 0);
     if (opened) {
-        vorbis->setup = malloc(vorbis->info.setup_bytes);
+        uint32_t setup_bytes = vorbis->info.setup_bytes;
+        vorbis->setup = malloc(setup_bytes);
         opened = vorbis->setup != NULL &&
-                 ogg_vorbis_setup(file_input(vorbis), &vorbis->info, vorbis->setup,
-                                  vorbis->info.setup_bytes) &&
+                 ogg_vorbis_probe(file_input(vorbis), &vorbis->info, vorbis->setup, setup_bytes) &&
                  vorbis_decoder_open(&vorbis->decoder, vorbis->info.identification,
                                      sizeof vorbis->info.identification, vorbis->setup,
                                      vorbis->info.setup_bytes);
@@ -67,8 +68,8 @@ static bool decode_next(SimVorbis *vorbis)
 {
     for (;;) {
         uint32_t first = 0;
-        uint32_t frames = vorbis_decoder_read(&vorbis->decoder, vorbis->output, SIM_VORBIS_BLOCK,
-                                              &first);
+        uint32_t frames =
+            vorbis_decoder_read(&vorbis->decoder, vorbis->output, SIM_VORBIS_BLOCK, &first);
         if (frames > 0) {
             vorbis->frame_first = first;
             vorbis->buffered = frames;

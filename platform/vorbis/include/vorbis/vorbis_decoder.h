@@ -28,8 +28,7 @@ typedef struct VorbisDecoder {
 } VorbisDecoder;
 
 bool vorbis_decoder_open(VorbisDecoder *decoder, const uint8_t *identification,
-                         uint32_t identification_bytes, const uint8_t *setup,
-                         uint32_t setup_bytes);
+                         uint32_t identification_bytes, const uint8_t *setup, uint32_t setup_bytes);
 void vorbis_decoder_restart(VorbisDecoder *decoder, bool at_start);
 VorbisResult vorbis_decoder_feed(VorbisDecoder *decoder, const uint8_t *packet, uint32_t length,
                                  uint32_t granule, bool end_of_stream);

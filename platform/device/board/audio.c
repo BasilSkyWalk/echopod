@@ -64,6 +64,7 @@ typedef enum SourceKind {
     SOURCE_AAC,
     SOURCE_OPUS,
     SOURCE_QOA,
+    SOURCE_VORBIS,
     SOURCE_UNKNOWN
 } SourceKind;
 
@@ -244,7 +245,12 @@ static TrackProbe probe_mp4(FlacInput input)
 static TrackProbe probe_ogg(FlacInput input)
 {
     OggOpusInfo opus;
-    return (TrackProbe){ogg_opus_probe(input, &opus) ? SOURCE_OPUS : SOURCE_UNKNOWN, 0};
+    if (ogg_opus_probe(input, &opus)) {
+        return (TrackProbe){SOURCE_OPUS, 0};
+    }
+    OggVorbisInfo vorbis;
+    return (TrackProbe){ogg_vorbis_probe(input, &vorbis, NULL, 0) ? SOURCE_VORBIS : SOURCE_UNKNOWN,
+                        0};
 }
 
 static TrackProbe probe_header(const uint8_t *magic, bool read)
@@ -303,6 +309,9 @@ static Core1Program program_for(SourceKind kind)
     if (kind == SOURCE_OPUS) {
         return CORE1_PROGRAM_OPUS;
     }
+    if (kind == SOURCE_VORBIS) {
+        return CORE1_PROGRAM_VORBIS;
+    }
     return kind == SOURCE_AAC ? CORE1_PROGRAM_AAC : CORE1_PROGRAM_FLAC;
 }
 
@@ -317,7 +326,7 @@ static AudioSource chosen_source(void)
     if (source_kind == SOURCE_ALAC || source_kind == SOURCE_AAC) {
         return core1_source_mp4_interface(&core1_source);
     }
-    if (source_kind == SOURCE_OPUS) {
+    if (source_kind == SOURCE_OPUS || source_kind == SOURCE_VORBIS) {
         return core1_source_ogg_interface(&core1_source);
     }
     if (source_kind == SOURCE_QOA) {
@@ -886,6 +895,8 @@ static HalAudioCodec codec_of(AudioCodec codec)
         return HAL_AUDIO_CODEC_OPUS;
     case AUDIO_CODEC_QOA:
         return HAL_AUDIO_CODEC_QOA;
+    case AUDIO_CODEC_VORBIS:
+        return HAL_AUDIO_CODEC_VORBIS;
     case AUDIO_CODEC_FLAC:
         break;
     }

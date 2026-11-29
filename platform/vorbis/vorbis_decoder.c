@@ -1,4 +1,4 @@
-#include "codec/vorbis.h"
+#include "vorbis/vorbis_decoder.h"
 
 #include <stddef.h>
 #include <stdlib.h>
@@ -11,7 +11,7 @@ enum {
     NO_GRANULE = -1
 };
 
-static unsigned char empty_comment[] = {3, 'v', 'o', 'r', 'b', 'i', 's', 0, 0, 0, 0, 0, 0, 0, 0, 1};
+static const uint8_t EMPTY_COMMENT[] = {3, 'v', 'o', 'r', 'b', 'i', 's', 0, 0, 0, 0, 0, 0, 0, 0, 1};
 
 typedef struct PacketView {
     ogg_buffer buffer;
@@ -44,8 +44,7 @@ static bool header_in(VorbisDecoder *decoder, vorbis_comment *comment, const uin
 }
 
 bool vorbis_decoder_open(VorbisDecoder *decoder, const uint8_t *identification,
-                         uint32_t identification_bytes, const uint8_t *setup,
-                         uint32_t setup_bytes)
+                         uint32_t identification_bytes, const uint8_t *setup, uint32_t setup_bytes)
 {
     *decoder = (VorbisDecoder){.info = malloc(sizeof(vorbis_info))};
     if (decoder->info == NULL) {
@@ -55,7 +54,7 @@ bool vorbis_decoder_open(VorbisDecoder *decoder, const uint8_t *identification,
     vorbis_info_init(decoder->info);
     vorbis_comment_init(&comment);
     bool parsed = header_in(decoder, &comment, identification, identification_bytes) &&
-                  header_in(decoder, &comment, empty_comment, sizeof empty_comment) &&
+                  header_in(decoder, &comment, EMPTY_COMMENT, sizeof EMPTY_COMMENT) &&
                   header_in(decoder, &comment, setup, setup_bytes);
     vorbis_comment_clear(&comment);
     if (parsed && decoder->info->channels >= 1 && decoder->info->channels <= 2) {

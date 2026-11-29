@@ -131,6 +131,32 @@ add_custom_command(
     WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}
     VERBATIM
 )
+add_executable(echo_core1_vorbis
+    core1/vorbis_main.c
+    core1/vorbis_heap.c
+    core1/startup.c
+    board/libc.c
+)
+set(ECHO_CORE1_VORBIS_LINKER_SCRIPT ${CMAKE_CURRENT_SOURCE_DIR}/core1/core1_vorbis.ld)
+set_target_properties(echo_core1_vorbis PROPERTIES
+    SUFFIX .elf
+    LINK_DEPENDS ${ECHO_CORE1_VORBIS_LINKER_SCRIPT}
+)
+target_include_directories(echo_core1_vorbis PRIVATE board core1)
+target_link_libraries(echo_core1_vorbis PRIVATE echo_device_logic_plain echo_vorbis echo_options gcc)
+target_link_options(echo_core1_vorbis PRIVATE
+    -fno-lto
+    -T${ECHO_CORE1_VORBIS_LINKER_SCRIPT}
+    -Wl,-Map=${CMAKE_CURRENT_BINARY_DIR}/echo_core1_vorbis.map
+)
+set(ECHO_CORE1_VORBIS_BINARY ${CMAKE_CURRENT_BINARY_DIR}/core1_vorbis.bin)
+add_custom_command(
+    OUTPUT ${ECHO_CORE1_VORBIS_BINARY}
+    COMMAND ${CMAKE_OBJCOPY} -O binary -j .text $<TARGET_FILE:echo_core1_vorbis> core1_vorbis.bin
+    DEPENDS echo_core1_vorbis
+    WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}
+    VERBATIM
+)
 set(ECHO_CORE1_BINARY ${CMAKE_CURRENT_BINARY_DIR}/core1.bin)
 add_custom_command(
     OUTPUT ${ECHO_CORE1_BINARY}
@@ -342,6 +368,7 @@ add_custom_target(echo_device_image ALL
         --core1-flac ${ECHO_CORE1_BINARY}
         --core1-aac ${ECHO_CORE1_AAC_BINARY}
         --core1-opus ${ECHO_CORE1_OPUS_BINARY}
+        --core1-vorbis ${ECHO_CORE1_VORBIS_BINARY}
         ${ECHO_GLYPH_FACE_ARGUMENTS}
         --output ${ECHO_DEVICE_IMAGE}
     COMMAND ${Python3_EXECUTABLE} ${PROJECT_SOURCE_DIR}/tools/size_report.py
@@ -350,7 +377,7 @@ add_custom_target(echo_device_image ALL
         ${CMAKE_BINARY_DIR}/MINIV898.IMG
     BYPRODUCTS ${ECHO_DEVICE_IMAGE} ${CMAKE_BINARY_DIR}/MINIV898.IMG
     DEPENDS echo_device echo_rescan_overlay echo_usb_overlay ${ECHO_CORE1_MP3_BINARY} ${ECHO_CORE1_BINARY}
-        ${ECHO_CORE1_AAC_BINARY} ${ECHO_CORE1_OPUS_BINARY}
+        ${ECHO_CORE1_AAC_BINARY} ${ECHO_CORE1_OPUS_BINARY} ${ECHO_CORE1_VORBIS_BINARY}
         ${PROJECT_SOURCE_DIR}/tools/make_image.py
     VERBATIM
 )

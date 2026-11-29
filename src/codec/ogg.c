@@ -11,10 +11,8 @@ enum {
     FLAG_CONTINUED = 1,
     FLAG_FIRST = 2,
     FLAG_LAST = 4,
-    VORBIS_VERSION_AT = 7,
     VORBIS_CHANNELS_AT = 11,
     VORBIS_RATE_AT = 12,
-    VORBIS_FRAMING_AT = 29,
     HEAD_BYTES = 19,
     HEAD_VERSION_AT = 8,
     HEAD_CHANNELS_AT = 9,
@@ -214,8 +212,8 @@ bool ogg_opus_probe(FlacInput file, OggOpusInfo *info)
     return true;
 }
 
-static uint32_t seek_before(FlacInput file, uint32_t serial, uint32_t audio_start,
-                            uint32_t granule, uint32_t margin)
+uint32_t ogg_seek(FlacInput file, uint32_t serial, uint32_t audio_start, uint32_t granule,
+                  uint32_t margin)
 {
     if (granule <= margin) {
         return audio_start;
@@ -248,13 +246,8 @@ static uint32_t seek_before(FlacInput file, uint32_t serial, uint32_t audio_star
 
 uint32_t ogg_opus_seek(FlacInput file, const OggOpusInfo *info, uint32_t granule)
 {
-    return seek_before(file, info->serial, info->audio_start, granule,
-                       OGG_OPUS_PREROLL + MAX_PACKET_SAMPLES);
-}
-
-uint32_t ogg_vorbis_seek(FlacInput file, const OggVorbisInfo *info, uint32_t granule)
-{
-    return seek_before(file, info->serial, info->audio_start, granule, OGG_VORBIS_SEEK_MARGIN);
+    return ogg_seek(file, info->serial, info->audio_start, granule,
+                    OGG_OPUS_PREROLL + MAX_PACKET_SAMPLES);
 }
 
 static bool read_identification(FlacInput file, const Page *page, const uint8_t *lacing,
@@ -262,8 +255,7 @@ static bool read_identification(FlacInput file, const Page *page, const uint8_t 
 {
     uint8_t *head = info->identification;
     static const char MAGIC[] = "\001vorbis";
-    if ((page->flags & FLAG_FIRST) == 0 || page->segments == 0 ||
-        lacing[0] != OGG_VORBIS_IDENTIFICATION_BYTES ||
+    if (page->segments == 0 || lacing[0] != OGG_VORBIS_IDENTIFICATION_BYTES ||
         !read_at(file, page->body, head, OGG_VORBIS_IDENTIFICATION_BYTES)) {
         return false;
     }
@@ -275,36 +267,29 @@ static bool read_identification(FlacInput file, const Page *page, const uint8_t 
     info->serial = page->serial;
     info->channels = head[VORBIS_CHANNELS_AT];
     info->sample_rate = le32(head + VORBIS_RATE_AT);
-    return le32(head + VORBIS_VERSION_AT) == 0 && info->channels >= 1 &&
-           info->channels <= FLAC_MAX_CHANNELS && info->sample_rate > 0 &&
-           (head[VORBIS_FRAMING_AT] & 1u) != 0;
+    return info->channels >= 1 && info->channels <= FLAC_MAX_CHANNELS;
 }
 
-static bool walk_headers(FlacInput file, OggVorbisInfo *info, Page *page, uint8_t *lacing)
+static bool walk_headers(FlacInput file, OggVorbisInfo *info, Page *page, uint8_t *lacing,
+                         uint8_t *setup, uint32_t capacity)
 {
     uint32_t packets = 1;
     uint32_t segment = 1;
-    uint32_t setup_bytes = 0;
-    bool setup_found = false;
     for (;;) {
-        if (page->serial == info->serial) {
-            for (; segment < page->segments; segment++) {
-                if (packets == 2 && !setup_found) {
-                    setup_found = true;
-                    info->setup_page = page->offset;
-                    info->setup_segment = (uint8_t)segment;
-                }
-                if (packets == 2) {
-                    setup_bytes += lacing[segment];
-                }
-                if (lacing[segment] < LAST_SEGMENT) {
-                    packets++;
-                }
-                if (packets == 3) {
-                    info->setup_bytes = setup_bytes;
-                    info->audio_start = page->end;
-                    return setup_bytes > 0;
-                }
+        uint32_t at = page->body + (segment == 1 ? lacing[0] : 0);
+        for (; page->serial == info->serial && segment < page->segments; segment++) {
+            uint32_t lace = lacing[segment];
+            if (packets == 2 && setup != NULL &&
+                (lace > capacity - info->setup_bytes ||
+                 !read_at(file, at, setup + info->setup_bytes, lace))) {
+                return false;
+            }
+            info->setup_bytes += packets == 2 ? lace : 0;
+            packets += lace < LAST_SEGMENT ? 1u : 0u;
+            at += lace;
+            if (packets == 3) {
+                info->audio_start = page->end;
+                return true;
             }
         }
         segment = 0;
@@ -314,57 +299,14 @@ static bool walk_headers(FlacInput file, OggVorbisInfo *info, Page *page, uint8_
     }
 }
 
-bool ogg_vorbis_probe(FlacInput file, OggVorbisInfo *info)
+bool ogg_vorbis_probe(FlacInput file, OggVorbisInfo *info, uint8_t *setup, uint32_t capacity)
 {
     Page page;
     uint8_t lacing[OGG_MAX_SEGMENTS];
     *info = (OggVorbisInfo){0};
-    if (!read_page(file, 0, &page, lacing) || !read_identification(file, &page, lacing, info) ||
-        !walk_headers(file, info, &page, lacing)) {
-        return false;
-    }
-    uint32_t last = 0;
-    if (!find_last_granule(file, info->serial, info->audio_start, &last) || last == 0) {
-        return false;
-    }
-    info->last_granule = last;
-    return true;
-}
-
-bool ogg_vorbis_setup(FlacInput file, const OggVorbisInfo *info, uint8_t *buffer,
-                      uint32_t capacity)
-{
-    if (info->setup_bytes > capacity) {
-        return false;
-    }
-    Page page;
-    uint8_t lacing[OGG_MAX_SEGMENTS];
-    uint32_t copied = 0;
-    uint32_t offset = info->setup_page;
-    uint32_t segment = info->setup_segment;
-    while (copied < info->setup_bytes) {
-        if (!read_page(file, offset, &page, lacing)) {
-            return false;
-        }
-        if (page.serial == info->serial) {
-            uint32_t at = page.body;
-            for (uint32_t index = 0; index < segment; index++) {
-                at += lacing[index];
-            }
-            for (; segment < page.segments && copied < info->setup_bytes; segment++) {
-                uint32_t lace = lacing[segment];
-                if (lace > info->setup_bytes - copied ||
-                    (lace > 0 && !read_at(file, at, buffer + copied, lace))) {
-                    return false;
-                }
-                copied += lace;
-                at += lace;
-            }
-        }
-        segment = 0;
-        offset = page.end;
-    }
-    return true;
+    return read_page(file, 0, &page, lacing) && read_identification(file, &page, lacing, info) &&
+           walk_headers(file, info, &page, lacing, setup, capacity) &&
+           find_last_granule(file, info->serial, info->audio_start, &info->last_granule);
 }
 
 uint32_t ogg_opus_packet_samples(const uint8_t *packet, uint32_t length)

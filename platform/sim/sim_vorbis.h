@@ -5,7 +5,7 @@
 #include <stdio.h>
 
 #include "codec/ogg.h"
-#include "codec/vorbis.h"
+#include "vorbis/vorbis_decoder.h"
 
 enum {
     SIM_VORBIS_PACKET_BYTES = 65536,
