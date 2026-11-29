@@ -1077,7 +1077,14 @@ static void frame_of(const NowPlayingScreen *now_playing, NowPlayingFrame *frame
     frame->song = now_playing->title;
     frame->artist = now_playing->artist;
     frame->album = now_playing->album;
-    frame->lyric = now_playing->lyrics.lyrics.synced ? now_playing_lyric(now_playing) : NULL;
+    const Lyrics *lyrics = &now_playing->lyrics.lyrics;
+    frame->lyric = lyrics->synced ? now_playing_lyric(now_playing) : NULL;
+    int current = now_playing->lyrics.current;
+    bool sung = frame->lyric != NULL;
+    for (int reach = 0; reach < NP_FACE_LYRIC_REACH; reach++) {
+        frame->lyric_before[reach] = sung ? lyrics_line(lyrics, current - 1 - reach) : NULL;
+        frame->lyric_after[reach] = sung ? lyrics_line(lyrics, current + 1 + reach) : NULL;
+    }
     frame->codec = now_playing_codec_name(now_playing->status.format.codec);
     frame->area = theme_content_area(theme);
     frame_state(now_playing, frame);

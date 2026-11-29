@@ -20,6 +20,7 @@ export const TEXT_SOURCES = {
   artist: "Artist",
   album: "Album",
   lyric: "Lyrics, or the artist",
+  lyrics: "Lyrics, a few lines",
   feedback: "Messages while skipping through or changing the volume",
   stream: "Audio quality (bits and kHz)",
   format: "Audio quality, with the format name in a box",
@@ -64,6 +65,8 @@ export const CONDITIONS = {
 };
 
 export const TEXT_SIZES = { large: "title", medium: "body", small: "small" };
+export const LYRIC_ROWS = { least: 1, usual: 3, most: 5 };
+const LYRIC_LINES = ["lyric_before2", "lyric_before", "lyric", "lyric_after", "lyric_after2"];
 export const MARKS = {
   state: "Pause when paused, skip and play marks",
   playpause: "Play while playing, pause while paused",
@@ -597,6 +600,22 @@ function lineLines(item, scope, theme) {
   return [`spoke(${px}, ${py}, ${turned}, ${thick}, ${start}, ${sum(start, length)}, ${colourOf(item, "color", theme, scope)})`];
 }
 
+export function lyricRows(item) {
+  return Math.max(LYRIC_ROWS.least, Math.min(LYRIC_ROWS.most, whole(item.lines, LYRIC_ROWS.usual)));
+}
+
+function lyricLines(item, scope, theme, { font, left, top, w, height, align, colour, verb }) {
+  const rows = lyricRows(item);
+  const tall = Math.max(1, Math.floor(height / rows));
+  const sung = colourOf({ ...item, current: item.current ?? "@text" }, "current", theme, scope);
+  const first = Math.floor(LYRIC_LINES.length / 2) - Math.floor(rows / 2);
+  return Array.from({ length: rows }, (_, row) => {
+    const line = LYRIC_LINES[first + row];
+    const where = `${left}, ${sum(top, row * tall)}, ${w}, ${tall}`;
+    return line === "lyric" ? `${verb}(lyric, ${font}, ${where}, ${align}, ${sung})` : `text(${line}, ${font}, ${where}, ${align}, ${colour})`;
+  });
+}
+
 function textLines(item, scope, theme) {
   const { at, x, y, w } = placed(item, scope);
   const [left, top] = anchor(scope, x, y);
@@ -613,6 +632,9 @@ function textLines(item, scope, theme) {
     return [`let cw = min(width(codec, ${font}) + 8, ${w})`, `codec(${font}, ${from}, ${top}, cw, ${height}, ${colour})`];
   }
   const verb = item.scroll ? "line" : "text";
+  if (item.source === "lyrics") {
+    return lyricLines(item, scope, theme, { font, left, top, w, height, align, colour, verb });
+  }
   let what = item.source;
   if (item.source === "custom") {
     what = quoted(item.custom ?? "");

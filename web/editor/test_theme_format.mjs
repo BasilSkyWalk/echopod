@@ -235,6 +235,19 @@ assert.match(barsScript, /copy_2 < \(beat_copy_1 \* 125\) \* 8 \/ 1000/);
 compileScene(barsScript, schema.scene);
 const veil = element("box", at(0, 0, 40, 20), at(0, 0, 40, 20), { fill: "none", grid: 2, gridColor: "#000000" });
 assert.equal(drawingScript({ version: 2, elements: [veil] }, homeTheme).trim(), "lattice(x, y, 40, 20, 2, #000000)", "a box with no fill draws only its grid");
+const sung = element("text", at(10, 20, 120, 60), at(10, 20, 120, 60), { source: "lyrics", lines: 3, color: "#333333", current: "#ffffff" });
+const sungScript = drawingScript({ version: 2, elements: [sung] }, homeTheme);
+assert.deepEqual(sungScript.trim().split("\n"), [
+  "text(lyric_before, body, x + 10, y + 20, 120, 20, left, #333333)",
+  "line(lyric, body, x + 10, y + 40, 120, 20, left, #ffffff)",
+  "text(lyric_after, body, x + 10, y + 60, 120, 20, left, #333333)",
+], "a lyrics part writes the line being sung between the lines around it");
+compileScene(sungScript, schema.scene);
+const fiveLines = drawingScript({ version: 2, elements: [{ ...sung, lines: 9, scroll: false }] }, homeTheme).trim().split("\n");
+assert.equal(fiveLines.length, 5, "a lyrics part shows five lines at most");
+assert.match(fiveLines[0], /^text\(lyric_before2, /);
+assert.match(fiveLines[2], /^text\(lyric, body, x \+ 10, y \+ 44, 120, 12, left, #ffffff\)$/, "the lines share the part's height");
+assert.match(fiveLines[4], /^text\(lyric_after2, /);
 const hidden = { ...box, hidden: true };
 assert.equal(drawingScript({ version: 2, elements: [hidden] }, homeTheme).trim(), "");
 assert.equal(readDrawing("not json"), null);

@@ -794,6 +794,7 @@ export const SHELF = [
 
 export const SHELF_MORE = [
   ["lyrics", "Lyrics", () => element("text", ...same(0, 0, 180, 20), { source: "lyric", color: "@text_secondary" })],
+  ["lyriclines", "Lyrics, three lines", () => element("text", ...same(0, 0, 180, 60), { source: "lyrics", lines: 3, color: "@text_secondary", current: "@text" })],
   ["quality", "Audio quality", () => element("text", ...same(0, 0, 180, 16), { source: "format", size: "small", color: "@text_secondary", scroll: false })],
   ["mark", "Play mark", () => newElement("symbol")],
   ["number", "Number", () => newElement("number")],

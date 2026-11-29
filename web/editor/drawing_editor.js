@@ -2,6 +2,7 @@ import {
   AREAS,
   CONDITIONS,
   KINDS,
+  LYRIC_ROWS,
   MARKS,
   NUMBERS,
   TEXT_SOURCES,
@@ -12,6 +13,7 @@ import {
   element,
   findElement,
   fitStretched,
+  lyricRows,
   moveParts,
   newElement,
   pathOf,
@@ -20,6 +22,7 @@ import {
 import { SHELF, SHELF_ART, SHELF_MORE, fitTiles, isTiles, tileRows, tilesFor } from "./drawings.js";
 
 const HANDLE = 7;
+const LYRIC_ROW_HEIGHT = 20;
 const HIT = 4;
 const SNAP = 3;
 const GUIDE = "#ff4fd8";
@@ -1323,8 +1326,26 @@ export function drawingEditor(ctx) {
     return current && !locked(current) ? current : null;
   }
 
-  function colourField(item, key, label) {
-    return field(label, choiceColour(item[key], (value) => {
+  function roomForLyrics(item) {
+    for (const at of Object.values(item.at)) {
+      if (at) {
+        at.h = Math.max(Number(at.h) || 0, LYRIC_ROW_HEIGHT * lyricRows(item));
+      }
+    }
+  }
+
+  function setLyricRows(item, count) {
+    const before = lyricRows(item);
+    item.lines = count;
+    for (const at of Object.values(item.at)) {
+      if (at) {
+        at.h = Math.max(1, Math.round((Number(at.h) || 0) * lyricRows(item) / before));
+      }
+    }
+  }
+
+  function colourField(item, key, label, unset) {
+    return field(label, choiceColour(item[key] ?? unset, (value) => {
       item[key] = value;
       ctx.changed();
     }));
@@ -1367,7 +1388,12 @@ export function drawingEditor(ctx) {
         const sources = Object.entries(TEXT_SOURCES).filter(([key]) => key !== "item" || screen === "home");
         const source = el("select", {}, sources.map(([value, label]) => new Option(label, value)));
         source.value = item.source;
-        source.addEventListener("change", () => set("source", true)(source.value));
+        source.addEventListener("change", () => {
+          if (source.value === "lyrics") {
+            roomForLyrics(item);
+          }
+          set("source", true)(source.value);
+        });
         fields.push(field("Shows", source));
         if (item.source === "custom") {
           const words = el("input", { value: item.custom ?? "", maxlength: 40 });
@@ -1389,7 +1415,15 @@ export function drawingEditor(ctx) {
             ctx.changed({ rebuild: true });
           })));
         }
-        fields.push(colourField(item, "color", "Colour"));
+        if (item.source === "lyrics") {
+          const counts = Array.from({ length: LYRIC_ROWS.most - LYRIC_ROWS.least + 1 }, (_, index) => LYRIC_ROWS.least + index);
+          fields.push(field("Lines", chips(counts.map((count) => [count, String(count)]), lyricRows(item), (count) => {
+            setLyricRows(item, count);
+            ctx.changed({ rebuild: true });
+          }), "The line being sung is in the middle. Make the part taller to space the lines out"));
+          fields.push(colourField(item, "current", "Line being sung", "@text"));
+        }
+        fields.push(colourField(item, "color", item.source === "lyrics" ? "Other lines" : "Colour"));
         fields.push(field("Scroll long text", toggle(Boolean(item.scroll), set("scroll"))));
         break;
       }

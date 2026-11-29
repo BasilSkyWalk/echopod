@@ -13,6 +13,7 @@
 
 enum {
     NP_FACE_TICK_MS = 100,
+    NP_FACE_LYRIC_REACH = 2,
     NP_FACES_MAGIC = 0x46504E45u
 };
 
@@ -49,6 +50,8 @@ typedef struct NowPlayingFrame {
     const char *artist;
     const char *album;
     const char *lyric;
+    const char *lyric_before[NP_FACE_LYRIC_REACH];
+    const char *lyric_after[NP_FACE_LYRIC_REACH];
     const char *codec;
     const char *stream;
     const char *detail;

@@ -11,11 +11,23 @@ enum {
 };
 #undef SCENE_OP
 
+#define SCENE_SOURCE(id, name) SOURCE_##id,
+enum {
+#include "np_faces/scene_sources.def"
+    SOURCE_COUNT
+};
+#undef SCENE_SOURCE
+
 enum {
     IMMEDIATE = 0x8000,
     FIRST_FREE = 40,
     MOST_BYTES = 256,
-    RED = 0xF800
+    RED = 0xF800,
+    TEXT_LEFT = 10,
+    TEXT_TOP = 30,
+    TEXT_WIDTH = 100,
+    TEXT_ROW = 20,
+    TEXT_INK = 31
 };
 
 typedef struct Program {
@@ -81,16 +93,22 @@ static NpTestScene run_with(const Program *program, const SceneMenu *menu)
     return run_themed(program, menu, NULL);
 }
 
+static void run_scene(NpTestScene *scene, const Program *program, const char *strings,
+                      uint32_t strings_size)
+{
+    static uint32_t work[SCENE_WORK_BYTES / sizeof(uint32_t)];
+    scene->frame.scene =
+        (SceneCode){program->bytes, program->size, strings, strings_size, work, sizeof work};
+    np_test_clear(pixels);
+    Canvas canvas = canvas_make(pixels, (Rect){0, 0, scene->layout.width, scene->layout.height});
+    NowPlayingFrame frame = np_test_frame(scene);
+    scene_draw(&frame, &canvas);
+}
+
 static NpTestScene run(const Program *program, const char *strings, uint32_t strings_size)
 {
     NpTestScene scene = np_test_scene(NP_FACE_STANDARD, NP_TEST_LAYOUTS[0], NP_TEST_PLAYING);
-    static uint32_t work[SCENE_WORK_BYTES / sizeof(uint32_t)];
-    scene.frame.scene =
-        (SceneCode){program->bytes, program->size, strings, strings_size, work, sizeof work};
-    np_test_clear(pixels);
-    Canvas canvas = canvas_make(pixels, (Rect){0, 0, scene.layout.width, scene.layout.height});
-    NowPlayingFrame frame = np_test_frame(&scene);
-    scene_draw(&frame, &canvas);
+    run_scene(&scene, program, strings, strings_size);
     return scene;
 }
 
@@ -260,33 +278,75 @@ static void inputs_and_registers_out_of_range_cannot_be_written(void)
     CHECK_EQUAL(NP_TEST_SENTINEL, at(&scene, 101, 1));
 }
 
+static void text_row(Program *program, int source, int row)
+{
+    op(program, OP_TEXT);
+    put(program, number(source));
+    put(program, number(1));
+    put(program, number(TEXT_LEFT));
+    put(program, number(TEXT_TOP + TEXT_ROW * row));
+    put(program, number(TEXT_WIDTH));
+    put(program, number(TEXT_ROW));
+    put(program, number(0));
+    put(program, number(TEXT_INK));
+}
+
+static bool row_written(const NpTestScene *scene, int row)
+{
+    int top = TEXT_TOP + TEXT_ROW * row;
+    for (int y = top; y < top + TEXT_ROW; y++) {
+        for (int x = TEXT_LEFT; x < TEXT_LEFT + TEXT_WIDTH; x++) {
+            if (at(scene, x, y) == TEXT_INK) {
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
 static void text_past_the_string_table_is_left_out(void)
 {
     static const char STRINGS[] = {'A', 'B', '\0', 'C'};
     Program program = {.size = 0};
     for (int index = 0; index < 3; index++) {
-        op(&program, OP_TEXT);
-        put(&program, number(SCENE_STRING_BASE + index));
-        put(&program, number(1));
-        put(&program, number(10));
-        put(&program, number(30 + 20 * index));
-        put(&program, number(100));
-        put(&program, number(16));
-        put(&program, number(0));
-        put(&program, number(31));
+        text_row(&program, SCENE_STRING_BASE + index, index);
     }
     NpTestScene scene = run(&program, STRINGS, sizeof STRINGS);
-    bool first = false;
-    bool rest = false;
-    for (int y = 30; y < 90; y++) {
-        for (int x = 10; x < 110; x++) {
-            bool painted = at(&scene, x, y) == 31;
-            first = first || (painted && y < 50);
-            rest = rest || (painted && y >= 50);
-        }
+    CHECK(row_written(&scene, 0));
+    CHECK(!row_written(&scene, 1));
+    CHECK(!row_written(&scene, 2));
+}
+
+static void a_scene_shows_the_lyric_lines_around_the_current_one(void)
+{
+    static const int ROWS[] = {SOURCE_LYRIC_BEFORE2, SOURCE_LYRIC_BEFORE, SOURCE_LYRIC,
+                               SOURCE_LYRIC_AFTER, SOURCE_LYRIC_AFTER2};
+    Program program = {.size = 0};
+    for (int row = 0; row < 5; row++) {
+        text_row(&program, ROWS[row], row);
     }
-    CHECK(first);
-    CHECK(!rest);
+    NpTestScene scene = np_test_scene(NP_FACE_STANDARD, NP_TEST_LAYOUTS[0], NP_TEST_LYRIC);
+    scene.frame.lyric_before[0] = "AB";
+    scene.frame.lyric_after[1] = "AB";
+    scene.frame.lyric_after[0] = "";
+    run_scene(&scene, &program, NULL, 0);
+    CHECK(!row_written(&scene, 0));
+    CHECK(row_written(&scene, 1));
+    CHECK(row_written(&scene, 2));
+    CHECK(!row_written(&scene, 3));
+    CHECK(row_written(&scene, 4));
+}
+
+static void a_song_without_lyrics_shows_no_lyric_lines(void)
+{
+    Program program = {.size = 0};
+    for (int source = SOURCE_LYRIC_BEFORE; source < SOURCE_COUNT; source++) {
+        text_row(&program, source, source - SOURCE_LYRIC_BEFORE);
+    }
+    NpTestScene scene = run(&program, NULL, 0);
+    for (int row = 0; row < SOURCE_COUNT - SOURCE_LYRIC_BEFORE; row++) {
+        CHECK(!row_written(&scene, row));
+    }
 }
 
 static void clips_nest_and_extra_unclips_are_harmless(void)
@@ -440,6 +500,8 @@ int main(void)
         TEST_CASE(an_endless_loop_stops_after_its_steps),
         TEST_CASE(inputs_and_registers_out_of_range_cannot_be_written),
         TEST_CASE(text_past_the_string_table_is_left_out),
+        TEST_CASE(a_scene_shows_the_lyric_lines_around_the_current_one),
+        TEST_CASE(a_song_without_lyrics_shows_no_lyric_lines),
         TEST_CASE(clips_nest_and_extra_unclips_are_harmless),
         TEST_CASE(a_home_scene_reads_the_menu),
         TEST_CASE(without_a_menu_the_menu_ops_draw_nothing),

@@ -229,6 +229,14 @@ ECHO_NP_FACES_CODE static const char *source_text(Machine *machine, int32_t sour
         return machine->times.elapsed;
     case SCENE_SOURCE_REMAINING:
         return machine->times.remaining;
+    case SCENE_SOURCE_LYRIC_BEFORE:
+        return frame->lyric_before[0];
+    case SCENE_SOURCE_LYRIC_AFTER:
+        return frame->lyric_after[0];
+    case SCENE_SOURCE_LYRIC_BEFORE2:
+        return frame->lyric_before[1];
+    case SCENE_SOURCE_LYRIC_AFTER2:
+        return frame->lyric_after[1];
     default:
         if (source >= SCENE_ITEM_BASE && source < SCENE_STRING_BASE) {
             return item_label(frame, source - SCENE_ITEM_BASE);

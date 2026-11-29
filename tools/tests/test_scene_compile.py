@@ -74,6 +74,13 @@ class LanguageTest(unittest.TestCase):
         self.assertEqual(immediate(NAMES["sources"].index("song")), steps[2][1][0])
         self.assertEqual(b"A\0", strings)
 
+    def test_the_lyric_lines_around_the_current_one_come_after_the_older_names(self):
+        sources = NAMES["sources"]
+        self.assertEqual(["lyric_before", "lyric_after", "lyric_before2", "lyric_after2"],
+                         sources[sources.index("remaining") + 1:])
+        code, _ = compiled("text(lyric_before2, small, 0, 0, 9, 9, left, 1)")
+        self.assertEqual(immediate(sources.index("lyric_before2")), decoded(code)[0][1][0])
+
     def test_an_if_jumps_over_what_it_skips(self):
         code, _ = compiled("if playing { rect(0, 0, 1, 1, 2) } else { rect(1, 1, 1, 1, 2) }")
         steps = decoded(code)
