@@ -21,6 +21,7 @@ export const TEXT_SOURCES = {
   album: "Album",
   lyric: "Lyrics, or the artist",
   lyrics: "Lyrics, a few lines",
+  lyricpage: "All the lyrics, wrapped",
   feedback: "Messages while skipping through or changing the volume",
   stream: "Audio quality (bits and kHz)",
   format: "Audio quality, with the format name in a box",
@@ -630,6 +631,10 @@ function textLines(item, scope, theme) {
   if (item.source === "codecbox") {
     const from = { center: `${left} + (${w} - cw) / 2`, right: `${sum(left, w)} - cw` }[align] ?? left;
     return [`let cw = min(width(codec, ${font}) + 8, ${w})`, `codec(${font}, ${from}, ${top}, cw, ${height}, ${colour})`];
+  }
+  if (item.source === "lyricpage") {
+    const sung = colourOf({ ...item, current: item.current ?? "@text" }, "current", theme, scope);
+    return [`lyrics(${font}, ${where}, ${align}, ${sung}, ${colour})`];
   }
   const verb = item.scroll ? "line" : "text";
   if (item.source === "lyrics") {

@@ -248,6 +248,23 @@ assert.equal(fiveLines.length, 5, "a lyrics part shows five lines at most");
 assert.match(fiveLines[0], /^text\(lyric_before2, /);
 assert.match(fiveLines[2], /^text\(lyric, body, x \+ 10, y \+ 44, 120, 12, left, #ffffff\)$/, "the lines share the part's height");
 assert.match(fiveLines[4], /^text\(lyric_after2, /);
+const page = element("text", { ...at(8, 0, 304, 146), align: "center" }, { ...at(8, 0, 304, 146), align: "center" }, { source: "lyricpage", color: "#333333", current: "#ffffff" });
+const pageScript = drawingScript({ version: 2, elements: [page] }, homeTheme);
+assert.equal(pageScript.trim(), "lyrics(body, x + 8, y, 304, 146, center, #ffffff, #333333)", "all the lyrics are one lyrics() block");
+compileScene(pageScript, schema.scene);
+for (const [name] of STARTS.lyrics) {
+  const started = startDrawing(name, "lyrics");
+  compileScene(drawingScript(started, homeTheme), schema.scene);
+  assert.ok(name === "empty" || started.elements.some((item) => item.source === "lyricpage"), `the ${name} lyrics page shows the lyrics`);
+}
+const lyricsTheme = { ...defaultTheme(schema), name: "Words", lyrics_scene: { script: pageScript, chrome: null, design: JSON.stringify({ version: 2, screen: "lyrics", elements: [page] }) } };
+const lyricsBytes = pack(lyricsTheme, schema);
+const lyricsBack = unpack(lyricsBytes, schema);
+assert.equal(lyricsBack.lyrics_scene.script, pageScript, "a lyrics page scene comes back from the file");
+assert.ok(lyricsBack.lyrics_scene.design.includes("lyricpage"));
+assert.equal(lyricsBack.now_playing_scene, null);
+assert.deepEqual(Array.from(pack(lyricsBack, schema)), Array.from(lyricsBytes), "a theme with a lyrics page repacks to itself");
+assert.match(toToml(lyricsBack, schema), /\[lyrics_scene\]/);
 const hidden = { ...box, hidden: true };
 assert.equal(drawingScript({ version: 2, elements: [hidden] }, homeTheme).trim(), "");
 assert.equal(readDrawing("not json"), null);
@@ -619,7 +636,7 @@ const before = schemeOf("#101114", "#f2f2f5", "#2f6fdb");
 const reshaded = Object.keys(before).filter((role) => before[role] !== recoloured[role]);
 assert.ok(reshaded.length >= 3 && reshaded.every((role) => ACCENT_FAMILY.includes(role)), "a new accent changes the highlighted row and nothing else");
 
-for (const screen of ["home", "playing"]) {
+for (const screen of ["home", "playing", "lyrics"]) {
   for (const [key, label, make, only] of [...SHELF, ...SHELF_MORE]) {
     if (only && only !== screen) {
       continue;

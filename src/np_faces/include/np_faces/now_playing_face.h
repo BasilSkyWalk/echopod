@@ -43,6 +43,16 @@ typedef struct SceneMenu {
     void *context;
 } SceneMenu;
 
+typedef struct SceneLyricsStyle {
+    const Font *font;
+    Rect area;
+    uint8_t align;
+    Color lit;
+    Color dim;
+} SceneLyricsStyle;
+
+typedef void (*SceneLyricsDraw)(const void *context, Canvas *canvas, const SceneLyricsStyle *style);
+
 typedef struct NowPlayingFrame {
     const Theme *theme;
     const PlayerStatus *status;
@@ -66,6 +76,8 @@ typedef struct NowPlayingFrame {
     NowPlayingFeedback feedback;
     SceneCode scene;
     const SceneMenu *menu;
+    SceneLyricsDraw lyrics;
+    const void *lyrics_context;
     uint8_t face;
     bool playing;
     bool scrubbing;

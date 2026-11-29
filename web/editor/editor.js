@@ -43,6 +43,7 @@ const SCREENS = [
   ["home", "Home"],
   ["list", "Lists"],
   ["playing", "Now Playing"],
+  ["lyrics", "Lyrics page"],
   ["settings", "Settings"],
   ["toast", "Message"],
 ];
@@ -58,6 +59,12 @@ const DESIGNS = {
     key: "now_playing_scene",
     title: "Now Playing",
     standard: "This is the player's own Now Playing: the cover, the song and its progress.",
+  },
+  lyrics: {
+    screen: "lyrics",
+    key: "lyrics_scene",
+    title: "Lyrics page",
+    standard: "This is the player's own lyrics page: every line wrapped, the one being sung bright in the middle. People open it from Up Next.",
   },
 };
 const COLOUR_GROUPS = [
@@ -125,7 +132,7 @@ const BAR_SIZES = [["small", "S", "Small text"], ["medium", "M", "List text"], [
 const BAR_ALIGN = [["left", "Line up left", "M4 5h12M4 9h7M4 13h10"], ["center", "Line up in the middle", "M4 5h12M6.5 9h7M5 13h10"], ["right", "Line up right", "M4 5h12M9 9h7M6 13h10"]];
 const TEXT_ROLES = ["text", "text_secondary", "text_tertiary", "selection_text", "header_text", "chevron"];
 const TEXT_REACH = 3;
-const SONG_PARTS = ["title", "artist", "album", "progress", "play", "clock", "lyrics", "lyriclines", "quality", "modes", "levels", "vu", "record", "cassette"];
+const SONG_PARTS = ["title", "artist", "album", "progress", "play", "clock", "lyrics", "lyriclines", "lyricpage", "quality", "modes", "levels", "vu", "record", "cassette"];
 const MAIN_ROLES = { background: "Background", text: "Text", selection_background: "Accent" };
 const FOLLOWING_STARTS = ["standard", "empty", "tiles"];
 const FIRST_STARTS = ["dark", "light", "paper"];
@@ -141,7 +148,7 @@ const state = {
   schema: null,
   preview: null,
   theme: null,
-  designs: { playing: null, home: null },
+  designs: { playing: null, home: null, lyrics: null },
   stash: {},
   open: new Set(),
   draftFailed: false,
@@ -241,7 +248,11 @@ function restore(text) {
   const saved = JSON.parse(text);
   state.theme = mergedTheme(saved.theme ?? {});
   const designs = saved.designs ?? { playing: saved.design ?? null, home: null };
-  state.designs = { playing: revived(designs.playing, "playing"), home: revived(designs.home, "home") };
+  state.designs = {
+    playing: revived(designs.playing, "playing"),
+    home: revived(designs.home, "home"),
+    lyrics: revived(designs.lyrics ?? null, "lyrics"),
+  };
   state.picked = currentDesign() && findElement(currentDesign(), state.picked) ? state.picked : null;
 }
 
@@ -331,7 +342,7 @@ function newKept() {
   keepNow();
   state.themeId = newId(Date.now());
   state.theme = defaultTheme(state.schema);
-  state.designs = { playing: null, home: null };
+  state.designs = { playing: null, home: null, lyrics: null };
   state.stash = {};
   state.picked = null;
   state.panel = "look";
@@ -2058,7 +2069,7 @@ function pickList(label, options, value, set) {
 
 function renderPlayback() {
   const host = $("playback");
-  const playing = state.screen === "playing";
+  const playing = state.screen === "playing" || state.screen === "lyrics";
   if (!playing && state.screen !== "home") {
     host.hidden = true;
     return;
@@ -2109,7 +2120,7 @@ function renderPlayback() {
       el("span", { class: "playback-time", "data-time": "" }),
     ) : null,
     el("div", { class: "playback-row playback-options" },
-      pickList("Song", songs, songNow, (value) => {
+      state.screen === "lyrics" ? null : pickList("Song", songs, songNow, (value) => {
         playback.song = value === "none" ? null : value;
         playback.at = null;
         restart();
@@ -2638,6 +2649,7 @@ function wear(bytes) {
     state.designs = {
       playing: theme.now_playing_scene?.design ? drawingFrom(theme.now_playing_scene.design, "playing") : null,
       home: theme.home_scene?.design ? drawingFrom(theme.home_scene.design, "home") : null,
+      lyrics: theme.lyrics_scene?.design ? drawingFrom(theme.lyrics_scene.design, "lyrics") : null,
     };
     state.stash = {};
     state.picked = null;
@@ -2680,7 +2692,7 @@ function startOver() {
   settleHistory();
   keepNow("Before starting over");
   state.theme = defaultTheme(state.schema);
-  state.designs = { playing: null, home: null };
+  state.designs = { playing: null, home: null, lyrics: null };
   state.stash = {};
   state.picked = null;
   restart();
@@ -2782,7 +2794,7 @@ async function main() {
       pack(state.theme, state.schema);
     } catch {
       state.theme = defaultTheme(state.schema);
-      state.designs = { playing: null, home: null };
+      state.designs = { playing: null, home: null, lyrics: null };
       clearDraft();
     }
   }

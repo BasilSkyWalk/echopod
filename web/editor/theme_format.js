@@ -26,6 +26,7 @@ const SCENE_MOST_BYTES = 6144;
 export const SCENES = [
   { key: "now_playing_scene", title: "Now Playing scene", kinds: [SCENE_KIND, SCENE_SOURCE_KIND, SCENE_DESIGN_KIND] },
   { key: "home_scene", title: "Home scene", kinds: [8, 9, 10] },
+  { key: "lyrics_scene", title: "Lyrics page scene", kinds: [11, 12, 13] },
 ];
 export const ACCENT_NAMES = ["blue", "red", "orange", "green", "teal", "purple", "pink", "graphite"];
 export const ACCENT_SHADES = ["selection_background", "selection_top", "selection_shine"];
@@ -179,6 +180,7 @@ export function defaultTheme(schema) {
     accents: (schema.dark.accents ?? []).map((accent) => ({ ...accent })),
     now_playing_scene: null,
     home_scene: null,
+    lyrics_scene: null,
     cover_flow: "theme",
     home_art: true,
   };
@@ -479,7 +481,7 @@ function sceneAssets(theme, schema) {
   const sections = found.filter((asset) => SCENES.some((scene) => scene.kinds[0] === asset.head[0]));
   const total = sections.reduce((sum, asset) => sum + Math.ceil(asset.bytes.length / 4) * 4, 0);
   if (total > SCENE_MOST_BYTES) {
-    const what = sections.length === 1 ? "This screen's design is" : "The Home and Now Playing designs together are";
+    const what = sections.length === 1 ? "This screen's design is" : "Your screen designs together are";
     throw new ThemeError(`${what} too big for the player (${total.toLocaleString("en")} of ${SCENE_MOST_BYTES.toLocaleString("en")} bytes). Remove a few layers.`);
   }
   return found;

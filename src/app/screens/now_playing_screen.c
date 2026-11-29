@@ -51,6 +51,10 @@ enum {
     LYRICS_TOP = 49,
     LYRICS_ROWS = 5,
     LYRICS_ROW_HEIGHT = 19,
+    LYRIC_LEADING = 2,
+    LYRIC_ALIGN_LEFT = 0,
+    LYRIC_ALIGN_CENTRE = 1,
+    LYRIC_ALIGN_RIGHT = 2,
     EXTENSION_ROOM = 5,
     TIMES_GAP = TIMES_TOP - PROGRESS_TOP - PROGRESS_HEIGHT,
     FACE_STREAM_CAPACITY = 24,
@@ -772,14 +776,27 @@ static void draw_lyrics(const NowPlayingScreen *now_playing, Canvas *canvas, con
     }
 }
 
-static int lyric_rows(Canvas *canvas, TextStyle style, Rect area, const char *text, int y)
+typedef struct LyricBlock {
+    const Font *font;
+    Rect area;
+    uint8_t align;
+    int row_height;
+} LyricBlock;
+
+static int lyric_rows(Canvas *canvas, TextStyle style, const LyricBlock *block, const char *text,
+                      int y)
 {
     int rows = 0;
+    Rect area = block->area;
     do {
         LabelRow row = label_wrap(style.font, text, area.width);
         if (canvas != NULL) {
-            Rect box = {area.x, y + rows * LYRICS_ROW_HEIGHT, area.width, LYRICS_ROW_HEIGHT};
-            Point pen = {area.x + (area.width - row.width) / 2, label_baseline(style.font, box)};
+            Rect box = {area.x, y + rows * block->row_height, area.width, block->row_height};
+            int room = area.width - row.width;
+            int left = block->align == LYRIC_ALIGN_LEFT    ? 0
+                       : block->align == LYRIC_ALIGN_RIGHT ? room
+                                                           : room / 2;
+            Point pen = {area.x + left, label_baseline(style.font, box)};
             text_draw_span(canvas, style, pen, (TextSpan){text, row.byte_count});
         }
         text += row.byte_count;
@@ -791,33 +808,49 @@ static int lyric_rows(Canvas *canvas, TextStyle style, Rect area, const char *te
     return rows;
 }
 
-static void draw_lyrics_page(const NowPlayingScreen *now_playing, Canvas *canvas)
+static void draw_lyric_block(const void *context, Canvas *canvas, const SceneLyricsStyle *style)
 {
-    const Theme *theme = now_playing->config.theme;
+    const NowPlayingScreen *now_playing = context;
+    if (!lyrics_shown(now_playing)) {
+        return;
+    }
     const Lyrics *lyrics = &now_playing->lyrics.lyrics;
     int playing = now_playing->lyrics.current;
-    Rect content = theme_content_area(theme);
-    int padding = theme->metrics.padding;
-    Rect area = {content.x + padding, content.y, content.width - 2 * padding, content.height};
-    Canvas clipped = canvas_clipped(canvas, area);
-    backdrop_paint(canvas, theme, content);
-    header_draw(canvas, theme, now_playing->title);
-    TextStyle lit = {.font = theme->fonts.body, .color = theme->colors->text};
-    TextStyle dim = {.font = theme->fonts.body, .color = theme->colors->text_tertiary};
+    LyricBlock block = {style->font, style->area, style->align,
+                        font_line_height(style->font) + LYRIC_LEADING};
+    Canvas clipped = canvas_clipped(canvas, block.area);
+    TextStyle lit = {.font = style->font, .color = style->lit};
+    TextStyle dim = {.font = style->font, .color = style->dim};
     int first = playing > 0 ? playing : 0;
-    int top = area.y + (area.height - lyric_rows(NULL, lit, area, lyrics_line(lyrics, first), 0) *
-                                          LYRICS_ROW_HEIGHT) /
-                           2;
+    int height = block.row_height;
+    Rect area = block.area;
+    int top =
+        area.y +
+        (area.height - lyric_rows(NULL, lit, &block, lyrics_line(lyrics, first), 0) * height) / 2;
     int y = top;
     for (int index = first; index < lyrics->count && y < area.y + area.height; index++) {
-        TextStyle style = index == playing ? lit : dim;
-        y += lyric_rows(&clipped, style, area, lyrics_line(lyrics, index), y) * LYRICS_ROW_HEIGHT;
+        TextStyle chosen = index == playing ? lit : dim;
+        y += lyric_rows(&clipped, chosen, &block, lyrics_line(lyrics, index), y) * height;
     }
     for (int index = first - 1; index >= 0 && top > area.y; index--) {
         const char *text = lyrics_line(lyrics, index);
-        top -= lyric_rows(NULL, dim, area, text, 0) * LYRICS_ROW_HEIGHT;
-        lyric_rows(&clipped, dim, area, text, top);
+        top -= lyric_rows(NULL, dim, &block, text, 0) * height;
+        lyric_rows(&clipped, dim, &block, text, top);
     }
+}
+
+static void draw_lyrics_page(const NowPlayingScreen *now_playing, Canvas *canvas)
+{
+    const Theme *theme = now_playing->config.theme;
+    Rect content = theme_content_area(theme);
+    int padding = theme->metrics.padding;
+    backdrop_paint(canvas, theme, content);
+    header_draw(canvas, theme, now_playing->title);
+    SceneLyricsStyle style = {
+        theme->fonts.body,
+        (Rect){content.x + padding, content.y, content.width - 2 * padding, content.height},
+        LYRIC_ALIGN_CENTRE, theme->colors->text, theme->colors->text_tertiary};
+    draw_lyric_block(now_playing, canvas, &style);
 }
 
 static void draw_track_text(const NowPlayingScreen *now_playing, Canvas *canvas,
@@ -1012,9 +1045,19 @@ static void draw_nothing_playing(const Theme *theme, Canvas *canvas)
     label_draw(canvas, style, (Label){.area = area, .text = message});
 }
 
+static bool lyrics_page(const NowPlayingScreen *now_playing)
+{
+    return now_playing->lyrics_view && lyrics_shown(now_playing);
+}
+
+static int scene_id(const NowPlayingScreen *now_playing)
+{
+    return lyrics_page(now_playing) ? THEME_SCENE_LYRICS : THEME_SCENE_NOW_PLAYING;
+}
+
 static const NowPlayingFaces *face_code(const NowPlayingScreen *now_playing)
 {
-    if (!now_playing->status.has_track || !theme_store_has_scene(THEME_SCENE_NOW_PLAYING)) {
+    if (!now_playing->status.has_track || !theme_store_has_scene(scene_id(now_playing))) {
         return NULL;
     }
     return hal_system_load_faces();
@@ -1026,8 +1069,7 @@ static const NowPlayingFaces *scene_of(const NowPlayingScreen *now_playing, Scen
     const NowPlayingFaces *faces = face_code(now_playing);
     *chrome = NULL;
     *scene = (SceneCode){0};
-    return faces != NULL && theme_store_scene(THEME_SCENE_NOW_PLAYING, scene, chrome) ? faces
-                                                                                      : NULL;
+    return faces != NULL && theme_store_scene(scene_id(now_playing), scene, chrome) ? faces : NULL;
 }
 
 const ThemeColors *now_playing_face_colors(const NowPlayingScreen *now_playing)
@@ -1091,6 +1133,8 @@ static void frame_of(const NowPlayingScreen *now_playing, NowPlayingFrame *frame
     frame->cover = (Image){0};
     current_cover(now_playing, &frame->cover);
     frame->menu = NULL;
+    frame->lyrics = draw_lyric_block;
+    frame->lyrics_context = now_playing;
     face_texts(now_playing, frame, texts);
 }
 
@@ -1121,7 +1165,8 @@ static void draw_face(const NowPlayingScreen *now_playing, const NowPlayingFaces
     char texts[FACE_TEXTS_CAPACITY];
     Theme dressed = *now_playing->config.theme;
     dressed.colors = chrome != NULL ? chrome : dressed.colors;
-    header_draw(canvas, &dressed, home != NULL ? home->title : now_playing->screen.title);
+    const char *title = lyrics_page(now_playing) ? now_playing->title : now_playing->screen.title;
+    header_draw(canvas, &dressed, home != NULL ? home->title : title);
     NowPlayingFrame frame;
     frame_of(now_playing, &frame, texts);
     frame.scene = scene;
@@ -1178,15 +1223,15 @@ const ThemeColors *now_playing_home_colors(void)
 static void draw(void *context, Canvas *canvas)
 {
     const NowPlayingScreen *now_playing = context;
-    if (now_playing->lyrics_view && lyrics_shown(now_playing)) {
-        draw_lyrics_page(now_playing, canvas);
-        return;
-    }
     SceneCode scene;
     const ThemeColors *chrome;
     const NowPlayingFaces *faces = scene_of(now_playing, &scene, &chrome);
     if (faces != NULL) {
         draw_face(now_playing, faces, scene, chrome, canvas, NULL);
+        return;
+    }
+    if (lyrics_page(now_playing)) {
+        draw_lyrics_page(now_playing, canvas);
         return;
     }
     const Theme *theme = now_playing->config.theme;

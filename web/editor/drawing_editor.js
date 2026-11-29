@@ -1415,16 +1415,21 @@ export function drawingEditor(ctx) {
             ctx.changed({ rebuild: true });
           })));
         }
+        const lyricsShown = item.source === "lyrics" || item.source === "lyricpage";
         if (item.source === "lyrics") {
           const counts = Array.from({ length: LYRIC_ROWS.most - LYRIC_ROWS.least + 1 }, (_, index) => LYRIC_ROWS.least + index);
           fields.push(field("Lines", chips(counts.map((count) => [count, String(count)]), lyricRows(item), (count) => {
             setLyricRows(item, count);
             ctx.changed({ rebuild: true });
           }), "The line being sung is in the middle. Make the part taller to space the lines out"));
+        }
+        if (lyricsShown) {
           fields.push(colourField(item, "current", "Line being sung", "@text"));
         }
-        fields.push(colourField(item, "color", item.source === "lyrics" ? "Other lines" : "Colour"));
-        fields.push(field("Scroll long text", toggle(Boolean(item.scroll), set("scroll"))));
+        fields.push(colourField(item, "color", lyricsShown ? "Other lines" : "Colour"));
+        if (item.source !== "lyricpage") {
+          fields.push(field("Scroll long text", toggle(Boolean(item.scroll), set("scroll"))));
+        }
         break;
       }
       case "cover":

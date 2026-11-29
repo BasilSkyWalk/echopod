@@ -386,7 +386,7 @@ bool theme_store_wear(const char *name)
 
 static ThemePackageScene scene_slot(const ThemePackage *package, int which)
 {
-    return which == THEME_SCENE_HOME ? package->home_scene : package->scene;
+    return package->scenes[which];
 }
 
 bool theme_store_has_scene(int which)
@@ -413,26 +413,48 @@ static bool read_scene(ThemeSource *source, ThemePackageScene scene, uint8_t *ro
                           hash_update(HASH_START, room, bytes) == scene.checksum);
 }
 
+static uint32_t sections_before(const ThemePackageScene *scenes, int which)
+{
+    uint32_t bytes = 0;
+    for (int scene = 0; scene < which; scene++) {
+        bytes += section_bytes(scenes[scene]);
+    }
+    return bytes;
+}
+
 static bool load_scenes(ThemeMemory *block, uint8_t *memory, uint32_t size)
 {
     SceneStamp *stamp = (SceneStamp *)(void *)memory;
     uint8_t *room = memory + SCENE_HEADER_BYTES;
-    ThemePackageScene first = block->package.scene;
-    ThemePackageScene second = block->package.home_scene;
+    const ThemePackageScene *scenes = block->package.scenes;
     ThemeSource source;
     stamp->magic = 0;
-    if (section_bytes(first) + section_bytes(second) > size - SCENE_SPARE_BYTES ||
+    if (sections_before(scenes, THEME_SCENE_COUNT) > size - SCENE_SPARE_BYTES ||
         !open_worn(block, &source)) {
         return false;
     }
-    bool loaded = read_scene(&source, first, room) &&
-                  read_scene(&source, second, room + section_bytes(first));
+    bool loaded = true;
+    for (int scene = 0; loaded && scene < THEME_SCENE_COUNT; scene++) {
+        loaded = read_scene(&source, scenes[scene], room + sections_before(scenes, scene));
+    }
     close_source(&source);
     if (loaded) {
-        *stamp =
-            (SceneStamp){SCENE_MAGIC, hal_system_scene_wipes(), block->revision, {first, second}};
+        *stamp = (SceneStamp){SCENE_MAGIC, hal_system_scene_wipes(), block->revision, {{0}}};
+        for (int scene = 0; scene < THEME_SCENE_COUNT; scene++) {
+            stamp->scenes[scene] = scenes[scene];
+        }
     }
     return loaded;
+}
+
+static bool stamp_current(const SceneStamp *stamp, const ThemeMemory *block)
+{
+    bool current = stamp->magic == SCENE_MAGIC && stamp->wipes == hal_system_scene_wipes() &&
+                   stamp->revision == block->revision;
+    for (int scene = 0; current && scene < THEME_SCENE_COUNT; scene++) {
+        current = stamp->scenes[scene].checksum == block->package.scenes[scene].checksum;
+    }
+    return current;
 }
 
 bool theme_store_scene(int which, SceneCode *code, const ThemeColors **chrome)
@@ -444,16 +466,11 @@ bool theme_store_scene(int which, SceneCode *code, const ThemeColors **chrome)
         return false;
     }
     const SceneStamp *stamp = (const SceneStamp *)(const void *)place;
-    bool current = stamp->magic == SCENE_MAGIC && stamp->wipes == hal_system_scene_wipes() &&
-                   stamp->revision == block->revision &&
-                   stamp->scenes[0].checksum == block->package.scene.checksum &&
-                   stamp->scenes[1].checksum == block->package.home_scene.checksum;
-    if (!current && !load_scenes(block, place, size)) {
+    if (!stamp_current(stamp, block) && !load_scenes(block, place, size)) {
         return false;
     }
-    ThemePackageScene scene = stamp->scenes[which == THEME_SCENE_HOME];
-    const uint8_t *section = place + SCENE_HEADER_BYTES +
-                             (which == THEME_SCENE_HOME ? section_bytes(stamp->scenes[0]) : 0);
+    ThemePackageScene scene = stamp->scenes[which];
+    const uint8_t *section = place + SCENE_HEADER_BYTES + sections_before(stamp->scenes, which);
     bool tinted = (scene.flags & THEME_SCENE_CHROME) != 0;
     *chrome = tinted ? (const ThemeColors *)(const void *)section : NULL;
     section += tinted ? THEME_SCENE_CHROME_BYTES : 0;

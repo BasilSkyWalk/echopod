@@ -81,20 +81,32 @@ static bool font_fits(const uint8_t *entry, uint32_t held)
            (uint32_t)entry[1] + entry[6] <= FONT_LIMITS[font] && u32_at(entry, 8) >= held;
 }
 
+static int scene_of_kind(uint8_t kind)
+{
+    switch (kind) {
+    case THEME_ASSET_SCENE:
+        return THEME_SCENE_NOW_PLAYING;
+    case THEME_ASSET_HOME_SCENE:
+        return THEME_SCENE_HOME;
+    case THEME_ASSET_LYRICS_SCENE:
+        return THEME_SCENE_LYRICS;
+    default:
+        return THEME_SCENE_COUNT;
+    }
+}
+
 static bool scene_fits(const uint8_t *entry, uint32_t held)
 {
     uint32_t chrome = (entry[1] & THEME_SCENE_CHROME) != 0 ? THEME_SCENE_CHROME_BYTES : 0;
     uint32_t bytes = chrome + u16_at(entry, 2) + u16_at(entry, 4);
-    bool scene = entry[0] == THEME_ASSET_SCENE || entry[0] == THEME_ASSET_HOME_SCENE;
-    return scene && u16_at(entry, 2) >= 1 && bytes <= THEME_SCENE_MOST_BYTES &&
-           u32_at(entry, 8) >= held;
+    return scene_of_kind(entry[0]) < THEME_SCENE_COUNT && u16_at(entry, 2) >= 1 &&
+           bytes <= THEME_SCENE_MOST_BYTES && u32_at(entry, 8) >= held;
 }
 
 static void take_asset(const uint8_t *entry, uint32_t held, ThemePackage *package)
 {
     if (scene_fits(entry, held)) {
-        ThemePackageScene *slot =
-            entry[0] == THEME_ASSET_HOME_SCENE ? &package->home_scene : &package->scene;
+        ThemePackageScene *slot = &package->scenes[scene_of_kind(entry[0])];
         *slot = (ThemePackageScene){u32_at(entry, 8), u32_at(entry, 12), (uint16_t)u16_at(entry, 2),
                                     (uint16_t)u16_at(entry, 4), entry[1]};
         return;
@@ -118,8 +130,9 @@ static void take_assets(const uint8_t *table, uint32_t count, uint32_t held, The
     for (uint32_t font = 0; font < THEME_FONT_COUNT; font++) {
         package->fonts[font] = (ThemePackageFont){0};
     }
-    package->scene = (ThemePackageScene){0};
-    package->home_scene = (ThemePackageScene){0};
+    for (uint32_t scene = 0; scene < THEME_SCENE_COUNT; scene++) {
+        package->scenes[scene] = (ThemePackageScene){0};
+    }
     for (uint32_t index = 0; index < count; index++) {
         take_asset(table + index * THEME_PACKAGE_ASSET_ENTRY_BYTES, held, package);
     }

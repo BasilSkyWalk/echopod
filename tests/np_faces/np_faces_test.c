@@ -90,18 +90,18 @@ bool np_test_scene_code(uint8_t face, SceneCode *code, const ThemeColors **chrom
     if (theme->bytes == NULL || !theme_package_decode(theme->bytes, theme->size, &package)) {
         return false;
     }
-    const uint8_t *section = theme->bytes + package.scene.offset;
-    bool tinted = (package.scene.flags & THEME_SCENE_CHROME) != 0;
+    const uint8_t *section = theme->bytes + package.scenes[THEME_SCENE_NOW_PLAYING].offset;
+    bool tinted = (package.scenes[THEME_SCENE_NOW_PLAYING].flags & THEME_SCENE_CHROME) != 0;
     *chrome = tinted ? (const ThemeColors *)(const void *)section : NULL;
     section += tinted ? THEME_SCENE_CHROME_BYTES : 0;
     static uint32_t work[SCENE_WORK_BYTES / sizeof(uint32_t)];
     *code = (SceneCode){section,
-                        package.scene.code_bytes,
-                        (const char *)section + package.scene.code_bytes,
-                        package.scene.string_bytes,
+                        package.scenes[THEME_SCENE_NOW_PLAYING].code_bytes,
+                        (const char *)section + package.scenes[THEME_SCENE_NOW_PLAYING].code_bytes,
+                        package.scenes[THEME_SCENE_NOW_PLAYING].string_bytes,
                         work,
                         sizeof work};
-    return package.scene.code_bytes > 0;
+    return package.scenes[THEME_SCENE_NOW_PLAYING].code_bytes > 0;
 }
 
 NpTestScene np_test_scene(uint8_t face, NpTestLayout layout, NpTestState state)

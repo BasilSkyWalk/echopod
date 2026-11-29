@@ -488,6 +488,13 @@ ECHO_NP_FACES_CODE static void draw(Machine *machine, SceneOp op)
     case SCENE_OP_ITEM_ICON:
         item_icon(machine, canvas);
         break;
+    case SCENE_OP_LYRICS:
+        if (machine->frame->lyrics != NULL) {
+            SceneLyricsStyle style = {font_of(machine, v[0]), rect_from(v + 1), (uint8_t)v[5],
+                                      (Color)v[6], (Color)v[7]};
+            machine->frame->lyrics(machine->frame->lyrics_context, canvas, &style);
+        }
+        break;
     default:
         draw_text_op(machine, op, canvas);
         break;
@@ -508,6 +515,7 @@ ECHO_NP_FACES_CODE static int part_of(SceneOp op)
     case SCENE_OP_TIMES:
     case SCENE_OP_FORMAT:
     case SCENE_OP_CODEC:
+    case SCENE_OP_LYRICS:
         return DRAW_PART_TEXT;
     case SCENE_OP_MENU:
     case SCENE_OP_BACKDROP:

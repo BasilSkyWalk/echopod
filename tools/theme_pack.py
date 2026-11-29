@@ -27,7 +27,7 @@ BOX_KEYS = {"fill", "border", "shine", "ink", "border_width", "border_edges", "s
 THEME_KEYS = {"name", "author", "description", "selection", "colors", "boxes", "spacing", "icons",
               "wallpaper", "wallpaper_portrait", "fonts", "now_playing",
               "now_playing_portrait", "accents", "cover_flow", "now_playing_scene",
-              "home_art", "home_scene"}
+              "home_art", "home_scene", "lyrics_scene"}
 LAYOUTS = ("now_playing", "now_playing_portrait")
 LAYOUT_KEYS = {"x", "y", "width", "height", "align", "hide"}
 LAYOUT_COVER_KEYS = {"x", "y", "size", "hide"}
@@ -50,7 +50,9 @@ SCENE_KIND = 5
 SCENE_SOURCE_KIND = 6
 SCENE_DESIGN_KIND = 7
 SCENES = (("now_playing_scene", SCENE_KIND, SCENE_SOURCE_KIND, SCENE_DESIGN_KIND),
-          ("home_scene", 8, 9, 10))
+          ("home_scene", 8, 9, 10),
+          ("lyrics_scene", 11, 12, 13))
+SCENE_SECTION_KINDS = tuple(kinds[0] for _, *kinds in SCENES)
 SCENE_KEYS = {"script", "file", "chrome", "design"}
 SCENE_MOST_BYTES = 6144
 SCENE_CHROME = 1
@@ -460,10 +462,10 @@ def scene_assets(theme, colors, color_table, names, where):
     found = []
     for key, *kinds in SCENES:
         found += one_scene(theme, key, kinds, colors, color_table, names, where)
-    scenes = [section for head, section, _ in found if head[0] in (SCENE_KIND, SCENES[1][1])]
+    scenes = [section for head, section, _ in found if head[0] in SCENE_SECTION_KINDS]
     total = sum((len(section) + 3) // 4 * 4 for section in scenes)
     if total > SCENE_MOST_BYTES:
-        what = "the scene is" if len(scenes) == 1 else "the Now Playing and Home scenes together are"
+        what = "the scene is" if len(scenes) == 1 else "the scenes together are"
         raise ThemeError(f"{where}: {what} {total:,} bytes; at most {SCENE_MOST_BYTES:,}")
     return found
 

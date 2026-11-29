@@ -30,6 +30,13 @@ assert.deepEqual([posed.volume, posed.shuffle, posed.repeat], [7, 1, 2]);
 const songs = Object.fromEntries(Object.keys(SONGS).map((key) => [key, shown("playing", { song: key }).duration]));
 assert.equal(new Set(Object.values(songs)).size, Object.keys(SONGS).length, "each song is a different track");
 
+const lyricsPage = shown("lyrics", { paused: true, at: 0.3 });
+assert.equal(lyricsPage.state, PLAYER.paused, "the lyrics page keeps the song paused");
+assert.equal(lyricsPage.duration, songs.lyrics, "the lyrics page plays the song with lyrics");
+const pageFrame = Array.from(preview.frame().pixels);
+shown("playing", { song: "lyrics", paused: true, at: 0.3 });
+assert.notDeepEqual(pageFrame, Array.from(preview.frame().pixels), "the lyrics page isn't Now Playing");
+
 const home = shown("home", { song: "usual", paused: true, at: 0.25 });
 assert.equal(home.state, PLAYER.paused);
 assert.equal(home.duration, first.duration);

@@ -53,6 +53,9 @@ export function screenScript(screen, playback = PLAYBACK) {
   if (screen === "playing") {
     return [...songScript(song ?? SONGS.usual), ...posed(playback)];
   }
+  if (screen === "lyrics") {
+    return [...songScript(SONGS.lyrics), ...posed(playback), tap(KEY.menu), tap(KEY.play)];
+  }
   if (screen === "home" && song) {
     return [...songScript(song), ...posed(playback), ...BACK_TO_HOME];
   }

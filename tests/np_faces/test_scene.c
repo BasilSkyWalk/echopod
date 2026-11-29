@@ -491,6 +491,54 @@ static void a_backdrop_fills_its_area_with_the_theme(void)
     CHECK_EQUAL(NP_TEST_SENTINEL, at(&scene, 8, 8));
 }
 
+static SceneLyricsStyle lyrics_seen;
+static const void *lyrics_context_seen;
+static int lyrics_draws;
+
+static void note_lyrics(const void *context, Canvas *canvas, const SceneLyricsStyle *style)
+{
+    (void)canvas;
+    lyrics_context_seen = context;
+    lyrics_seen = *style;
+    lyrics_draws++;
+}
+
+static void a_lyrics_block_hands_its_box_font_and_colours_to_the_screen(void)
+{
+    Program program = {.size = 0};
+    op(&program, OP_LYRICS);
+    const int args[] = {2, 5, 6, 50, 40, 2};
+    for (size_t index = 0; index < sizeof args / sizeof args[0]; index++) {
+        put(&program, number(args[index]));
+    }
+    put(&program, number(0x1234));
+    put(&program, number(31));
+    static uint32_t work[SCENE_WORK_BYTES / sizeof(uint32_t)];
+    NpTestScene scene = np_test_scene(NP_FACE_STANDARD, NP_TEST_LAYOUTS[0], NP_TEST_PLAYING);
+    scene.frame.scene = (SceneCode){program.bytes, program.size, NULL, 0, work, sizeof work};
+    np_test_clear(pixels);
+    Canvas canvas = canvas_make(pixels, (Rect){0, 0, scene.layout.width, scene.layout.height});
+    NowPlayingFrame frame = np_test_frame(&scene);
+    frame.lyrics = NULL;
+    lyrics_draws = 0;
+    scene_draw(&frame, &canvas);
+    CHECK_EQUAL(0, lyrics_draws);
+    static const int context = 7;
+    frame.lyrics = note_lyrics;
+    frame.lyrics_context = &context;
+    scene_draw(&frame, &canvas);
+    CHECK_EQUAL(1, lyrics_draws);
+    CHECK(lyrics_context_seen == &context);
+    CHECK(lyrics_seen.font == scene.theme.fonts.small);
+    CHECK_EQUAL(5, lyrics_seen.area.x);
+    CHECK_EQUAL(6, lyrics_seen.area.y);
+    CHECK_EQUAL(50, lyrics_seen.area.width);
+    CHECK_EQUAL(40, lyrics_seen.area.height);
+    CHECK_EQUAL(2, lyrics_seen.align);
+    CHECK_EQUAL(0x1234, lyrics_seen.lit);
+    CHECK_EQUAL(31, lyrics_seen.dim);
+}
+
 int main(void)
 {
     static const TestCase cases[] = {
@@ -506,6 +554,7 @@ int main(void)
         TEST_CASE(a_home_scene_reads_the_menu),
         TEST_CASE(without_a_menu_the_menu_ops_draw_nothing),
         TEST_CASE(a_backdrop_fills_its_area_with_the_theme),
+        TEST_CASE(a_lyrics_block_hands_its_box_font_and_colours_to_the_screen),
         TEST_CASE(a_tile_draws_the_icon_of_the_item_it_holds),
         TEST_CASE(without_a_menu_or_an_icon_a_tile_draws_no_icon),
     };

@@ -20,6 +20,16 @@ function when(on, extra = {}) {
 }
 
 export function standardDrawing(screen) {
+  if (screen === "lyrics") {
+    return {
+      version: 2,
+      screen,
+      elements: [
+        element("box", at(0, 0, 320, 146), at(0, 0, 170, 280), { name: "Background", locked: true, fill: "wallpaper" }),
+        lyricPage(at(8, 0, 304, 146, "center"), at(8, 0, 154, 280, "center")),
+      ],
+    };
+  }
   if (screen === "home") {
     return {
       version: 2,
@@ -48,6 +58,25 @@ export function standardDrawing(screen) {
       element("box", at(10, 128, 300, 3), at(8, 236, 154, 3), { name: "Progress", color: "@selection_background", bind: fill("progress_volume") }),
       element("text", at(10, 132, 300, 14), at(8, 242, 154, 14), { source: "elapsed", size: "small", color: "@text_secondary", scroll: false }),
       element("text", at(10, 132, 300, 14, "right"), at(8, 242, 154, 14, "right"), { source: "remaining", size: "small", color: "@text_tertiary", scroll: false }),
+    ],
+  };
+}
+
+function lyricPage(wide, tall) {
+  return element("text", wide, tall, { name: "Lyrics", source: "lyricpage", color: "@text_tertiary", current: "@text", scroll: false });
+}
+
+function besideCover() {
+  return {
+    version: 2,
+    screen: "lyrics",
+    elements: [
+      element("box", at(0, 0, 320, 146), at(0, 0, 170, 280), { name: "Background", locked: true, fill: "wallpaper" }),
+      element("cover", at(8, 8, 96, 96), at(45, 8, 80, 80), { placeholder: "@divider" }),
+      element("text", at(8, 108, 96, 18, "center"), at(8, 92, 154, 18, "center"), { source: "artist", size: "small", color: "@text_secondary", scroll: false }),
+      element("box", at(8, 130, 96, 3), at(8, 114, 154, 3), { name: "Progress track", color: "@divider" }),
+      element("box", at(8, 130, 96, 3), at(8, 114, 154, 3), { name: "Progress", color: "@selection_background", bind: fill("progress_volume") }),
+      lyricPage(at(112, 0, 200, 146, "left"), at(8, 122, 154, 158, "center")),
     ],
   };
 }
@@ -711,6 +740,7 @@ const MAKERS = { vu: vuDrawing, cassette: cassetteDrawing, turntable: turntableD
 export const STARTS = {
   playing: [["standard", "Plain"], ["vu", "VU meters"], ["cassette", "Cassette"], ["turntable", "Record player"], ["lcd", "LCD deck"], ["empty", "Empty"]],
   home: [["standard", "Plain"], ["tiles", "Tiles"], ["empty", "Empty"]],
+  lyrics: [["standard", "Plain"], ["cover", "Beside the cover"], ["empty", "Empty"]],
 };
 
 export function faceOf(consts) {
@@ -723,6 +753,9 @@ export function startDrawing(name, screen, consts = {}) {
   }
   if (name === "tiles" && screen === "home") {
     return tilesDrawing();
+  }
+  if (name === "cover" && screen === "lyrics") {
+    return besideCover();
   }
   return name === "empty" ? emptyDrawing(screen) : standardDrawing(screen);
 }
@@ -784,6 +817,7 @@ export const SHELF = [
   ["progress", "Progress bar and times", READY.progress[1]],
   ["play", "Play button", READY.play[1]],
   ["clock", "Big time", READY.clock[1]],
+  ["lyricpage", "All the lyrics", () => lyricPage(...same(0, 0, 180, 120, "center"))],
   ["menu", "Menu as a list", () => element("menu", at(0, 0, 176, 146), at(0, 0, 170, 152), { name: "Menu" }), "home"],
   ["tiles", "Menu as tiles", () => tilesFor(), "home"],
   ["words", "My own words", () => element("text", ...same(0, 0, 120, 20), { source: "custom", custom: "Hello", color: "@text" })],
@@ -816,6 +850,7 @@ export const SHELF_ART = {
   clock: '<path d="M7 6h6v14H7zM17 6h6v7h-6zM17 13v7h6M27.5 10v.2M27.5 16v.2M32 6h5v14h-5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
   menu: '<rect x="4" y="4" width="36" height="5.5" rx="1" fill="currentColor"/><rect x="4" y="11.5" width="24" height="4" rx="1" fill="currentColor" opacity=".4"/><rect x="4" y="17.5" width="29" height="4" rx="1" fill="currentColor" opacity=".4"/>',
   tiles: '<rect x="4" y="5" width="10" height="16" rx="1.5" fill="currentColor"/><rect x="17" y="5" width="10" height="16" rx="1.5" fill="currentColor" opacity=".55"/><rect x="30" y="5" width="10" height="16" rx="1.5" fill="currentColor" opacity=".55"/>',
+  lyricpage: '<rect x="8" y="3" width="28" height="3" rx="1" fill="currentColor" opacity=".35"/><rect x="5" y="9" width="34" height="4" rx="1" fill="currentColor"/><rect x="10" y="15" width="24" height="3" rx="1" fill="currentColor" opacity=".35"/><rect x="7" y="20.5" width="30" height="3" rx="1" fill="currentColor" opacity=".35"/>',
   words: '<path d="M14 21 22 5l8 16M17 16h10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>',
   box: '<rect x="8" y="6" width="28" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/>',
   circle: '<circle cx="22" cy="13" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/>',

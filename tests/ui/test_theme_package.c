@@ -532,15 +532,29 @@ static void a_file_brings_a_home_scene_beside_now_playing(void)
     Built built = built_with_scene(THEME_ASSET_HOME_SCENE, 40);
     ThemePackage package = defaults();
     CHECK(theme_package_decode(built.bytes, built.size, &package));
-    CHECK_EQUAL(40, package.home_scene.code_bytes);
-    CHECK_EQUAL(12, package.home_scene.string_bytes);
-    CHECK_EQUAL(WALL_CORE + 8, package.home_scene.offset);
-    CHECK_EQUAL(0xA5A5A5A5u, package.home_scene.checksum);
-    CHECK_EQUAL(0, package.scene.code_bytes);
+    CHECK_EQUAL(40, package.scenes[THEME_SCENE_HOME].code_bytes);
+    CHECK_EQUAL(12, package.scenes[THEME_SCENE_HOME].string_bytes);
+    CHECK_EQUAL(WALL_CORE + 8, package.scenes[THEME_SCENE_HOME].offset);
+    CHECK_EQUAL(0xA5A5A5A5u, package.scenes[THEME_SCENE_HOME].checksum);
+    CHECK_EQUAL(0, package.scenes[THEME_SCENE_NOW_PLAYING].code_bytes);
     Built playing = built_with_scene(THEME_ASSET_SCENE, 40);
     CHECK(theme_package_decode(playing.bytes, playing.size, &package));
-    CHECK_EQUAL(40, package.scene.code_bytes);
-    CHECK_EQUAL(0, package.home_scene.code_bytes);
+    CHECK_EQUAL(40, package.scenes[THEME_SCENE_NOW_PLAYING].code_bytes);
+    CHECK_EQUAL(0, package.scenes[THEME_SCENE_HOME].code_bytes);
+}
+
+static void a_file_brings_a_lyrics_page_scene_that_older_players_skip(void)
+{
+    Built built = built_with_scene(THEME_ASSET_LYRICS_SCENE, 40);
+    ThemePackage package = defaults();
+    CHECK(theme_package_decode(built.bytes, built.size, &package));
+    CHECK_EQUAL(40, package.scenes[THEME_SCENE_LYRICS].code_bytes);
+    CHECK_EQUAL(WALL_CORE + 8, package.scenes[THEME_SCENE_LYRICS].offset);
+    CHECK_EQUAL(0, package.scenes[THEME_SCENE_NOW_PLAYING].code_bytes);
+    CHECK_EQUAL(0, package.scenes[THEME_SCENE_HOME].code_bytes);
+    Built unknown = built_with_scene(THEME_ASSET_LYRICS_SCENE + 3, 40);
+    CHECK(theme_package_decode(unknown.bytes, unknown.size, &package));
+    CHECK_EQUAL(0, package.scenes[THEME_SCENE_LYRICS].code_bytes);
 }
 
 static void a_home_scene_too_big_or_empty_is_left_out(void)
@@ -550,7 +564,7 @@ static void a_home_scene_too_big_or_empty_is_left_out(void)
         Built built = built_with_scene(THEME_ASSET_HOME_SCENE, sizes[index]);
         ThemePackage package = defaults();
         CHECK(theme_package_decode(built.bytes, built.size, &package));
-        CHECK_EQUAL(0, package.home_scene.code_bytes);
+        CHECK_EQUAL(0, package.scenes[THEME_SCENE_HOME].code_bytes);
     }
 }
 
@@ -848,6 +862,7 @@ int main(void)
         TEST_CASE(the_packed_sample_brings_a_small_wallpaper_to_repeat),
         TEST_CASE(a_file_says_where_its_fonts_lie_and_how_they_measure),
         TEST_CASE(a_file_brings_a_home_scene_beside_now_playing),
+        TEST_CASE(a_file_brings_a_lyrics_page_scene_that_older_players_skip),
         TEST_CASE(a_home_scene_too_big_or_empty_is_left_out),
         TEST_CASE(a_font_too_tall_for_its_text_or_misshapen_is_left_out),
         TEST_CASE(a_file_without_fonts_clears_the_ones_a_package_held),

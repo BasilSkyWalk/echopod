@@ -56,12 +56,14 @@ enum {
     THEME_ASSET_FIRST_FONT = THEME_WALLPAPER_COUNT,
     THEME_ASSET_SCENE = THEME_ASSET_FIRST_FONT + THEME_FONT_COUNT,
     THEME_ASSET_KINDS = THEME_ASSET_SCENE + 1,
-    THEME_ASSET_HOME_SCENE = 8
+    THEME_ASSET_HOME_SCENE = 8,
+    THEME_ASSET_LYRICS_SCENE = 11
 };
 
 typedef enum ThemeSceneId {
     THEME_SCENE_NOW_PLAYING,
     THEME_SCENE_HOME,
+    THEME_SCENE_LYRICS,
     THEME_SCENE_COUNT
 } ThemeSceneId;
 
@@ -112,8 +114,7 @@ typedef struct ThemePackage {
     ThemePackageWallpaper wallpapers[THEME_WALLPAPER_COUNT];
     ThemePackageFont fonts[THEME_FONT_COUNT];
     ThemeLayout layouts[THEME_WALLPAPER_COUNT];
-    ThemePackageScene scene;
-    ThemePackageScene home_scene;
+    ThemePackageScene scenes[THEME_SCENE_COUNT];
     ThemeAccent accents[THEME_PACKAGE_MOST_ACCENTS];
     uint16_t accents_at;
     uint8_t accent_count;

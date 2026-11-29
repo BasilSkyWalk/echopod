@@ -104,6 +104,18 @@ class PackTest(unittest.TestCase):
         with self.assertRaises(theme_pack.ThemeError):
             theme_pack.pack(both, BASE, COLORS, BOXES, scene_names=names)
 
+    def test_a_lyrics_page_scene_packs_after_the_others_and_shares_the_limit(self):
+        names = scene_names()
+        theme = {"name": "Mine", "lyrics_scene": {
+            "script": "lyrics(body, x, y, width, height, center, #ffffff, #808080)", "design": "{}"}}
+        package = theme_pack.pack(theme, BASE, COLORS, BOXES, scene_names=names)
+        self.assertEqual([11, 12, 13], [entry[0] for entry in asset_entries(package)])
+        script = "\n".join(f"rect({index}, {index}, 1000, 1000, 70000)" for index in range(260))
+        crowded = {"name": "Mine", "now_playing_scene": {"script": script},
+                   "lyrics_scene": {"script": script}}
+        with self.assertRaises(theme_pack.ThemeError):
+            theme_pack.pack(crowded, BASE, COLORS, BOXES, scene_names=names)
+
     def test_opacity_is_stored_as_how_far_the_box_is_see_through(self):
         def see_through(opacity):
             return box(packed({"name": "Mine", "boxes": {"header": {"opacity": opacity}}}), 1)[11]
