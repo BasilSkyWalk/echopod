@@ -1,5 +1,47 @@
 # EchoPod release notes
 
+## 0.15.0
+
+A lyrics page that themes can draw, ReplayGain, Vietnamese, more say over the volume buttons, a screen that can go dark in USB DAC mode, and fixes. This is now the recommended release for both the 8 GB and the 512 MB Echo Mini. Tested on one Echo Mini 8 GB.
+
+### Added
+
+- **A lyrics page** (discussion 111). Press ≡ on Now Playing for Up Next and choose the song at the top, the one playing: when it has lyrics, its row says Lyrics. Now Playing then shows only the lyrics, every line wrapped to the width of the screen instead of scrolling sideways, with the line being sung bright in the middle. Back goes back to the usual Now Playing. The buttons work as on Now Playing.
+- **Themes can draw the lyrics page.** A theme file can now carry a design for the lyrics page beside Home and Now Playing, and the theme editor has a Lyrics page tab: press **Make it my own** and start from Plain, Beside the cover or Empty. The new **All the lyrics** part shows every line wrapped to its box, with one colour for the line being sung and another for the rest, and any drawn screen can use it. Drawn screens can also show the lines just before and after the one being sung (**Lyrics, three lines**). A theme without a lyrics page shows the player's own, in the theme's colours.
+- **ReplayGain** (Settings → Sound → ReplayGain: Off, Track or Album). It evens out loudness with the `REPLAYGAIN_TRACK_GAIN` and `REPLAYGAIN_ALBUM_GAIN` values that taggers write, from FLAC, Ogg and Opus comments, MP3 (ID3 `TXXX`), M4A and APE tags. It moves the volume in 0.5 dB steps and never goes louder than your volume at the top of its range. echo-sync reads the values too.
+- **Tiếng Việt** (Settings → System → Language), translated by BushMoss (discussion 80).
+- **Swap volume buttons** now has *Volume only* and *Lists only* beside Off and On (discussions 107 and 123). *Volume only* turns the rocker around for the volume, skipping and seeking but not for lists, so in Portrait the button on top can raise the volume as well as move up.
+- **The screen can go dark in USB DAC mode** (discussions 108 and 123). Power turns it off and on, any button lights it again and still does its job, and it also goes off by itself after Settings → Display → Screen timeout.
+
+### Changed
+
+- **Skipping while paused stays paused** (issue 138). Skipping to the next or previous song while paused (the rocker, the screen off, the Menu button or Bluetooth headphones) moves to that song and stays paused; ▶ plays it.
+
+### Fixed
+
+- **FLAC files with an ID3 tag in front** played as "Couldn't read track". Some rippers put an ID3 tag before the FLAC data; the player now skips it.
+- **`tools/echo_history.py` says when it guesses dates** (issue 105). Plays recorded while the player's clock wasn't set are dated by counting back from when the tool runs; it now warns about them and says how to export them again with `--now`.
+
+### 512 MB Echo Mini
+
+Two owners have run 0.14.0 on the 512 MB model, and one of them went back to FiiO's firmware with `MINIV400.IMG` through EchoPod's updater and installed EchoPod again from it (thanks kc0ver and aj1no). The build now writes `MINIV898.IMG` itself (by kc0ver, pull request 146).
+
+### Known limits
+
+- **The new features were tested on an 8 GB player only.**
+- **ReplayGain needs a rescan.** After updating, run Settings → Library → Rescan library once (or sync with echo-sync) so the values are read. Opus files with only `R128_TRACK_GAIN` and WMA files aren't read. In Track mode, between two songs that play gaplessly, the new level can start a moment before the new song.
+- **A theme's lyrics page** needs this firmware; older players show their own page and skip it.
+- **Three Vietnamese texts** added after the translation was written show in English. The translations still haven't been checked by native speakers.
+- **Going back to an older EchoPod** after choosing Tiếng Việt, *Volume only* or *Lists only* resets all settings. Choose another language or Off/On first.
+- The limits listed under 0.13.2 still apply, including Bluetooth headphones that connect but stay silent (issue 127).
+
+### When you update
+
+- **8 GB model:** copy `HIFIEC90.IMG`. **512 MB model:** copy `MINIV898.IMG`. Each model ignores the other's file.
+- Your settings and library stay. Rescan once for ReplayGain.
+- After an update installs, restart the player before connecting it to a computer again.
+- Delete the update file from the player once it has installed, or it installs again.
+
 ## 0.14.0
 
 The 512 MB Echo Mini is supported. Nothing else changes from 0.13.2. Tested on one Echo Mini 8 GB; the 512 MB changes ran on two 512 MB players, by their owners, before they were merged.

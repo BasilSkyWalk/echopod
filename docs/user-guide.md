@@ -9,7 +9,7 @@ Read `docs/known-issues.md` before you install. EchoPod has been tested on one p
 ## Which players
 
 - **Echo Mini 8 GB: supported.** Its FiiO update file is called `HIFIECnn.IMG`.
-- **Echo Mini 512 MB: supported from 0.14.0, and new.** Its FiiO update file is called `MINIVnnn.IMG`, so download `MINIV898.IMG` instead: the same firmware under the name that model installs. Wherever this guide says `HIFIEC90.IMG`, read `MINIV898.IMG`. 0.14.0 has run on two 512 MB players, owned by people who tested it (see `docs/known-issues.md`).
+- **Echo Mini 512 MB: supported from 0.14.0.** Its FiiO update file is called `MINIVnnn.IMG`, so download `MINIV898.IMG` instead: the same firmware under the name that model installs. Wherever this guide says `HIFIEC90.IMG`, read `MINIV898.IMG`. 0.14.0 has run on two 512 MB players, owned by people who tested it (see `docs/known-issues.md`).
 
 Each model ignores the other's file. If you're not sure which you have, look at the size of the ECHO MINI drive on a computer: about 500 MB or less on the 512 MB model, several GB on the 8 GB one.
 
