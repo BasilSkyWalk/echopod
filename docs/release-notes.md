@@ -31,7 +31,7 @@ Two owners have run 0.14.0 on the 512 MB model, and one of them went back to Fii
 - **The new features were tested on an 8 GB player only.**
 - **ReplayGain needs a rescan.** After updating, run Settings → Library → Rescan library once (or sync with echo-sync) so the values are read. Opus files with only `R128_TRACK_GAIN` and WMA files aren't read. In Track mode, between two songs that play gaplessly, the new level can start a moment before the new song.
 - **A theme's lyrics page** needs this firmware; older players show their own page and skip it.
-- **Three Vietnamese texts** added after the translation was written show in English. The translations still haven't been checked by native speakers.
+- **About 50 Vietnamese texts**, mostly ones added since the translation was written (the clock, equalizer presets and USB), show in English. The translations still haven't been checked by native speakers.
 - **Going back to an older EchoPod** after choosing Tiếng Việt, *Volume only* or *Lists only* resets all settings. Choose another language or Off/On first.
 - The limits listed under 0.13.2 still apply, including Bluetooth headphones that connect but stay silent (issue 127).
 
