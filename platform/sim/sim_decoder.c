@@ -40,6 +40,9 @@ static SimCodec codec_for(const char *path)
     if (has_extension(path, ".opus")) {
         return SIM_CODEC_OPUS;
     }
+    if (has_extension(path, ".ogg") || has_extension(path, ".oga")) {
+        return SIM_CODEC_VORBIS;
+    }
     if (has_extension(path, ".qoa")) {
         return SIM_CODEC_QOA;
     }
@@ -118,6 +121,20 @@ static bool open_opus(SimDecoder *decoder, const char *path)
     return true;
 }
 
+static bool open_vorbis(SimDecoder *decoder, const char *path)
+{
+    if (!sim_vorbis_open(&decoder->vorbis, path)) {
+        decoder->codec = SIM_CODEC_OPUS;
+        return open_opus(decoder, path);
+    }
+    decoder->sample_rate = decoder->vorbis.info.sample_rate;
+    decoder->channels = decoder->vorbis.info.channels;
+    decoder->bits_per_sample = 0;
+    decoder->audio_bytes = decoder->vorbis.file_size - decoder->vorbis.info.audio_start;
+    decoder->total_frames = decoder->vorbis.info.last_granule;
+    return true;
+}
+
 static bool read_qoa_file(void *context, uint32_t offset, void *buffer, uint32_t length)
 {
     FILE *file = context;
@@ -173,6 +190,8 @@ static bool open_codec(SimDecoder *decoder, const char *path)
         return open_mp4(decoder, path);
     case SIM_CODEC_OPUS:
         return open_opus(decoder, path);
+    case SIM_CODEC_VORBIS:
+        return open_vorbis(decoder, path);
     case SIM_CODEC_QOA:
         return open_qoa(decoder, path);
     case SIM_CODEC_NONE:
@@ -238,6 +257,8 @@ static uint64_t read_native(SimDecoder *decoder, uint64_t count)
         return sim_mp4_read(&decoder->mp4, native_samples, count, decoder->channels);
     case SIM_CODEC_OPUS:
         return sim_opus_read(&decoder->opus, native_samples, count, decoder->channels);
+    case SIM_CODEC_VORBIS:
+        return sim_vorbis_read(&decoder->vorbis, native_samples, count, decoder->channels);
     case SIM_CODEC_QOA:
         return 0;
     case SIM_CODEC_NONE:
@@ -279,6 +300,9 @@ bool sim_decoder_seek(SimDecoder *decoder, uint64_t frame)
     case SIM_CODEC_OPUS:
         sought = sim_opus_seek(&decoder->opus, frame);
         break;
+    case SIM_CODEC_VORBIS:
+        sought = sim_vorbis_seek(&decoder->vorbis, frame);
+        break;
     case SIM_CODEC_QOA: {
         QoaResult result = qoa_seek(&decoder->qoa, (uint32_t)frame);
         sought = result == QOA_OK;
@@ -313,6 +337,9 @@ void sim_decoder_close(SimDecoder *decoder)
     case SIM_CODEC_OPUS:
         sim_opus_close(&decoder->opus);
         break;
+    case SIM_CODEC_VORBIS:
+        sim_vorbis_close(&decoder->vorbis);
+        break;
     case SIM_CODEC_QOA:
         if (decoder->qoa_file != NULL) {
             fclose(decoder->qoa_file);
@@ -337,6 +364,8 @@ static HalAudioCodec hal_codec(SimCodec codec)
         return HAL_AUDIO_CODEC_WAV;
     case SIM_CODEC_OPUS:
         return HAL_AUDIO_CODEC_OPUS;
+    case SIM_CODEC_VORBIS:
+        return HAL_AUDIO_CODEC_VORBIS;
     case SIM_CODEC_QOA:
         return HAL_AUDIO_CODEC_QOA;
     case SIM_CODEC_NONE:

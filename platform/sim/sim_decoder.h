@@ -11,6 +11,7 @@
 #include "hal/audio.h"
 #include "sim_mp4.h"
 #include "sim_opus.h"
+#include "sim_vorbis.h"
 
 typedef enum SimCodec {
     SIM_CODEC_NONE,
@@ -19,7 +20,8 @@ typedef enum SimCodec {
     SIM_CODEC_WAV,
     SIM_CODEC_MP4,
     SIM_CODEC_OPUS,
-    SIM_CODEC_QOA
+    SIM_CODEC_QOA,
+    SIM_CODEC_VORBIS
 } SimCodec;
 
 typedef struct SimDecoder {
@@ -29,6 +31,7 @@ typedef struct SimDecoder {
     drwav wav;
     SimMp4 mp4;
     SimOpus opus;
+    SimVorbis vorbis;
     FILE *qoa_file;
     QoaDecoder qoa;
     const int16_t *qoa_left;

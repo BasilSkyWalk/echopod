@@ -99,6 +99,8 @@ const char *now_playing_codec_name(HalAudioCodec codec)
         return "Opus";
     case HAL_AUDIO_CODEC_QOA:
         return "QOA";
+    case HAL_AUDIO_CODEC_VORBIS:
+        return "Vorbis";
     case HAL_AUDIO_CODEC_UNKNOWN:
         return "";
     }
