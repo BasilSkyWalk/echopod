@@ -13,6 +13,12 @@ enum {
     AUDIO_ENGINE_MAX_REPEAT = 6
 };
 
+enum {
+    AUDIO_FILTERED_LEFT = 1,
+    AUDIO_FILTERED_RIGHT = 2,
+    AUDIO_FILTERED_BOTH = AUDIO_FILTERED_LEFT | AUDIO_FILTERED_RIGHT
+};
+
 typedef enum AudioEngineState {
     AUDIO_ENGINE_STOPPED,
     AUDIO_ENGINE_PLAYING,
@@ -33,6 +39,7 @@ typedef struct AudioFrame {
     uint32_t samples;
     uint8_t bits;
     bool equalized;
+    uint8_t filtered;
 } AudioFrame;
 
 typedef enum AudioCodec {

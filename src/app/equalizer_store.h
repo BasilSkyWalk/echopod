@@ -21,3 +21,4 @@ bool equalizer_store_apply(EqualizerStore *store);
 bool equalizer_store_select_file(EqualizerStore *store, const char *name,
                                  EqualizerTextError *error);
 bool equalizer_store_file_curve(const char *name, EqualizerCurve *curve, EqualizerTextError *error);
+bool equalizer_store_read_file(const char *name, EqualizerCurve *curve, EqualizerTextError *error);

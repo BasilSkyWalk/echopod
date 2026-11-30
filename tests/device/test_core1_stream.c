@@ -342,6 +342,41 @@ static void core_1_equalizes_exactly_like_the_main_core(void)
     CHECK(frames > 1);
 }
 
+static void above_48_khz_core_1_equalizes_only_the_left_channel(void)
+{
+    start(BIG_RING_BYTES);
+    core1_stream_set_equalizer(&stream, &core1_equalizer, &share);
+    share_curve(bells_and_shelves(6, -4), true);
+    Equalizer reference;
+    equalizer_init(&reference);
+    equalizer_set_rate(&reference, 96000);
+    EqualizerCurve curve = bells_and_shelves(6, -4);
+    equalizer_set_curve(&reference, &curve);
+    Fixture pcm = load("lpc_24_96k_stereo", "pcm");
+    AudioTrackInfo info;
+    bool ok = pcm.size > 0 && interface.open(interface.context, "lpc_24_96k_stereo", 0, &info);
+    AudioFrame frame;
+    int frames = 0;
+    bool left_changed = false;
+    while (ok && next_frame(&frame) == AUDIO_FRAME_READY) {
+        ok = frame.equalized && frame.filtered == AUDIO_FILTERED_LEFT && frame.bits == 24;
+        for (uint32_t sample = 0; ok && sample < frame.samples; sample++) {
+            uint32_t index = 2 * (frame.first_sample + sample);
+            int32_t left = expected_at(&pcm, index);
+            equalizer_process_block(&reference, (EqualizerBlock){&left, NULL, 1, 1});
+            left_changed = left_changed || left != expected_at(&pcm, index);
+            ok = frame.left[sample] == left && frame.right[sample] == expected_at(&pcm, index + 1);
+        }
+        interface.release(interface.context);
+        frames++;
+    }
+    interface.close(interface.context);
+    free(pcm.bytes);
+    CHECK(ok);
+    CHECK(left_changed);
+    CHECK(frames > 1);
+}
+
 static void core_1_leaves_the_audio_alone_unless_asked(void)
 {
     start(BIG_RING_BYTES);
@@ -1241,6 +1276,7 @@ int main(void)
         TEST_CASE(a_16_bit_track_streams_through_core_1_exactly),
         TEST_CASE(core_1_equalizes_exactly_like_the_main_core),
         TEST_CASE(core_1_leaves_the_audio_alone_unless_asked),
+        TEST_CASE(above_48_khz_core_1_equalizes_only_the_left_channel),
         TEST_CASE(a_mono_track_plays_its_channel_on_both_sides),
         TEST_CASE(a_ring_smaller_than_the_track_wraps_and_stays_exact),
         TEST_CASE(core_1_waits_while_its_slots_are_full),

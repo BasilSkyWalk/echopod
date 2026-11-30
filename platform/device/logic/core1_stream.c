@@ -185,8 +185,10 @@ static uint32_t equalize_slot(Core1Stream *stream, uint32_t slot, uint32_t sampl
     if (right != NULL) {
         widen(right, samples, EQUALIZED_BITS - bits);
     }
-    equalizer_process_block(stream->equalizer, (EqualizerBlock){left, right, samples, 1});
-    return 1;
+    bool split = right != NULL && stream->region.control->sample_rate > STREAM_SPLIT_RATE;
+    equalizer_process_block(stream->equalizer,
+                            (EqualizerBlock){left, split ? NULL : right, samples, 1});
+    return split ? STREAM_LEFT_EQUALIZED : STREAM_LEFT_EQUALIZED | STREAM_RIGHT_EQUALIZED;
 }
 
 void core1_stream_set_decoder(Core1Stream *stream, uint32_t codec, Core1Decoder decoder)
@@ -556,6 +558,15 @@ static int32_t *source_row(const Core1Source *source, uint32_t samples, uint32_t
     return slot_row(source->region.samples, offset, stride, source->slot, channel);
 }
 
+static uint8_t filtered_channels(uint32_t done, uint32_t channels)
+{
+    uint8_t filtered = (done & STREAM_LEFT_EQUALIZED) != 0 ? AUDIO_FILTERED_LEFT : 0;
+    if ((done & STREAM_RIGHT_EQUALIZED) != 0 || (channels < 2 && filtered != 0)) {
+        filtered |= AUDIO_FILTERED_RIGHT;
+    }
+    return filtered;
+}
+
 static AudioFrameResult next_frame(void *context, AudioFrame *frame)
 {
     Core1Source *source = context;
@@ -600,6 +611,7 @@ static AudioFrameResult next_frame(void *context, AudioFrame *frame)
             .samples = end - from,
             .bits = slot->equalized != 0 ? EQUALIZED_BITS : source->bits_per_sample,
             .equalized = slot->equalized != 0,
+            .filtered = filtered_channels(slot->equalized, source->channels),
         };
         return AUDIO_FRAME_READY;
     }

@@ -394,8 +394,14 @@ static void copy_pending(AudioEngine *engine)
         uint32_t room = free_space(engine) / engine->repeat;
         uint32_t count = smaller(smaller(engine->pending_frames, room), CHUNK_FRAMES);
         convert_chunk(engine, chunk, count);
-        if (equalizer_active(&engine->equalizer) && !engine->frame.equalized) {
-            equalizer_process(&engine->equalizer, chunk, count);
+        uint8_t filtered = engine->frame.filtered;
+        if (equalizer_active(&engine->equalizer) && filtered != AUDIO_FILTERED_BOTH) {
+            if (filtered == AUDIO_FILTERED_LEFT) {
+                equalizer_process_block(&engine->equalizer,
+                                        (EqualizerBlock){chunk + 1, NULL, count, WORDS_PER_FRAME});
+            } else {
+                equalizer_process(&engine->equalizer, chunk, count);
+            }
         }
         ramp_chunk(engine, chunk, count);
         write_chunk(engine, chunk, count);

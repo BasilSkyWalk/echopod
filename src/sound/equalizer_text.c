@@ -1,4 +1,5 @@
 #include "sound/equalizer_text.h"
+#include "core/resident.h"
 
 #include <stddef.h>
 
@@ -38,12 +39,12 @@ enum {
     FIELD_Q = 4
 };
 
-static char lower(char character)
+ECHO_STARTUP_CODE static char lower(char character)
 {
     return character >= 'A' && character <= 'Z' ? (char)(character - 'A' + 'a') : character;
 }
 
-static bool token_is(const Token *token, const char *word)
+ECHO_STARTUP_CODE static bool token_is(const Token *token, const char *word)
 {
     uint32_t index = 0;
     while (word[index] != '\0') {
@@ -55,7 +56,7 @@ static bool token_is(const Token *token, const char *word)
     return index == token->length;
 }
 
-static bool token_digits(const Token *token, uint32_t *value)
+ECHO_STARTUP_CODE static bool token_digits(const Token *token, uint32_t *value)
 {
     if (token->length == 0) {
         return false;
@@ -75,7 +76,7 @@ static bool token_digits(const Token *token, uint32_t *value)
     return true;
 }
 
-static bool parse_scaled(const Token *token, int places, int32_t *value)
+ECHO_STARTUP_CODE static bool parse_scaled(const Token *token, int places, int32_t *value)
 {
     uint32_t index = 0;
     bool negative = false;
@@ -122,12 +123,12 @@ static bool parse_scaled(const Token *token, int places, int32_t *value)
     return true;
 }
 
-static bool parse_tenths(const Token *token, int32_t *value)
+ECHO_STARTUP_CODE static bool parse_tenths(const Token *token, int32_t *value)
 {
     return parse_scaled(token, TENTHS, value);
 }
 
-static int tokenize(char *line, Token *tokens)
+ECHO_STARTUP_CODE static int tokenize(char *line, Token *tokens)
 {
     int count = 0;
     char *cursor = line;
@@ -154,7 +155,7 @@ static int tokenize(char *line, Token *tokens)
     return count;
 }
 
-static bool normalize_line(char *line, bool *has_colon)
+ECHO_STARTUP_CODE static bool normalize_line(char *line, bool *has_colon)
 {
     int colons = 0;
     for (char *cursor = line; *cursor != '\0'; cursor++) {
@@ -174,7 +175,7 @@ static bool normalize_line(char *line, bool *has_colon)
     return true;
 }
 
-static bool filter_field(const Token *token, uint8_t *field, const char **unit)
+ECHO_STARTUP_CODE static bool filter_field(const Token *token, uint8_t *field, const char **unit)
 {
     if (token_is(token, "fc")) {
         *field = FIELD_FREQUENCY;
@@ -194,15 +195,17 @@ static bool filter_field(const Token *token, uint8_t *field, const char **unit)
     return false;
 }
 
-static bool fail(EqualizerTextError *error, uint32_t line, EqualizerTextProblem problem)
+ECHO_STARTUP_CODE static bool fail(EqualizerTextError *error, uint32_t line,
+                                   EqualizerTextProblem problem)
 {
     error->line = line;
     error->problem = problem;
     return false;
 }
 
-static bool apply_field(FilterFields *fields, uint8_t field, const Token *value, const Token *unit,
-                        EqualizerTextError *error, uint32_t line)
+ECHO_STARTUP_CODE static bool apply_field(FilterFields *fields, uint8_t field, const Token *value,
+                                          const Token *unit, EqualizerTextError *error,
+                                          uint32_t line)
 {
     if ((fields->found & field) != 0) {
         return fail(error, line, EQUALIZER_TEXT_DUPLICATE_FIELD);
@@ -213,7 +216,8 @@ static bool apply_field(FilterFields *fields, uint8_t field, const Token *value,
         return fail(error, line, EQUALIZER_TEXT_VALUE);
     }
     if (field == FIELD_FREQUENCY) {
-        if (parsed <= 0 || parsed > (int32_t)UINT16_MAX || (uint32_t)parsed * 20 >= EQUALIZER_MAX_RATE * 9) {
+        if (parsed <= 0 || parsed > (int32_t)UINT16_MAX ||
+            (uint32_t)parsed * 20 >= EQUALIZER_MAX_RATE * 9) {
             return fail(error, line, EQUALIZER_TEXT_FREQUENCY);
         }
         fields->frequency_hz = parsed;
@@ -235,7 +239,7 @@ static bool apply_field(FilterFields *fields, uint8_t field, const Token *value,
     return true;
 }
 
-static FilterKind filter_kind(const Token *token)
+ECHO_STARTUP_CODE static FilterKind filter_kind(const Token *token)
 {
     if (token_is(token, "pk") || token_is(token, "peq") || token_is(token, "modal")) {
         return KIND_PEAK;
@@ -255,8 +259,9 @@ typedef enum FieldsResult {
     FIELDS_BAD
 } FieldsResult;
 
-static FieldsResult read_fields(Token *tokens, int count, FilterKind kind, FilterFields *fields,
-                                EqualizerTextError *error, uint32_t line)
+ECHO_STARTUP_CODE static FieldsResult read_fields(Token *tokens, int count, FilterKind kind,
+                                                  FilterFields *fields, EqualizerTextError *error,
+                                                  uint32_t line)
 {
     int index = 4;
     while (index < count) {
@@ -292,8 +297,8 @@ static FieldsResult read_fields(Token *tokens, int count, FilterKind kind, Filte
     return FIELDS_READ;
 }
 
-static bool parse_preamp(Token *tokens, int count, EqualizerCurve *curve, bool *seen,
-                         EqualizerTextError *error, uint32_t line)
+ECHO_STARTUP_CODE static bool parse_preamp(Token *tokens, int count, EqualizerCurve *curve,
+                                           bool *seen, EqualizerTextError *error, uint32_t line)
 {
     if (*seen) {
         error->line = line;
@@ -327,8 +332,9 @@ static bool parse_preamp(Token *tokens, int count, EqualizerCurve *curve, bool *
     return true;
 }
 
-static bool parse_filter(Token *tokens, int count, EqualizerCurve *curve, uint16_t *ids,
-                         int *filter_count, EqualizerTextError *error, uint32_t line)
+ECHO_STARTUP_CODE static bool parse_filter(Token *tokens, int count, EqualizerCurve *curve,
+                                           uint16_t *ids, int *filter_count,
+                                           EqualizerTextError *error, uint32_t line)
 {
     if (*filter_count == MAX_FILTER_LINES) {
         return fail(error, line, EQUALIZER_TEXT_TOO_MANY_FILTERS);
@@ -376,8 +382,9 @@ static bool parse_filter(Token *tokens, int count, EqualizerCurve *curve, uint16
     return true;
 }
 
-static bool parse_line(char *line, uint32_t line_number, EqualizerCurve *curve, bool *preamp_seen,
-                       uint16_t *ids, int *filter_count, EqualizerTextError *error)
+ECHO_STARTUP_CODE static bool parse_line(char *line, uint32_t line_number, EqualizerCurve *curve,
+                                         bool *preamp_seen, uint16_t *ids, int *filter_count,
+                                         EqualizerTextError *error)
 {
     bool has_colon = false;
     if (!normalize_line(line, &has_colon)) {
@@ -411,8 +418,8 @@ static bool parse_line(char *line, uint32_t line_number, EqualizerCurve *curve, 
     return false;
 }
 
-bool equalizer_text_parse_from(EqualizerTextSource source, uint32_t length, EqualizerCurve *curve,
-                               EqualizerTextError *error)
+ECHO_STARTUP_CODE bool equalizer_text_parse_from(EqualizerTextSource source, uint32_t length,
+                                                 EqualizerCurve *curve, EqualizerTextError *error)
 {
     *error = (EqualizerTextError){.line = 0, .problem = EQUALIZER_TEXT_OK, .skipped = 0};
     *curve = (EqualizerCurve){0};
@@ -465,7 +472,8 @@ bool equalizer_text_parse_from(EqualizerTextSource source, uint32_t length, Equa
     return true;
 }
 
-static bool read_memory(void *context, uint32_t offset, char *buffer, uint32_t length)
+ECHO_STARTUP_CODE static bool read_memory(void *context, uint32_t offset, char *buffer,
+                                          uint32_t length)
 {
     const char *text = context;
     for (uint32_t index = 0; index < length; index++) {
@@ -474,8 +482,8 @@ static bool read_memory(void *context, uint32_t offset, char *buffer, uint32_t l
     return true;
 }
 
-bool equalizer_text_parse(const char *text, uint32_t length, EqualizerCurve *curve,
-                          EqualizerTextError *error)
+ECHO_STARTUP_CODE bool equalizer_text_parse(const char *text, uint32_t length,
+                                            EqualizerCurve *curve, EqualizerTextError *error)
 {
     EqualizerTextSource source = {read_memory, (void *)(uintptr_t)text};
     return equalizer_text_parse_from(source, length, curve, error);

@@ -1043,7 +1043,23 @@ ECHO_STARTUP_CODE static void start_up(void)
     }
 }
 
-ECHO_STARTUP_ENTRY const AppStartup APP_STARTUP = {.magic = APP_STARTUP_MAGIC, .start = start_up};
+ECHO_STARTUP_ENTRY const AppStartup APP_STARTUP = {
+    .magic = APP_STARTUP_MAGIC, .start = start_up, .read_equalizer = equalizer_store_read_file};
+
+const AppStartup *app_startup_borrow(void)
+{
+    const AppStartup *startup = hal_system_load_startup();
+    if (startup != NULL && startup->magic == APP_STARTUP_MAGIC) {
+        return startup;
+    }
+    hal_system_release_startup();
+    return NULL;
+}
+
+void app_startup_return(void)
+{
+    hal_system_release_startup();
+}
 
 static void refuse_to_start(void)
 {
