@@ -1,0 +1,57 @@
+const INK = #0d0e13
+const FG = #f2f3f7
+const MUTED = #a7acbc
+const DIM = #6e7385
+const TRACK = #2a2c36
+const ACC = #8d98ff
+const ON = #111217
+
+clip(x, y, width, height)
+rect(x, y, width, height, INK)
+let wide = width > height
+let size = wide ? 118 : 120
+let cx0 = wide ? x + 12 : x + (width - size) / 2
+let cy0 = wide ? y + 14 : y + 10
+let mx = cx0 + size / 2
+let my = cy0 + size / 2
+ring(mx * 16, my * 16, (size / 2 + 26) * 16, 0, #1a1c2b)
+ring(mx * 16, my * 16, (size / 2 + 16) * 16, 0, #24273e)
+ring(mx * 16, my * 16, (size / 2 + 7) * 16, 0, #313556)
+if has_cover {
+    cover(cx0, cy0, size)
+} else {
+    rounded(cx0, cy0, size, size, 6, #22252f)
+}
+
+let tx = wide ? 148 : x + 14
+let tw = wide ? 160 : width - 28
+let ty = wide ? y + 8 : cy0 + size + 10
+let along = wide ? left : center
+let gap = wide ? 0 : 4
+text("PLAYING FROM", small, tx, ty, tw, 14, along, DIM)
+line(album, body, tx, ty + 14, tw, 18, along, FG)
+line(song, title, tx, ty + 38 - gap, tw, 24, along, FG)
+if present(feedback) {
+    text(feedback, body, tx, ty + 62 - gap, tw, 20, along, ACC)
+} else if present(lyric) {
+    line(lyric, body, tx, ty + 62 - gap, tw, 20, along, ACC)
+} else {
+    line(artist, body, tx, ty + 62 - gap, tw, 20, along, MUTED)
+}
+
+let by = ty + 92 - gap * 2
+bar(tx, by, tw, 2, TRACK, FG, ACC)
+let knob = tx + progress(tw)
+ring(knob * 16 + 8, by * 16 + 16, 4 * 16, 0, scrubbing || volume_shown ? ACC : FG)
+times(small, tx, by + 6, tw, 14, MUTED, MUTED)
+
+let px = tx + tw / 2
+let py = by + 34
+ring(px * 16, py * 16, 13 * 16, 0, ACC)
+if playing {
+    icon(pause, px - 6, py - 6, 12, 12, ON)
+} else {
+    icon(play, px - 5, py - 6, 12, 12, ON)
+}
+icon(previous, px - 42, py - 6, 12, 12, MUTED)
+icon(next, px + 30, py - 6, 12, 12, MUTED)

@@ -1,0 +1,131 @@
+name = "Sonic"
+author = "Sam"
+description = "Near-black and periwinkle with a soft glow around the cover, Syne titles and mono small print"
+selection = "selection"
+home_art = true
+
+[colors]
+background = "#0d0e13"
+text = "#f2f3f7"
+text_secondary = "#a7acbc"
+text_tertiary = "#6e7385"
+selection_background = "#8d98ff"
+selection_top = "#8d98ff"
+selection_shine = "#b3baff"
+selection_text = "#111217"
+header_background = "#0d0e13"
+header_top = "#0d0e13"
+header_text = "#f2f3f7"
+divider = "#262833"
+scrollbar_thumb = "#3a3d4a"
+danger = "#ff6b6b"
+success = "#5bd68a"
+chevron = "#6e7385"
+
+[[accents]]
+name = "Periwinkle"
+selection_background = "#8d98ff"
+selection_top = "#8d98ff"
+selection_shine = "#b3baff"
+
+[[accents]]
+name = "Mint"
+selection_background = "#6ee7b7"
+selection_top = "#6ee7b7"
+selection_shine = "#a7f3d0"
+
+[[accents]]
+name = "Coral"
+selection_background = "#ff8a7a"
+selection_top = "#ff8a7a"
+selection_shine = "#ffb4a8"
+
+[[accents]]
+name = "Gold"
+selection_background = "#f5c451"
+selection_top = "#f5c451"
+selection_shine = "#f9dc8f"
+
+[[accents]]
+name = "Rose"
+selection_background = "#f28cb8"
+selection_top = "#f28cb8"
+selection_shine = "#f7b8d3"
+
+[[accents]]
+name = "Sky"
+selection_background = "#7cc4ff"
+selection_top = "#7cc4ff"
+selection_shine = "#b0dcff"
+
+[spacing]
+row_height = 26
+padding = 12
+
+[boxes.selection]
+fill = "selection_background"
+ink = "selection_text"
+inset = [5, 2]
+radius = 11
+
+[boxes.header]
+fill = "header_background"
+border = "divider"
+border_width = 1
+border_edges = ["bottom"]
+ink = "header_text"
+
+[boxes.toast]
+fill = "header_background"
+border = "divider"
+border_width = 1
+ink = "header_text"
+radius = 10
+
+[boxes.section]
+fill = "header_background"
+border = "divider"
+border_width = 1
+ink = "header_text"
+radius = 12
+
+[boxes.scrollbar_thumb]
+fill = "scrollbar_thumb"
+radius = 2
+
+[boxes.progress_track]
+fill = "divider"
+radius = 1
+
+[boxes.progress_fill]
+fill = "text"
+radius = 1
+
+[boxes.progress_active]
+fill = "selection_background"
+radius = 1
+
+[fonts.title]
+file = "Syne-ExtraBold.ttf"
+size = 14
+
+[fonts.body]
+file = "DMSans-Medium.ttf"
+
+[fonts.small]
+file = "IBMPlexMono-Medium.ttf"
+
+[now_playing_scene]
+file = "sonic.scene"
+
+[now_playing_scene.chrome]
+header_top = "#0d0e13"
+header_background = "#0d0e13"
+header_text = "#f2f3f7"
+
+[lyrics_scene]
+script = """
+const INK = #0d0e13
+rect(x, y, width, height, INK)
+lyrics(body, x + 12, y + 4, width - 24, height - 8, center, #f2f3f7, #5d6170)
+"""
