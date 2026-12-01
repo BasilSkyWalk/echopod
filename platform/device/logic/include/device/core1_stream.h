@@ -17,6 +17,12 @@ enum {
 };
 
 enum {
+    STREAM_LEFT_EQUALIZED = 1,
+    STREAM_RIGHT_EQUALIZED = 2,
+    STREAM_SPLIT_RATE = 48000
+};
+
+enum {
     STREAM_CODEC_NATIVE = 0,
     STREAM_CODEC_ALAC = 1,
     STREAM_CODEC_AAC = 2,

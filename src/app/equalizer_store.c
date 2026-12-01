@@ -2,6 +2,8 @@
 
 #include <stddef.h>
 
+#include "app/startup.h"
+#include "core/resident.h"
 #include "hal/audio.h"
 #include "hal/storage.h"
 
@@ -87,24 +89,16 @@ static bool unchanged(const EqualizerStore *store, const uint8_t *bytes)
     return store->has_saved;
 }
 
-static bool read_preset(void *context, uint32_t offset, char *buffer, uint32_t length)
+ECHO_STARTUP_CODE static bool read_preset(void *context, uint32_t offset, char *buffer,
+                                          uint32_t length)
 {
     const HalFile *file = context;
     return hal_file_read(*file, offset, buffer, length);
 }
 
-bool equalizer_store_file_curve(const char *name, EqualizerCurve *curve, EqualizerTextError *error)
+ECHO_STARTUP_CODE bool equalizer_store_read_file(const char *name, EqualizerCurve *curve,
+                                                 EqualizerTextError *error)
 {
-    EqualizerTextError local = {MISSING_NONE, EQUALIZER_TEXT_UNREADABLE, 0};
-    if (error == NULL) {
-        error = &local;
-    }
-#ifdef ECHO_EQ_FILES_HIDDEN
-    (void)name;
-    (void)curve;
-    error->problem = EQUALIZER_TEXT_UNREADABLE;
-    return false;
-#endif
     char path[PATH_CAPACITY];
     if (!make_path(path, name)) {
         error->problem = EQUALIZER_TEXT_UNREADABLE;
@@ -128,6 +122,22 @@ bool equalizer_store_file_curve(const char *name, EqualizerCurve *curve, Equaliz
     EqualizerTextSource source = {read_preset, &file};
     bool parsed = equalizer_text_parse_from(source, file.size, curve, error);
     hal_file_close(&file);
+    return parsed;
+}
+
+bool equalizer_store_file_curve(const char *name, EqualizerCurve *curve, EqualizerTextError *error)
+{
+    EqualizerTextError local = {MISSING_NONE, EQUALIZER_TEXT_UNREADABLE, 0};
+    if (error == NULL) {
+        error = &local;
+    }
+    const AppStartup *startup = app_startup_borrow();
+    if (startup == NULL) {
+        error->problem = EQUALIZER_TEXT_UNREADABLE;
+        return false;
+    }
+    bool parsed = startup->read_equalizer(name, curve, error);
+    app_startup_return();
     return parsed;
 }
 

@@ -89,6 +89,7 @@ typedef struct ScriptedSource {
     int closes;
     uint32_t rate;
     bool equalized;
+    uint8_t filtered;
 } ScriptedSource;
 
 static ScriptedSource scripted;
@@ -120,7 +121,8 @@ static AudioFrameResult scripted_next(void *context, AudioFrame *frame)
                           .first_sample = 0,
                           .samples = 16,
                           .bits = 16,
-                          .equalized = source_state->equalized};
+                          .equalized = source_state->equalized,
+                          .filtered = source_state->filtered};
     return AUDIO_FRAME_READY;
 }
 
@@ -229,12 +231,44 @@ static void frames_core_1_already_equalized_pass_straight_through(void)
 {
     start_scripted_engine(0, 1);
     scripted.equalized = true;
+    scripted.filtered = AUDIO_FILTERED_BOTH;
     use_a_cut_at_one_kilohertz();
     CHECK(audio_engine_play(&engine, "scripted", 0, 1));
     pump_until_full(0);
     for (uint32_t frame = 0; frame < 16; frame++) {
         CHECK(frame_is(frame, scripted.left[frame], scripted.right[frame], 16));
     }
+}
+
+static void the_main_core_equalizes_the_right_channel_core_1_left(void)
+{
+    start_scripted_engine(0, 1);
+    scripted.equalized = true;
+    scripted.filtered = AUDIO_FILTERED_LEFT;
+    use_a_cut_at_one_kilohertz();
+    CHECK(audio_engine_play(&engine, "scripted", 0, 1));
+    pump_until_full(0);
+    bool right_changed = false;
+    for (uint32_t frame = 0; frame < 16; frame++) {
+        uint32_t slot = 2 * (frame % RING_FRAMES);
+        CHECK_EQUAL(word_of(scripted.left[frame], 16), ring[slot]);
+        right_changed = right_changed || ring[slot + 1] != word_of(scripted.right[frame], 16);
+    }
+    CHECK(right_changed);
+}
+
+static void scaled_frames_core_1_did_not_equalize_are_equalized_here(void)
+{
+    start_scripted_engine(0, 1);
+    scripted.equalized = true;
+    use_a_cut_at_one_kilohertz();
+    CHECK(audio_engine_play(&engine, "scripted", 0, 1));
+    pump_until_full(0);
+    bool changed = false;
+    for (uint32_t frame = 0; frame < 16; frame++) {
+        changed = changed || !frame_is(frame, scripted.left[frame], scripted.right[frame], 16);
+    }
+    CHECK(changed);
 }
 
 static void the_position_follows_what_the_dma_consumed(void)
@@ -737,6 +771,8 @@ int main(void)
         TEST_CASE(playing_fills_the_ring_with_the_track),
         TEST_CASE(the_equalizer_shapes_what_the_main_core_decodes),
         TEST_CASE(frames_core_1_already_equalized_pass_straight_through),
+        TEST_CASE(the_main_core_equalizes_the_right_channel_core_1_left),
+        TEST_CASE(scaled_frames_core_1_did_not_equalize_are_equalized_here),
         TEST_CASE(the_position_follows_what_the_dma_consumed),
         TEST_CASE(twenty_four_bit_audio_reaches_the_ring_exactly),
         TEST_CASE(the_end_of_a_track_without_a_next_one_stops_and_goes_silent),

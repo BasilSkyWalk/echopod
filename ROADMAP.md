@@ -59,7 +59,7 @@ Version 0.15.0 adds a lyrics page that themes can draw, ReplayGain, Vietnamese, 
 | Item | Status |
 |---|---|
 | Equalizer: stock presets and 7-band Custom | done |
-| Parametric EQ: AutoEQ / Equalizer APO files in `/EQ` | in progress (works in the simulator; crackles on the player, so hidden there) |
+| Parametric EQ: AutoEQ / Equalizer APO files in `/EQ` | done (ten filters at 96 kHz play cleanly with the channels split between the cores) |
 | ReplayGain | todo |
 | Lyrics (`.lrc`) | done |
 | ALAC playback | done |

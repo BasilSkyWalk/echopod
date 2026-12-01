@@ -20,6 +20,7 @@ extern const uint8_t device_code_end[];
 
 static NpFacesGate np_faces_gate;
 static bool startup_running;
+static uint32_t startup_borrowers;
 static uint32_t asset_wipes;
 static uint32_t scene_wipes;
 
@@ -187,7 +188,10 @@ bool board_startup_keep(void)
 
 __attribute__((noinline)) const void *hal_system_load_startup(void)
 {
-    startup_running = board_startup_keep();
+    if (startup_borrowers == 0) {
+        startup_running = board_startup_keep();
+    }
+    startup_borrowers += startup_running ? 1u : 0u;
     const void *entry = (const void *)(uintptr_t)NP_FACES_ENTRY;
     __asm__("" : "+r"(entry));
     return startup_running ? entry : NULL;
@@ -195,7 +199,8 @@ __attribute__((noinline)) const void *hal_system_load_startup(void)
 
 void hal_system_release_startup(void)
 {
-    startup_running = false;
+    startup_borrowers -= startup_borrowers > 0 ? 1u : 0u;
+    startup_running = startup_borrowers > 0;
 }
 
 __attribute__((noinline)) const void *hal_system_load_faces(void)
