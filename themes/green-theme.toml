@@ -1,0 +1,77 @@
+name = "Green Theme"
+author = "Andy"
+description = "Just some green"
+selection = "selection"
+
+[colors]
+background = "#193a18"
+text = "#fefae0"
+text_secondary = "#b9c0a4"
+text_tertiary = "#8c9a7c"
+selection_background = "#606c38"
+selection_top = "#788256"
+selection_shine = "#989f7e"
+selection_text = "#ffffff"
+header_background = "#2b4928"
+header_top = "#3e5938"
+header_text = "#fefae0"
+divider = "#425d3c"
+scrollbar_thumb = "#5e7454"
+danger = "#e5484d"
+success = "#30a46c"
+chevron = "#809072"
+
+[boxes.selection]
+fill = ["selection_top", "selection_background"]
+shine = "selection_shine"
+shine_height = 1
+ink = "selection_text"
+
+[boxes.selection_flat]
+fill = "selection_background"
+ink = "selection_text"
+
+[boxes.selection_outline]
+fill = "background"
+border = "selection_top"
+border_width = 1
+border_edges = "all"
+ink = "selection_top"
+inset = [6, 1]
+
+[boxes.header]
+fill = ["header_top", "header_background"]
+border = "divider"
+border_width = 1
+border_edges = ["bottom"]
+ink = "header_text"
+
+[boxes.toast]
+fill = "header_background"
+border = "divider"
+border_width = 1
+border_edges = "all"
+ink = "header_text"
+
+[boxes.section]
+fill = "header_background"
+border = "divider"
+border_width = 1
+border_edges = "all"
+ink = "header_text"
+
+[boxes.scrollbar_thumb]
+fill = "scrollbar_thumb"
+ink = "background"
+
+[boxes.progress_track]
+fill = "divider"
+ink = "background"
+
+[boxes.progress_fill]
+fill = "text"
+ink = "background"
+
+[boxes.progress_active]
+fill = "selection_background"
+ink = "background"
