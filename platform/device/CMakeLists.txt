@@ -287,7 +287,7 @@ if(CMAKE_CROSSCOMPILING)
         PROPERTIES COMPILE_OPTIONS -Os
     )
 endif()
-target_link_libraries(echo_device PRIVATE echo_app echo_device_logic echo_options echo_lto)
+target_link_libraries(echo_device PRIVATE ${ECHO_INTERFACE} echo_device_logic echo_options echo_lto)
 list(TRANSFORM ECHO_OVERLAY_IMPORTS PREPEND "-Wl,--require-defined=" OUTPUT_VARIABLE
     ECHO_OVERLAY_IMPORT_OPTIONS)
 target_link_options(echo_device PRIVATE
@@ -326,7 +326,7 @@ add_executable(echo_usb_overlay
     board/usb_dac_session.c
     board/usb_port.c
     board/usb_session.c
-    ${PROJECT_SOURCE_DIR}/src/app/scrobbler_log.c
+    ${PROJECT_SOURCE_DIR}/src/engine/scrobbler_log.c
 )
 set_target_properties(echo_usb_overlay PROPERTIES
     SUFFIX .elf
@@ -336,7 +336,7 @@ add_dependencies(echo_usb_overlay echo_device)
 target_include_directories(echo_usb_overlay PRIVATE
     board
     ${PROJECT_SOURCE_DIR}/src/app
-    $<TARGET_PROPERTY:echo_app,INTERFACE_INCLUDE_DIRECTORIES>
+    $<TARGET_PROPERTY:echo_engine,INTERFACE_INCLUDE_DIRECTORIES>
     $<TARGET_PROPERTY:echo_settings,INTERFACE_INCLUDE_DIRECTORIES>
     $<TARGET_PROPERTY:echo_playback,INTERFACE_INCLUDE_DIRECTORIES>
     $<TARGET_PROPERTY:echo_library,INTERFACE_INCLUDE_DIRECTORIES>

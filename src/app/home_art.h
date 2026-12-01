@@ -3,10 +3,10 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-#include "cover_cache.h"
+#include "engine/cover_cache.h"
+#include "engine/library_store.h"
+#include "engine/player.h"
 #include "gfx/canvas.h"
-#include "library_store.h"
-#include "player.h"
 #include "ui/theme.h"
 
 enum {

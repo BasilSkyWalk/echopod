@@ -3,7 +3,7 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-#include "player.h"
+#include "engine/player.h"
 #include "settings/settings.h"
 
 extern const char SETTINGS_STORE_PATH[];

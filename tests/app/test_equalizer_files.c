@@ -1,5 +1,5 @@
 #include "check.h"
-#include "equalizer_files.h"
+#include "engine/equalizer_files.h"
 #include "fake_hal.h"
 
 #include <string.h>

@@ -3,7 +3,7 @@
 
 #include "check.h"
 #include "default_theme.h"
-#include "equalizer_store.h"
+#include "engine/equalizer_store.h"
 #include "fake_hal.h"
 #include "hal/display.h"
 #include "screens/equalizer_screen.h"

@@ -2,10 +2,10 @@
 
 #include "check.h"
 #include "default_theme.h"
+#include "engine/player.h"
 #include "fake_hal.h"
 #include "fixture_library.h"
 #include "mp4_book.h"
-#include "player.h"
 #include "screens/up_next_screen.h"
 #include "spoken_library.h"
 

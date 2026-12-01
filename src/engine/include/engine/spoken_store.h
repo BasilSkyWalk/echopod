@@ -4,11 +4,11 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#include "engine/player.h"
 #include "library/library.h"
 #include "library/library_browse.h"
 #include "playback/bookmarks.h"
 #include "playback/spoken.h"
-#include "player.h"
 
 extern const char SPOKEN_STORE_PATH[];
 

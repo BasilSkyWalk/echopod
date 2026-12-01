@@ -2,7 +2,7 @@
 
 #include <stdint.h>
 
-#include "listen_history.h"
+#include "engine/listen_history.h"
 
 extern const char SCROBBLER_LOG_PATH[];
 extern const char SCROBBLER_MARK_PATH[];

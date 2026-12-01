@@ -17,6 +17,7 @@ endfunction()
 echo_add_unit_test(NAME test_deadline SOURCES core/test_deadline.c LIBRARIES echo_core)
 echo_add_unit_test(NAME test_frame_stats SOURCES core/test_frame_stats.c LIBRARIES echo_core)
 echo_add_unit_test(NAME test_key_tracker SOURCES core/test_key_tracker.c LIBRARIES echo_core)
+echo_add_unit_test(NAME test_wheel_speed SOURCES core/test_wheel_speed.c LIBRARIES echo_core)
 echo_add_unit_test(NAME test_utf8 SOURCES core/test_utf8.c LIBRARIES echo_core)
 echo_add_unit_test(NAME test_volume_path SOURCES core/test_volume_path.c LIBRARIES echo_core)
 echo_add_unit_test(NAME test_i18n SOURCES core/test_i18n.c LIBRARIES echo_core)
@@ -391,9 +392,9 @@ target_compile_definitions(test_fat_create PRIVATE
 set_tests_properties(test_fat_create PROPERTIES TIMEOUT 30 FIXTURES_SETUP created_cards)
 echo_add_unit_test(NAME test_scrobbler_card
     SOURCES device/test_scrobbler_card.c device/sparse_card.c
-        ${PROJECT_SOURCE_DIR}/src/app/scrobbler_log.c ${PROJECT_SOURCE_DIR}/src/app/listen_history.c
+        ${PROJECT_SOURCE_DIR}/src/engine/scrobbler_log.c ${PROJECT_SOURCE_DIR}/src/engine/listen_history.c
     LIBRARIES echo_device_logic echo_library echo_playback echo_hal
-    PRIVATE_INCLUDES ${PROJECT_SOURCE_DIR}/src/app
+    PRIVATE_INCLUDES ${PROJECT_SOURCE_DIR}/src/engine/include
 )
 target_compile_definitions(test_scrobbler_card PRIVATE ECHO_FIXTURE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/fixtures")
 

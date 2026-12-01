@@ -3,8 +3,8 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-#include "equalizer_files.h"
-#include "equalizer_store.h"
+#include "engine/equalizer_files.h"
+#include "engine/equalizer_store.h"
 #include "ui/list_view.h"
 #include "ui/screen.h"
 #include "ui/theme.h"

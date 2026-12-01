@@ -1,6 +1,6 @@
 #pragma once
 
-#include "equalizer_store.h"
+#include "engine/equalizer_store.h"
 
 enum {
     EQUALIZER_FILES_MAX = 8
