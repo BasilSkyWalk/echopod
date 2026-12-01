@@ -66,4 +66,5 @@ Version 0.15.0 adds a lyrics page that themes can draw, ReplayGain, Vietnamese, 
 | AAC playback | done |
 | HE-AAC playback | in progress (plays the AAC-LC core without the SBR high band; HE-AAC v2 plays in mono) |
 | Opus playback | done |
+| Ogg Vorbis playback | done |
 | APE playback | todo |

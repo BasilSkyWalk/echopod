@@ -24,6 +24,7 @@ enum {
     FLAC_PROGRAM_OFFSET = 0x280000,
     AAC_PROGRAM_OFFSET = 0x2A0200,
     OPUS_PROGRAM_OFFSET = 0x218000,
+    VORBIS_PROGRAM_OFFSET = 0x429000,
     PROGRAM_MAGIC = 0x4D314345,
     STAGING_SECTORS = STAGING_WORDS * WORD_BYTES / SECTOR_BYTES
 };
@@ -120,6 +121,8 @@ static Core1Result place_program(Core1Program program)
         offset = AAC_PROGRAM_OFFSET;
     } else if (program == CORE1_PROGRAM_OPUS) {
         offset = OPUS_PROGRAM_OFFSET;
+    } else if (program == CORE1_PROGRAM_VORBIS) {
+        offset = VORBIS_PROGRAM_OFFSET;
     }
     uint32_t header_sector = info.layout.slot_1 + offset / SECTOR_BYTES;
     if (!emmc_read(NULL, header_sector, 1, staging)) {
@@ -162,6 +165,7 @@ static bool hi_res(Core1Program program, uint32_t rate)
 static uint32_t stream_divider(Core1Program program, uint32_t rate, uint32_t pll_mhz)
 {
     bool heavy = program == CORE1_PROGRAM_AAC || program == CORE1_PROGRAM_OPUS ||
+                 program == CORE1_PROGRAM_VORBIS ||
                  equalizing(program, rate) || hi_res(program, rate);
     return heavy && pll_mhz <= FULL_SPEED_MHZ ? 1 : core1_divider_for(pll_mhz);
 }

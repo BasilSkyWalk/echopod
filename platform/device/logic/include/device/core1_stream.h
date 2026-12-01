@@ -28,7 +28,8 @@ enum {
     STREAM_CODEC_AAC = 2,
     STREAM_CODEC_OPUS = 3,
     STREAM_CODEC_QOA = 4,
-    STREAM_CODECS = 5
+    STREAM_CODEC_VORBIS = 5,
+    STREAM_CODECS = 6
 };
 
 typedef struct StreamSlot {

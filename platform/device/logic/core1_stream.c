@@ -5,11 +5,12 @@
 #include "codec/ogg.h"
 #include "codec/qoa.h"
 #include "device/core1_control.h"
+#include "device/core1_vorbis.h"
 #include "device/mp3_probe.h"
 
 enum {
     MP3_OUTPUT_BITS = 24,
-    OPUS_OUTPUT_BITS = 16,
+    OGG_OUTPUT_BITS = 16,
     OPUS_FRAME_SAMPLES = 960,
     EQUALIZED_BITS = 24,
     MILLISECONDS_PER_SECOND = 1000
@@ -632,23 +633,32 @@ AudioSource core1_source_interface(Core1Source *source)
     return (AudioSource){open_stream, next_frame, release_frame, close_stream, source};
 }
 
+static uint32_t target_sample(uint32_t start_ms, uint32_t rate, uint32_t limit)
+{
+    return smaller((uint32_t)((uint64_t)start_ms * rate / MILLISECONDS_PER_SECOND), limit);
+}
+
+static bool open_file(Core1Source *source, const char *path)
+{
+    stop_streaming(source);
+    FlacFileOpener files = source->flac.files;
+    source->file_open = files.open(files.context, path, &source->input);
+    return source->file_open;
+}
+
 static bool open_mp3(void *context, const char *path, uint32_t start_ms, AudioTrackInfo *track)
 {
     Core1Source *source = context;
-    stop_streaming(source);
-    FlacFileOpener files = source->flac.files;
-    if (!files.open(files.context, path, &source->input)) {
+    if (!open_file(source, path)) {
         return false;
     }
-    source->file_open = true;
     Mp3Stream mp3;
     if (!mp3_probe(source->input, &mp3)) {
         stop_streaming(source);
         return false;
     }
     uint32_t playable = mp3_playable_samples(&mp3);
-    uint32_t target = (uint32_t)((uint64_t)start_ms * mp3.sample_rate / MILLISECONDS_PER_SECOND);
-    target = smaller(target, playable);
+    uint32_t target = target_sample(start_ms, mp3.sample_rate, playable);
     source->start_offset =
         target == 0 ? mp3.audio_start : mp3_seek_offset(&mp3, target + mp3.lead_trim);
     target += mp3.lead_trim;
@@ -708,12 +718,9 @@ static uint32_t stream_codec_of(Mp4Codec codec)
 static bool open_mp4(void *context, const char *path, uint32_t start_ms, AudioTrackInfo *track)
 {
     Core1Source *source = context;
-    stop_streaming(source);
-    FlacFileOpener files = source->flac.files;
-    if (!files.open(files.context, path, &source->input)) {
+    if (!open_file(source, path)) {
         return false;
     }
-    source->file_open = true;
     Mp4Track probed;
     uint32_t first = 0;
     if (!mp4_probe(source->input, &probed)) {
@@ -721,8 +728,7 @@ static bool open_mp4(void *context, const char *path, uint32_t start_ms, AudioTr
         return false;
     }
     uint32_t playable = probed.total_samples - probed.lead_trim;
-    uint32_t target = (uint32_t)((uint64_t)start_ms * probed.sample_rate / MILLISECONDS_PER_SECOND);
-    target = smaller(target, playable) + probed.lead_trim;
+    uint32_t target = target_sample(start_ms, probed.sample_rate, playable) + probed.lead_trim;
     uint32_t preroll = probed.codec == MP4_CODEC_AAC ? probed.frame_samples : 0;
     uint32_t from = target > preroll ? target - preroll : 0;
     if (!mp4_stream_open(&source->mp4, source->input, &probed, from, &first)) {
@@ -774,59 +780,110 @@ AudioSource core1_source_mp4_interface(Core1Source *source)
     return (AudioSource){open_mp4, next_frame, release_frame, close_stream, source};
 }
 
-static bool open_ogg(void *context, const char *path, uint32_t start_ms, AudioTrackInfo *track)
+typedef struct OggStart {
+    uint32_t sample_rate;
+    uint32_t block;
+    uint32_t lead_trim;
+    uint32_t target;
+    uint32_t last_granule;
+    uint32_t audio_start;
+    uint32_t first_sample;
+    uint32_t codec;
+    uint32_t ring_bytes;
+    AudioCodec audio_codec;
+    uint8_t channels;
+} OggStart;
+
+static bool start_ogg(Core1Source *source, const OggStart *start, AudioTrackInfo *track)
 {
-    Core1Source *source = context;
-    stop_streaming(source);
-    FlacFileOpener files = source->flac.files;
-    if (!files.open(files.context, path, &source->input)) {
-        return false;
-    }
-    source->file_open = true;
-    OggOpusInfo info;
-    if (!ogg_opus_probe(source->input, &info)) {
-        stop_streaming(source);
-        return false;
-    }
-    uint32_t playable = info.last_granule - info.pre_skip;
-    uint32_t target = (uint32_t)((uint64_t)start_ms * OGG_OPUS_RATE / MILLISECONDS_PER_SECOND);
-    target = smaller(target, playable) + info.pre_skip;
-    source->start_offset = ogg_opus_seek(source->input, &info, target);
     source->end_offset = source->input.size;
     source->written = source->start_offset;
-    source->lead_trim = info.pre_skip;
-    source->play_from = target;
-    source->play_end = info.last_granule;
+    source->lead_trim = start->lead_trim;
+    source->play_from = start->target;
+    source->play_end = start->last_granule;
     source->slot = 0;
     source->read_failed = false;
-    source->bits_per_sample = OPUS_OUTPUT_BITS;
-    source->channels = info.channels;
-    *track = (AudioTrackInfo){.stream = {.sample_rate = OGG_OPUS_RATE,
-                                         .channels = info.channels,
+    source->bits_per_sample = OGG_OUTPUT_BITS;
+    source->channels = start->channels;
+    *track = (AudioTrackInfo){.stream = {.sample_rate = start->sample_rate,
+                                         .channels = start->channels,
                                          .bits_per_sample = 0,
-                                         .min_block = OPUS_FRAME_SAMPLES,
-                                         .max_block = OPUS_FRAME_SAMPLES,
-                                         .total_samples = playable},
-                              .audio_bytes = source->input.size - info.audio_start,
-                              .codec = AUDIO_CODEC_OPUS};
+                                         .min_block = (uint16_t)start->block,
+                                         .max_block = (uint16_t)start->block,
+                                         .total_samples = start->last_granule - start->lead_trim},
+                              .audio_bytes = source->input.size - start->audio_start,
+                              .codec = start->audio_codec};
     volatile StreamControl *control = source->region.control;
-    control->sample_rate = OGG_OPUS_RATE;
-    control->channels = info.channels;
-    control->bits_per_sample = OPUS_OUTPUT_BITS;
-    control->min_block = OPUS_FRAME_SAMPLES;
-    control->max_block = OPUS_FRAME_SAMPLES;
-    control->total_samples = info.last_granule;
-    control->first_sample = 0;
+    control->sample_rate = start->sample_rate;
+    control->channels = start->channels;
+    control->bits_per_sample = OGG_OUTPUT_BITS;
+    control->min_block = start->block;
+    control->max_block = start->block;
+    control->total_samples = start->last_granule;
+    control->first_sample = start->first_sample;
     control->start_offset = source->start_offset;
     control->end_offset = source->end_offset;
     control->written = source->written;
-    control->codec = STREAM_CODEC_OPUS;
-    use_ring(source, smaller(source->ring_capacity, CORE1_OPUS_RING_BYTES));
+    control->codec = start->codec;
+    use_ring(source, smaller(source->ring_capacity, start->ring_bytes));
     publish();
     control->generation = next_generation(source);
     source->streaming = true;
     wake_core1(source);
     return true;
+}
+
+static bool open_vorbis(Core1Source *source, uint32_t start_ms, AudioTrackInfo *track)
+{
+    Core1VorbisHeaders *headers = (Core1VorbisHeaders *)(uintptr_t)CORE1_VORBIS_HEADERS;
+    const OggVorbisInfo *info = &headers->info;
+    headers->magic = 0;
+    if (!ogg_vorbis_probe(source->input, &headers->info, headers->setup,
+                          CORE1_VORBIS_HEADERS_BYTES - (uint32_t)sizeof(Core1VorbisHeaders))) {
+        stop_streaming(source);
+        return false;
+    }
+    headers->magic = CORE1_VORBIS_MAGIC;
+    uint32_t target = target_sample(start_ms, info->sample_rate, info->last_granule);
+    source->start_offset =
+        ogg_seek(source->input, info->serial, info->audio_start, target, OGG_VORBIS_SEEK_MARGIN);
+    OggStart start = {.sample_rate = info->sample_rate,
+                      .block = CORE1_VORBIS_BLOCK,
+                      .target = target,
+                      .last_granule = info->last_granule,
+                      .audio_start = info->audio_start,
+                      .first_sample = source->start_offset == info->audio_start ? 0 : 1,
+                      .codec = STREAM_CODEC_VORBIS,
+                      .ring_bytes = CORE1_VORBIS_RING_BYTES,
+                      .audio_codec = AUDIO_CODEC_VORBIS,
+                      .channels = info->channels};
+    return start_ogg(source, &start, track);
+}
+
+static bool open_ogg(void *context, const char *path, uint32_t start_ms, AudioTrackInfo *track)
+{
+    Core1Source *source = context;
+    OggOpusInfo info;
+    if (!open_file(source, path)) {
+        return false;
+    }
+    if (!ogg_opus_probe(source->input, &info)) {
+        return open_vorbis(source, start_ms, track);
+    }
+    uint32_t target =
+        target_sample(start_ms, OGG_OPUS_RATE, info.last_granule - info.pre_skip) + info.pre_skip;
+    source->start_offset = ogg_opus_seek(source->input, &info, target);
+    OggStart start = {.sample_rate = OGG_OPUS_RATE,
+                      .block = OPUS_FRAME_SAMPLES,
+                      .lead_trim = info.pre_skip,
+                      .target = target,
+                      .last_granule = info.last_granule,
+                      .audio_start = info.audio_start,
+                      .codec = STREAM_CODEC_OPUS,
+                      .ring_bytes = CORE1_OPUS_RING_BYTES,
+                      .audio_codec = AUDIO_CODEC_OPUS,
+                      .channels = info.channels};
+    return start_ogg(source, &start, track);
 }
 
 AudioSource core1_source_ogg_interface(Core1Source *source)
@@ -837,20 +894,16 @@ AudioSource core1_source_ogg_interface(Core1Source *source)
 static bool open_qoa(void *context, const char *path, uint32_t start_ms, AudioTrackInfo *track)
 {
     Core1Source *source = context;
-    stop_streaming(source);
-    FlacFileOpener files = source->flac.files;
-    if (!files.open(files.context, path, &source->input)) {
+    if (!open_file(source, path)) {
         return false;
     }
-    source->file_open = true;
     QoaInfo info;
     if (qoa_parse_header(source->input, &info) != QOA_OK) {
         stop_streaming(source);
         return false;
     }
     uint32_t playable = info.total_samples;
-    uint32_t target = (uint32_t)((uint64_t)start_ms * info.sample_rate / MILLISECONDS_PER_SECOND);
-    target = smaller(target, playable - 1);
+    uint32_t target = target_sample(start_ms, info.sample_rate, playable - 1);
     uint32_t offset = 0;
     uint32_t first = 0;
     if (!qoa_frame_at(source->input, &info, target, &offset, &first)) {

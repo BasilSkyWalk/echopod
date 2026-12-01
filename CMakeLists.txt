@@ -24,6 +24,7 @@ set(ECHO_APP_RAM_BUDGET_BYTES 131072 CACHE STRING "Static RAM budget for src/ on
 include(cmake/project_options.cmake)
 
 add_subdirectory(src)
+add_subdirectory(platform/vorbis)
 add_subdirectory(platform/device/logic)
 
 if(ECHO_BUILD_SIM)

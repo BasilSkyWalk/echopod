@@ -51,7 +51,8 @@ typedef enum Core1Program {
     CORE1_PROGRAM_FLAC,
     CORE1_PROGRAM_MP3,
     CORE1_PROGRAM_AAC,
-    CORE1_PROGRAM_OPUS
+    CORE1_PROGRAM_OPUS,
+    CORE1_PROGRAM_VORBIS
 } Core1Program;
 
 bool board_core1_needs_restart(Core1Program program, uint32_t rate);
