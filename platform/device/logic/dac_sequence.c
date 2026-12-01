@@ -4,7 +4,11 @@
 
 enum {
     MICROSECONDS_PER_MILLISECOND = 1000,
+#ifdef ECHO_BOARD_NEO
+    CHIP_COUNT = 1,
+#else
     CHIP_COUNT = 2,
+#endif
     STATUS_MAP = 0x0F0000,
     STATUS_NOT_READY = 0x03,
     POWER_CONTROL_MAP = 0x020000,
@@ -44,9 +48,13 @@ enum {
     GAIN_LOW_VALUE = 0x10
 };
 
+#ifdef ECHO_BOARD_NEO
+static const uint8_t CHIPS[CHIP_COUNT] = {DAC_RIGHT_ADDRESS};
+#else
 static const uint8_t CHIPS[CHIP_COUNT] = {DAC_LEFT_ADDRESS, DAC_RIGHT_ADDRESS};
+#endif
 static const uint8_t FILTER_VALUES[FILTER_COUNT] = {0x02, 0x42, 0x82, 0xC2, 0x22};
-static const uint8_t CHANNEL_VALUES[CHIP_COUNT] = {0x07, 0x0F};
+static const uint8_t CHANNEL_VALUES[2] = {0x07, 0x0F};
 
 static const Write AFTER_STATUS[] = {
     {0x0F0010, 0xE7}, {0x020000, 0xF6}, {0x01000C, 0x04}, {0x040010, 0x01}, {0x040011, 0x00},
@@ -55,10 +63,12 @@ static const Write AFTER_STATUS[] = {
 };
 
 static const Write BEFORE_MONO[] = {
-    {0x090000, 0x02},
-    {PCM_VOLUME_B, DAC_VOLUME_MUTED},
-    {PCM_VOLUME_A, DAC_VOLUME_MUTED},
+    {0x090000, 0x02}, {PCM_VOLUME_B, DAC_VOLUME_MUTED}, {PCM_VOLUME_A, DAC_VOLUME_MUTED},
+#ifdef ECHO_BOARD_NEO
+    {0x090003, 0xAC},
+#else
     {0x090003, 0xEC},
+#endif
     {0x090004, 0x00},
 };
 
@@ -109,8 +119,13 @@ static bool write_channel_values(const DacBus *bus)
 {
     for (int chip = 0; chip < CHIP_COUNT; chip++) {
         uint8_t value = CHANNEL_VALUES[chip];
+#ifdef ECHO_BOARD_NEO
+        uint8_t second = CHANNEL_VALUES[1];
+#else
+        uint8_t second = value;
+#endif
         if (!bus->write(bus->context, CHIPS[chip], 0x05000A, value) ||
-            !bus->write(bus->context, CHIPS[chip], 0x05000B, value)) {
+            !bus->write(bus->context, CHIPS[chip], 0x05000B, second)) {
             return false;
         }
     }
@@ -119,6 +134,10 @@ static bool write_channel_values(const DacBus *bus)
 
 static bool write_mono_table(const DacBus *bus)
 {
+#ifdef ECHO_BOARD_NEO
+    (void)bus;
+    return true;
+#endif
     for (uint32_t group = 0; group < MONO_GROUPS; group++) {
         for (int item = 0; item < MONO_ITEMS; item++) {
             uint32_t map = 0x180000u + group * 0x10u + MONO_OFFSETS[item];
@@ -160,6 +179,17 @@ void dac_power_pins(const DacBus *bus)
 {
     set_pin(bus, DAC_PIN_MUTE, true);
     set_pin(bus, DAC_PIN_ENABLE_A, true);
+#ifdef ECHO_BOARD_NEO
+    set_pin(bus, DAC_PIN_AMP, true);
+    set_pin(bus, DAC_PIN_RESET, true);
+    set_pin(bus, DAC_PIN_AMP, false);
+    set_pin(bus, DAC_PIN_ENABLE_B, true);
+    wait_ms(bus, 11);
+    set_pin(bus, DAC_PIN_RESET, false);
+    set_pin(bus, DAC_PIN_AMP, true);
+    wait_ms(bus, 20);
+    return;
+#endif
     set_pin(bus, DAC_PIN_ENABLE_B, true);
     wait_ms(bus, 2);
     set_pin(bus, DAC_PIN_RESET, false);
@@ -172,6 +202,10 @@ void dac_power_pins(const DacBus *bus)
 
 bool dac_probe(const DacBus *bus)
 {
+#ifdef ECHO_BOARD_NEO
+    uint8_t id = 0;
+    return bus->read(bus->context, CHIPS[0], 0x010000, &id);
+#endif
     return write_both(bus, 0x000000, 0x00);
 }
 
@@ -258,7 +292,12 @@ uint8_t dac_balance_volume(uint8_t volume, uint8_t balance, bool left_chip)
 void dac_set_balanced_volume(const DacBus *bus, uint8_t volume, uint8_t balance)
 {
     for (int chip = 0; chip < CHIP_COUNT; chip++) {
+#ifdef ECHO_BOARD_NEO
+        (void)balance;
+        uint8_t value = dac_balance_volume(volume, DAC_BALANCE_CENTER, true);
+#else
         uint8_t value = dac_balance_volume(volume, balance, chip == 0);
+#endif
         bus->write(bus->context, CHIPS[chip], PCM_VOLUME_B, value);
         bus->write(bus->context, CHIPS[chip], PCM_VOLUME_A, value);
     }

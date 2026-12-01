@@ -5,6 +5,12 @@
 #include "core/deadline.h"
 #include "core/i18n.h"
 #include "hal/display.h"
+#ifdef ECHO_NEO
+#include "core/string_builder.h"
+#include "fonts/fonts.h"
+#include "hal/input.h"
+#include "ui/label.h"
+#endif
 
 enum {
     BAR_COUNT = 8,
@@ -104,12 +110,44 @@ static void draw_indicators(const TestPatternScreen *screen, Canvas *canvas)
     }
 }
 
+#ifdef ECHO_NEO
+static void append_signed(StringBuilder *builder, int32_t value)
+{
+    if (value < 0) {
+        string_builder_append_char(builder, '-');
+        value = -value;
+    }
+    string_builder_append_unsigned(builder, (uint32_t)value);
+}
+
+static void draw_probe(Canvas *canvas)
+{
+    HalInputProbe probe = hal_input_probe();
+    char text[64];
+    StringBuilder builder = string_builder_make(text, sizeof text);
+    string_builder_append(&builder, "Wheel ");
+    append_signed(&builder, probe.wheel_steps);
+    string_builder_append(&builder, "  skips ");
+    string_builder_append_unsigned(&builder, probe.wheel_skips);
+    string_builder_append(&builder, "  ADC ");
+    string_builder_append_unsigned(&builder, probe.ladder);
+    Rect area = {INDICATOR_LEFT, INDICATOR_TOP + 2 * INDICATOR_HEIGHT, HAL_DISPLAY_LONG_SIDE, 24};
+    canvas_fill_rect(canvas, area, color_from_rgb(0, 0, 0));
+    label_draw(canvas,
+               (TextStyle){.font = &FONT_INTER_REGULAR_16, .color = color_from_rgb(255, 255, 255)},
+               (Label){.area = area, .text = text});
+}
+#endif
+
 static void draw(void *context, Canvas *canvas)
 {
     const TestPatternScreen *screen = context;
     draw_color_bars(canvas);
     draw_mover(screen, canvas);
     draw_indicators(screen, canvas);
+#ifdef ECHO_NEO
+    draw_probe(canvas);
+#endif
 }
 
 static ScreenAction handle_key(void *context, KeyEvent event, uint32_t now_ms)
@@ -120,7 +158,11 @@ static ScreenAction handle_key(void *context, KeyEvent event, uint32_t now_ms)
         .until_ms = now_ms + TEST_PATTERN_FLASH_MS,
         .active = true,
     };
+#ifdef ECHO_NEO
+    bool leaving = event.key == KEY_BACK;
+#else
     bool leaving = event.key == KEY_BACK && event.gesture == KEY_GESTURE_LONG_PRESS;
+#endif
     return leaving ? screen_action_pop() : screen_action_none();
 }
 

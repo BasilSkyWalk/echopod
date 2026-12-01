@@ -103,6 +103,7 @@ set(ECHO_DEVICE_LOGIC_SOURCES
     jack_sense.c
     key_ladder.c
     key_scanner.c
+    wheel_decoder.c
     mp3_decoder.c
     mp3_probe.c
     msc.c

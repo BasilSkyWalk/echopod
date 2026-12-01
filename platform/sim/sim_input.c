@@ -20,11 +20,20 @@ typedef struct TransitionQueue {
     int length;
 } TransitionQueue;
 
+#ifdef ECHO_NEO
+static const KeyBinding KEY_BINDINGS[] = {
+    {SDLK_UP, KEY_WHEEL_UP},       {SDLK_LEFT, KEY_WHEEL_UP},        {SDLK_DOWN, KEY_WHEEL_DOWN},
+    {SDLK_RIGHT, KEY_WHEEL_DOWN},  {SDLK_RETURN, KEY_PLAY},          {SDLK_SPACE, KEY_PLAY},
+    {SDLK_EQUALS, KEY_VOLUME_UP},  {SDLK_PLUS, KEY_VOLUME_UP},       {SDLK_KP_PLUS, KEY_VOLUME_UP},
+    {SDLK_MINUS, KEY_VOLUME_DOWN}, {SDLK_KP_MINUS, KEY_VOLUME_DOWN}, {SDLK_p, KEY_POWER},
+};
+#else
 static const KeyBinding KEY_BINDINGS[] = {
     {SDLK_UP, KEY_VOLUME_DOWN}, {SDLK_DOWN, KEY_VOLUME_UP}, {SDLK_RETURN, KEY_PLAY},
     {SDLK_SPACE, KEY_PLAY},     {SDLK_m, KEY_MENU},         {SDLK_TAB, KEY_MENU},
     {SDLK_BACKSPACE, KEY_BACK}, {SDLK_ESCAPE, KEY_BACK},    {SDLK_p, KEY_POWER},
 };
+#endif
 
 static TransitionQueue queue;
 
@@ -48,14 +57,48 @@ static void enqueue(HalKeyTransition transition)
     queue.length++;
 }
 
+#ifdef ECHO_NEO
+static int32_t sim_wheel_steps;
+#endif
+
+static void turn_wheel(Key key, uint32_t time_ms)
+{
+#ifdef ECHO_NEO
+    sim_wheel_steps += key == KEY_WHEEL_DOWN ? 1 : -1;
+#endif
+    enqueue((HalKeyTransition){.key = key, .pressed = true, .time_ms = time_ms});
+    enqueue((HalKeyTransition){.key = key, .pressed = false, .time_ms = time_ms});
+}
+
 void sim_input_handle_event(const SDL_Event *event)
 {
-    bool is_key_event = event->type == SDL_KEYDOWN || event->type == SDL_KEYUP;
-    if (!is_key_event || event->key.repeat != 0) {
+#ifdef ECHO_NEO
+    if (event->type == SDL_MOUSEWHEEL) {
+        int clicks = event->wheel.y;
+        if (event->wheel.direction == SDL_MOUSEWHEEL_FLIPPED) {
+            clicks = -clicks;
+        }
+        for (; clicks > 0; clicks--) {
+            turn_wheel(KEY_WHEEL_UP, event->wheel.timestamp);
+        }
+        for (; clicks < 0; clicks++) {
+            turn_wheel(KEY_WHEEL_DOWN, event->wheel.timestamp);
+        }
         return;
     }
+#endif
+    bool is_key_event = event->type == SDL_KEYDOWN || event->type == SDL_KEYUP;
     Key key;
-    if (!find_binding(event->key.keysym.sym, &key)) {
+    if (!is_key_event || !find_binding(event->key.keysym.sym, &key)) {
+        return;
+    }
+    if (key == KEY_WHEEL_UP || key == KEY_WHEEL_DOWN) {
+        if (event->type == SDL_KEYDOWN) {
+            turn_wheel(key, event->key.timestamp);
+        }
+        return;
+    }
+    if (event->key.repeat != 0) {
         return;
     }
     enqueue((HalKeyTransition){
@@ -64,6 +107,13 @@ void sim_input_handle_event(const SDL_Event *event)
         .time_ms = event->key.timestamp,
     });
 }
+
+#ifdef ECHO_NEO
+HalInputProbe hal_input_probe(void)
+{
+    return (HalInputProbe){.wheel_steps = sim_wheel_steps, .wheel_skips = 0, .ladder = 1023};
+}
+#endif
 
 void sim_input_inject(Key key, bool pressed, uint32_t time_ms)
 {

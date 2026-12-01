@@ -132,6 +132,7 @@ static void pulse_reset(uint32_t settle_ms)
 
 static uint32_t panel_id;
 
+#ifndef ECHO_BOARD_NEO
 static uint32_t read_panel_id(void)
 {
     uint32_t data_bits = 0xFFu << PANEL_BUS_DATA_SHIFT;
@@ -151,13 +152,20 @@ static uint32_t read_panel_id(void)
                    register_read(GPIO0_BASE + GPIO_DIRECTION) | data_bits);
     return id;
 }
+#endif
 
 void board_display_clear(void)
 {
     static uint16_t black[HAL_DISPLAY_WIDTH * CLEAR_ROWS];
+#ifdef ECHO_BOARD_NEO
+    for (int y = 0; y < HAL_DISPLAY_LONG_SIDE; y += CLEAR_ROWS) {
+        hal_display_write(0, y, HAL_DISPLAY_SHORT_SIDE, CLEAR_ROWS, black);
+    }
+#else
     for (int y = 0; y < HAL_DISPLAY_HEIGHT; y += CLEAR_ROWS) {
         hal_display_write(0, y, HAL_DISPLAY_WIDTH, CLEAR_ROWS, black);
     }
+#endif
 }
 
 static void stop_pwm(void)
@@ -321,8 +329,13 @@ void board_display_start(void)
     set_bus_idle();
     pulse_reset(RESET_SETTLE_MS);
     pulse_reset(RESET_READY_MS);
+#ifdef ECHO_BOARD_NEO
+    rotation = PANEL_PORTRAIT;
+    panel_send_init(&BUS, PANEL_VARIANT_NEO);
+#else
     panel_id = read_panel_id();
     panel_send_init(&BUS, panel_variant_of_id(panel_id));
+#endif
     board_display_clear();
 }
 

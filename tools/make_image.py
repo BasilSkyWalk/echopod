@@ -1,5 +1,7 @@
 import argparse
 import datetime
+import hashlib
+import os
 import re
 import struct
 import subprocess
@@ -143,6 +145,35 @@ class ImageParts:
     core1_vorbis: bytes = b""
 
 
+@dataclass(frozen=True)
+class Board:
+    """The geometry and file names of one player's image.
+
+    `copies` are identical copies of the image written beside it, `slot_name` the raw slot
+    bytes (the image without its CRC trailer) for Rockusb tools, `card_name` the same bytes
+    for the card, and `strict` turns on the installer geometry and region checks.
+    """
+    name: str
+    fw_size: int
+    image_size: int
+    row2: tuple = ()
+    copies: tuple = ()
+    slot_name: str = ""
+    card_name: str = ""
+    sums_name: str = ""
+    strict: bool = False
+
+
+ECHO_MINI = Board("echo-mini", FW_SIZE, IMAGE_SIZE, row2=ROW2)
+NEO_FW_SIZE = 0xC94000
+NEO_SLOT_SIZE = 0xD00000
+NEO = Board("neo", NEO_FW_SIZE, NEO_SLOT_SIZE + 4, copies=("RKNANOFW.IMG",),
+            slot_name="neo_slot.bin", card_name=".echo/neo_image.bin",
+            sums_name="SHA256SUMS.txt", strict=True)
+BOARDS = {board.name: board for board in (ECHO_MINI, NEO)}
+SECTOR_SIZE = 512
+
+
 def crc_table():
     table = []
     for index in range(256):
@@ -213,22 +244,68 @@ def word(data, offset):
     return struct.unpack_from("<I", data, offset)[0]
 
 
-def assemble(parts):
+def check_geometry(board):
+    """The installer reads the header copy by sector and copies fw_end(fw size) bytes."""
+    if board.fw_size % SECTOR_SIZE:
+        raise ImageError(f"the header copy at {board.fw_size:#x} is not sector aligned")
+    if fw_end(board.fw_size) + 4 != board.image_size:
+        raise ImageError(f"the fw size {board.fw_size:#x} rounds to {fw_end(board.fw_size):#x}, "
+                         f"not the {board.image_size - 4:#x} bytes the {board.name} copies")
+
+
+def placed_regions(parts):
+    """(label, start, end) of every region the image will hold, in file offsets."""
+    regions = [("code and data", PAYLOAD_OFFSET, PAYLOAD_OFFSET + len(parts.payload))]
+    headed = (("rescan overlay", parts.overlay, OVERLAY_OFFSET),
+              ("USB overlay", parts.usb_overlay, USB_OVERLAY_OFFSET),
+              ("resident tables", parts.resident, RESIDENT_OFFSET),
+              ("Now Playing faces", parts.np_faces, NP_FACES_OFFSET),
+              ("start-up code", parts.startup, STARTUP_OFFSET))
+    regions += [(label, offset, offset + len(content))
+                for label, content, offset in headed if content]
+    programs = (("core 1 MP3", parts.core1_mp3, CORE1_MP3_OFFSET),
+                ("core 1 FLAC", parts.core1_flac, CORE1_FLAC_OFFSET),
+                ("core 1 AAC", parts.core1_aac, CORE1_AAC_OFFSET),
+                ("core 1 Opus", parts.core1_opus, CORE1_OPUS_OFFSET),
+                ("core 1 Vorbis", parts.core1_vorbis, CORE1_VORBIS_OFFSET))
+    regions += [(label, offset, offset + CORE1_MODULE_HEADER_SIZE + len(program))
+                for label, program, offset in programs if program]
+    if parts.glyph_faces:
+        regions.append(("glyph table", GLYPH_TABLE_OFFSET, GLYPH_TABLE_OFFSET + GLYPH_TABLE_SIZE))
+        sizes = [len(face) for face in parts.glyph_faces]
+        regions += [(f"glyph face {index + 1}", offset, offset + size)
+                    for index, (offset, size) in enumerate(zip(glyph_face_offsets(sizes), sizes))
+                    if size]
+    return regions
+
+
+def check_regions(regions, fw_size):
+    for label, start, end in regions:
+        if end > fw_size:
+            raise ImageError(f"the {label} ({start:#x}-{end:#x}) reaches the header copy "
+                             f"at {fw_size:#x}")
+
+
+def assemble(parts, board=ECHO_MINI):
     if len(parts.header) != OUTER_HEADER_SIZE or len(parts.marker) != MARKER_SIZE:
         raise ImageError("header or marker has the wrong size")
     if len(parts.rows) != TABLE_CAPACITY:
         raise ImageError(f"the scatter table needs {TABLE_CAPACITY} rows")
-    if PAYLOAD_OFFSET + len(parts.payload) > FW_SIZE:
+    if PAYLOAD_OFFSET + len(parts.payload) > board.fw_size:
         raise ImageError("the payload overlaps the header copy")
-    image = bytearray(IMAGE_SIZE)
+    if board.strict:
+        check_geometry(board)
+        check_regions(placed_regions(parts), board.fw_size)
+    image = bytearray(board.image_size)
     image[:OUTER_HEADER_SIZE] = parts.header
     image[MAGIC_OFFSET:MAGIC_OFFSET + len(MAGIC)] = MAGIC
     struct.pack_into("<II", image, MAGIC_OFFSET + len(MAGIC), CODE_BASE, TABLE_CAPACITY)
     for index, row in enumerate(parts.rows):
         ROW.pack_into(image, TABLE_OFFSET + index * ROW.size, *row)
     image[PAYLOAD_OFFSET:PAYLOAD_OFFSET + len(parts.payload)] = parts.payload
-    image[FW_SIZE:FW_SIZE + HEADER_SIZE] = image[:HEADER_SIZE]
-    image[MARKER_OFFSET:MARKER_OFFSET + MARKER_SIZE] = parts.marker
+    image[board.fw_size:board.fw_size + HEADER_SIZE] = image[:HEADER_SIZE]
+    marker_offset = board.fw_size + HEADER_SIZE
+    image[marker_offset:marker_offset + MARKER_SIZE] = parts.marker
     place_overlay(image, parts, parts.overlay, OVERLAY_OFFSET, OVERLAY_CAPACITY, OVERLAY_MAGIC)
     place_overlay(image, parts, parts.usb_overlay, USB_OVERLAY_OFFSET, USB_OVERLAY_CAPACITY,
                   USB_OVERLAY_MAGIC)
@@ -241,7 +318,7 @@ def assemble(parts):
     place_core1_module(image, parts.core1_opus, CORE1_OPUS_OFFSET)
     place_core1_module(image, parts.core1_vorbis, CORE1_VORBIS_OFFSET, CORE1_VORBIS_CAPACITY)
     place_glyph_faces(image, parts)
-    end = fw_end(FW_SIZE)
+    end = fw_end(board.fw_size)
     struct.pack_into("<I", image, end, crc32(image[:end]))
     return bytes(image)
 
@@ -344,12 +421,13 @@ def glyph_faces_in(image):
     return [image[offset:offset + size] for offset, size in entries]
 
 
-def split_image(image):
+def split_image(image, board=ECHO_MINI):
     rows = tuple(ROW.unpack_from(image, TABLE_OFFSET + index * ROW.size)
                  for index in range(TABLE_CAPACITY))
+    marker_offset = board.fw_size + HEADER_SIZE
     return ImageParts(header=image[:OUTER_HEADER_SIZE], rows=rows,
-                      payload=image[PAYLOAD_OFFSET:FW_SIZE],
-                      marker=image[MARKER_OFFSET:MARKER_OFFSET + MARKER_SIZE])
+                      payload=image[PAYLOAD_OFFSET:board.fw_size],
+                      marker=image[marker_offset:marker_offset + MARKER_SIZE])
 
 
 def thumb_branch_target(address, first, second):
@@ -489,7 +567,7 @@ def check_version(version):
         raise ImageError("the version must be major.minor.patch with parts up to 255, 255, 65535")
 
 
-def generated_header(version):
+def generated_header(version, board=ECHO_MINI):
     check_version(version)
     major, minor, patch = version
     header = bytearray(OUTER_HEADER_SIZE)
@@ -497,16 +575,18 @@ def generated_header(version):
                      HEADER_MAGIC)
     struct.pack_into("<8I", header, SECTOR_FIELDS_OFFSET, *SECTOR_FIELDS)
     struct.pack_into("<I", header, FIELD_19C_OFFSET, FIELD_19C)
-    struct.pack_into("<I", header, FW_SIZE_OFFSET, FW_SIZE)
+    struct.pack_into("<I", header, FW_SIZE_OFFSET, board.fw_size)
     return header
 
 
 def build_image(firmware, brand, build_tag, date, overlay=b"", core1_mp3=b"", core1_flac=b"",
                 version=DEFAULT_VERSION, glyph_faces=(), core1_aac=b"", core1_opus=b"",
-                usb_overlay=b"", core1_vorbis=b""):
+                usb_overlay=b"", core1_vorbis=b"", board=ECHO_MINI):
     check_firmware(firmware)
+    if board.strict:
+        check_geometry(board)
     code_size, data_size = len(firmware.code), len(firmware.data)
-    header = generated_header(version)
+    header = generated_header(version, board)
     struct.pack_into("<I", header, DATE_OFFSET, bcd_date(date))
     header[BRAND_OFFSET:BRAND_OFFSET + TEXT_FIELD_SIZE] = text_field(brand, "brand")
     header[BUILD_TAG_OFFSET:BUILD_TAG_OFFSET + TEXT_FIELD_SIZE] = text_field(build_tag, "build tag")
@@ -515,13 +595,14 @@ def build_image(firmware, brand, build_tag, date, overlay=b"", core1_mp3=b"", co
     rows = [
         (ROW0_TARGET, CODE_BASE, code_size, ROW0_TARGET + code_size),
         (DATA_BASE, data_size, DATA_BASE + data_size, data_size + firmware.bss_size),
-        ROW2,
     ]
+    if board.row2:
+        rows.append(board.row2)
     rows += [(0, 0, 0, 0)] * (TABLE_CAPACITY - len(rows))
     return assemble(ImageParts(bytes(header), tuple(rows), payload, bytes(MARKER_SIZE), overlay,
                                core1_mp3, core1_flac, tuple(glyph_faces), core1_aac, core1_opus,
                                firmware.resident, usb_overlay, firmware.np_faces,
-                               firmware.startup, core1_vorbis))
+                               firmware.startup, core1_vorbis), board)
 
 
 def validate_image(image):
@@ -775,7 +856,13 @@ def parse_version(text):
 
 
 def parse_arguments(argv):
-    parser = argparse.ArgumentParser(description="Pack a device build into a 5 MiB fw1 image")
+    parser = argparse.ArgumentParser(
+        description="Pack a device build into an fw1 image: 5 MiB for the Echo Mini, "
+                    "13 MiB for the Neo")
+    parser.add_argument("--board", choices=sorted(BOARDS), default=ECHO_MINI.name,
+                        help="the player the image is for (default echo-mini)")
+    parser.add_argument("--card-output", type=Path,
+                        help="Neo only: card root to write .echo/neo_image.bin into")
     parser.add_argument("--version", type=parse_version, default=DEFAULT_VERSION,
                         help="major.minor.patch written to the header")
     parser.add_argument("--elf", type=Path, required=True,
@@ -796,7 +883,43 @@ def parse_arguments(argv):
     parser.add_argument("--glyph-face", type=Path, action="append", default=[],
                         help="glyph pack face, in face order; a missing file is an empty face")
     parser.add_argument("--output", type=Path, required=True)
-    return parser.parse_args(argv)
+    arguments = parser.parse_args(argv)
+    if arguments.card_output is not None and not BOARDS[arguments.board].card_name:
+        parser.error(f"--card-output has nothing to write for --board {arguments.board}")
+    return arguments
+
+
+def manifest_name(path, folder):
+    try:
+        return Path(os.path.relpath(path, folder)).as_posix()
+    except ValueError:
+        return path.resolve().as_posix()
+
+
+def write_outputs(image, output, board, card_output=None):
+    """Write the image and the board's companion files; returns every path written.
+
+    The slot and card files are the image without its CRC trailer, the bytes a slot holds.
+    """
+    slot = image[:fw_end(board.fw_size)]
+    files = {output: image}
+    for name in board.copies:
+        files.setdefault(output.with_name(name), image)
+    if board.slot_name:
+        files.setdefault(output.with_name(board.slot_name), slot)
+    if card_output is not None and board.card_name:
+        files.setdefault(card_output / board.card_name, slot)
+    for path, content in files.items():
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(content)
+    written = list(files)
+    if board.sums_name:
+        lines = [f"{hashlib.sha256(content).hexdigest()}  {manifest_name(path, output.parent)}\n"
+                 for path, content in files.items()]
+        sums = output.with_name(board.sums_name)
+        sums.write_bytes("".join(lines).encode("utf-8"))
+        written.append(sums)
+    return written
 
 
 def with_symbol_checks(firmware, elf_path, nm, startup=frozenset()):
@@ -809,6 +932,7 @@ def with_symbol_checks(firmware, elf_path, nm, startup=frozenset()):
 
 def main(argv=None):
     arguments = parse_arguments(argv)
+    board = BOARDS[arguments.board]
     build_tag = arguments.build_tag or default_build_tag(Path(__file__).resolve().parents[1])
     date = arguments.date or default_date()
     try:
@@ -833,7 +957,7 @@ def main(argv=None):
                        for path in arguments.glyph_face]
         image = build_image(firmware, arguments.brand, build_tag, date, overlay, core1_mp3,
                             core1_flac, arguments.version, glyph_faces, core1_aac, core1_opus,
-                            usb_overlay, core1_vorbis)
+                            usb_overlay, core1_vorbis, board)
     except ImageError as error:
         print(f"error: {error}", file=sys.stderr)
         return 1
@@ -841,9 +965,8 @@ def main(argv=None):
     if problems:
         print("error: " + "; ".join(problems), file=sys.stderr)
         return 1
-    arguments.output.parent.mkdir(parents=True, exist_ok=True)
-    arguments.output.write_bytes(image)
-    print(f"wrote {arguments.output} ({build_tag}): "
+    written = write_outputs(image, arguments.output, board, arguments.card_output)
+    print(f"wrote {arguments.output} ({board.name}, {build_tag}): "
           f"code {len(firmware.code):,} bytes, "
           f"overlay {len(overlay):,} bytes, resident {len(firmware.resident):,} bytes, "
           f"np_faces {len(firmware.np_faces):,} bytes, "
@@ -853,7 +976,9 @@ def main(argv=None):
           f"core 1 FLAC {len(core1_flac):,} bytes, core 1 AAC {len(core1_aac):,} bytes, core 1 Opus {len(core1_opus):,} bytes, core 1 Vorbis {len(core1_vorbis):,} bytes, "
           f"glyph faces {sum(len(face) for face in glyph_faces):,} bytes, "
           f".data {len(firmware.data)} bytes, .bss {firmware.bss_size:,} bytes, "
-          f"crc {word(image, fw_end(FW_SIZE)):#010x}")
+          f"crc {word(image, fw_end(board.fw_size)):#010x}")
+    for extra in written[1:]:
+        print(f"wrote {extra}")
     return 0
 
 

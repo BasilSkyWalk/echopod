@@ -72,6 +72,9 @@ __attribute__((used)) void board_systick_handler(const uint32_t *frame)
 {
     tick_clock_reload(&clock);
     board_bluetooth_tick();
+#ifdef ECHO_BOARD_NEO
+    board_input_sample_wheel();
+#endif
     periods_since_scan++;
     if (periods_since_scan < PERIODS_PER_KEY_SCAN) {
         return;

@@ -53,16 +53,20 @@ enum {
 static const GpioPin MODULE_POWER = {2, 7};
 static const GpioPin UART_PIN_A = {2, 16};
 static const GpioPin UART_PIN_B = {2, 17};
+#ifndef ECHO_BOARD_NEO
 static const GpioPin AUDIO_MUTE = {2, 0};
 static const GpioPin WIRED_OUTPUT = {2, 14};
 static const GpioPin PANEL_STRAP = {2, 9};
+#endif
 
 static BtModule module;
 static bool powered;
 static bool routed;
 static uint32_t rerouted_ms;
 static uint32_t streamed_ms;
+#ifndef ECHO_BOARD_NEO
 static bool matched_stock;
+#endif
 static volatile bool listening;
 static volatile uint8_t rx_ring[RX_RING_CAPACITY];
 static volatile uint16_t rx_head;
@@ -150,6 +154,7 @@ static void power_on(void)
     powered = true;
 }
 
+#ifndef ECHO_BOARD_NEO
 static void match_stock_housekeeping(void)
 {
     register_write(GRF_BASE + 0xC4u, 0x00010000u);
@@ -162,14 +167,17 @@ static void match_stock_housekeeping(void)
     gpio_output(PANEL_STRAP, false);
     matched_stock = true;
 }
+#endif
 
 static void route_to_module(bool to_module)
 {
+#ifndef ECHO_BOARD_NEO
     if (to_module && !matched_stock) {
         match_stock_housekeeping();
     }
     gpio_output(AUDIO_MUTE, to_module);
     gpio_output(WIRED_OUTPUT, !to_module);
+#endif
     if (routed != to_module) {
         rerouted_ms = hal_clock_milliseconds();
     }
@@ -179,6 +187,10 @@ static void route_to_module(bool to_module)
 
 bool board_bluetooth_pin(bool mute_pin, bool level)
 {
+#ifdef ECHO_BOARD_NEO
+    (void)mute_pin;
+    return level;
+#endif
     return routed ? mute_pin : level;
 }
 

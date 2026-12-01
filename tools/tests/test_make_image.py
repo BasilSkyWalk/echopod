@@ -1,5 +1,9 @@
+import contextlib
 import dataclasses
 import datetime
+import hashlib
+import io
+import os
 import re
 import subprocess
 import struct
@@ -429,6 +433,263 @@ class SectionCheckTest(unittest.TestCase):
     def test_a_loaded_section_outside_the_image_is_refused(self):
         with self.assertRaises(make_image.ImageError):
             make_image.check_sections(self.sections_with(".stray", 1))
+
+
+NEO_FW_SIZE = 0xC94000
+NEO_SLOT_SIZE = 0xD00000
+NEO_IMAGE_SIZE = 0xD00004
+ECHO_MINI_GOLDEN_SHA256 = "08024bf5778faa4899caa0747a46a5bdcd570a9ca65492e09e267a492d516f86"
+EVERY_REGION = {
+    "overlay": bytes(16) + bytes(range(256)) * 4,
+    "core1_mp3": b"\x11" * 300,
+    "core1_flac": bytes(range(200)) * 5,
+    "glyph_faces": [b"\x01" * 700, b"", b"\x02" * 513, b"\x03" * 10],
+    "core1_aac": bytes(range(250)) * 7,
+    "core1_opus": bytes(range(240)) * 9,
+    "usb_overlay": bytes(16) + b"\x33" * 500,
+    "core1_vorbis": b"\x44" * 1000,
+}
+
+
+def every_region_firmware():
+    parts = firmware(code_tail=b"!C" * 40 + b"\xAA" * 64, data_tail=b"\x55" * 8, bss_size=0x400,
+                     resident=bytes(16) + b"\x21" * 200, np_faces=bytes(16) + b"\x5A" * 100)
+    return dataclasses.replace(parts, startup=bytes(16) + b"\x7E" * 100)
+
+
+def every_region_image(**options):
+    settings = {"brand": "EchoPod", "build_tag": "abc1234", "date": (2026, 11, 29),
+                "version": (0, 15, 0), **EVERY_REGION}
+    settings.update(options)
+    return make_image.build_image(every_region_firmware(), **settings)
+
+
+def quietly(arguments):
+    with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+        return make_image.main([str(argument) for argument in arguments])
+
+
+class EchoMiniRegressionTest(unittest.TestCase):
+    def test_the_echo_mini_image_is_byte_identical_to_the_builder_before_boards(self):
+        """The digest is of this image as tools/make_image.py built it before --board (12e6f20)."""
+        image = every_region_image()
+        self.assertEqual(IMAGE_SIZE, len(image))
+        self.assertEqual(ECHO_MINI_GOLDEN_SHA256, hashlib.sha256(image).hexdigest())
+
+    def test_the_default_board_is_the_echo_mini(self):
+        self.assertEqual(every_region_image(), every_region_image(board=make_image.ECHO_MINI))
+        arguments = make_image.parse_arguments(["--elf", "a.elf", "--output", "b.img"])
+        self.assertEqual("echo-mini", arguments.board)
+
+    def test_the_echo_mini_keeps_row_2(self):
+        self.assertEqual(make_image.ROW2, row(every_region_image(), 2))
+
+    def test_the_command_writes_the_same_lone_image_with_or_without_the_board(self):
+        with tempfile.TemporaryDirectory() as directory:
+            folder = Path(directory)
+            elf = folder / "firmware.elf"
+            elf.write_bytes(firmware_elf(firmware()))
+            common = ["--elf", elf, "--build-tag", "abc1234", "--date", "2026-10-22"]
+            (folder / "old").mkdir()
+            (folder / "new").mkdir()
+            self.assertEqual(0, quietly(common + ["--output", folder / "old" / "HIFIEC90.IMG"]))
+            self.assertEqual(0, quietly(common + ["--board", "echo-mini",
+                                                  "--output", folder / "new" / "HIFIEC90.IMG"]))
+            self.assertEqual(["HIFIEC90.IMG"], os.listdir(folder / "new"))
+            self.assertEqual((folder / "old" / "HIFIEC90.IMG").read_bytes(),
+                             (folder / "new" / "HIFIEC90.IMG").read_bytes())
+
+    def test_a_card_output_is_refused_for_the_echo_mini(self):
+        with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+            make_image.parse_arguments(["--elf", "a.elf", "--output", "b.img",
+                                        "--card-output", "card"])
+
+
+class NeoLayoutTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.parts = every_region_firmware()
+        cls.image = every_region_image(board=make_image.NEO)
+        cls.echo_mini = every_region_image()
+
+    def test_the_image_is_13_mib_plus_the_trailer(self):
+        self.assertEqual(NEO_IMAGE_SIZE, len(self.image))
+        self.assertEqual(NEO_IMAGE_SIZE, make_image.NEO.image_size)
+
+    def test_the_fw_size_is_the_stock_neo_one(self):
+        self.assertEqual(NEO_FW_SIZE, word(self.image, 0x1F4))
+
+    def test_the_header_copy_matches_and_is_sector_aligned(self):
+        self.assertEqual(0, NEO_FW_SIZE % 512)
+        self.assertEqual(self.image[:0x200], self.image[NEO_FW_SIZE:NEO_FW_SIZE + 0x200])
+
+    def test_the_installer_rounding_gives_13_mib(self):
+        self.assertEqual(NEO_SLOT_SIZE, (NEO_FW_SIZE + 0x104000) & ~0xFFFFF)
+        self.assertEqual(NEO_SLOT_SIZE, make_image.fw_end(word(self.image, 0x1F4)))
+
+    def test_the_crc_trailer_covers_the_13_mib(self):
+        self.assertEqual(make_image.crc32(self.image[:NEO_SLOT_SIZE]),
+                         word(self.image, NEO_SLOT_SIZE))
+
+    def test_the_image_passes_the_validator(self):
+        self.assertEqual([], make_image.validate_image(self.image))
+
+    def test_the_module_table_has_record_0_and_nothing_else(self):
+        code_size, data_size = len(self.parts.code), len(self.parts.data)
+        self.assertEqual((0x03050000, 91), struct.unpack_from("<II", self.image, 0x200))
+        self.assertEqual((0x03050B68, 0x03050000, code_size, 0x03050B68 + code_size),
+                         row(self.image, 0))
+        self.assertEqual((0x03004000, data_size, 0x03004000 + data_size, data_size + 0x400),
+                         row(self.image, 1))
+        for index in range(2, 91):
+            self.assertEqual((0, 0, 0, 0), row(self.image, index), index)
+
+    def test_the_header_holds_the_date_version_brand_and_tag(self):
+        self.assertEqual(0x11292026, word(self.image, 0x000))
+        self.assertEqual(0x000F0000, word(self.image, 0x004))
+        self.assertEqual(0, word(self.image, 0x008))
+        self.assertEqual(0x76543210, word(self.image, 0x00C))
+        self.assertEqual(b"EchoPod\0", self.image[0x10:0x18])
+        self.assertEqual(b"abc1234\0", self.image[0x30:0x38])
+        self.assertEqual(1, word(self.image, 0x19C))
+        self.assertEqual(b"RKnanoFW", self.image[0x1F8:0x200])
+
+    def test_the_header_differs_from_the_echo_mini_only_in_the_fw_size(self):
+        neo, echo_mini = bytearray(self.image[:0x200]), bytearray(self.echo_mini[:0x200])
+        neo[0x1F4:0x1F8] = echo_mini[0x1F4:0x1F8] = bytes(4)
+        self.assertEqual(echo_mini, neo)
+
+    def test_every_region_keeps_its_echo_mini_offset(self):
+        payload = make_image.PAYLOAD_OFFSET
+        self.assertEqual(self.echo_mini[payload:FW_SIZE], self.image[payload:FW_SIZE])
+
+    def test_everything_past_the_echo_mini_regions_is_zero_but_the_header_copy(self):
+        self.assertFalse(any(self.image[FW_SIZE:NEO_FW_SIZE]))
+        self.assertFalse(any(self.image[NEO_FW_SIZE + 0x200:NEO_SLOT_SIZE]))
+
+    def test_every_placed_region_ends_before_the_header_copy(self):
+        with mock.patch.object(make_image, "check_regions",
+                               wraps=make_image.check_regions) as check:
+            every_region_image(board=make_image.NEO)
+        regions, fw_size = check.call_args.args
+        self.assertEqual(NEO_FW_SIZE, fw_size)
+        labels = {label for label, _, _ in regions}
+        for expected in ("code and data", "rescan overlay", "USB overlay", "resident tables",
+                         "Now Playing faces", "start-up code", "core 1 MP3", "core 1 FLAC",
+                         "core 1 AAC", "core 1 Opus", "core 1 Vorbis", "glyph table",
+                         "glyph face 1"):
+            self.assertIn(expected, labels)
+        for label, start, end in regions:
+            self.assertLessEqual(end, FW_SIZE, label)
+            self.assertLess(start, end, label)
+
+    def test_the_same_inputs_build_the_same_image(self):
+        self.assertEqual(self.image, every_region_image(board=make_image.NEO))
+
+
+class NeoChecksTest(unittest.TestCase):
+    def test_an_unaligned_header_copy_is_refused(self):
+        board = dataclasses.replace(make_image.NEO, fw_size=NEO_FW_SIZE + 4)
+        with self.assertRaisesRegex(make_image.ImageError, "sector"):
+            build(board=board)
+
+    def test_a_fw_size_the_installer_rounds_to_another_length_is_refused(self):
+        board = dataclasses.replace(make_image.NEO, fw_size=0xB00000)
+        with self.assertRaisesRegex(make_image.ImageError, "rounds"):
+            build(board=board)
+
+    def test_a_region_reaching_the_header_copy_is_refused(self):
+        board = dataclasses.replace(make_image.NEO, fw_size=0x2B0000, image_size=0x300004)
+        build(board=board)
+        with self.assertRaisesRegex(make_image.ImageError, "glyph table"):
+            build(board=board, glyph_faces=[b"\x01" * 10])
+        with self.assertRaisesRegex(make_image.ImageError, "Vorbis"):
+            build(board=board, core1_vorbis=b"\x01" * 10)
+
+    def test_a_region_may_end_exactly_at_the_header_copy(self):
+        make_image.check_regions([("test", 0x1000, NEO_FW_SIZE)], NEO_FW_SIZE)
+        with self.assertRaises(make_image.ImageError):
+            make_image.check_regions([("test", 0x1000, NEO_FW_SIZE + 1)], NEO_FW_SIZE)
+
+    def test_the_echo_mini_is_not_held_to_the_neo_checks(self):
+        self.assertFalse(make_image.ECHO_MINI.strict)
+        self.assertTrue(make_image.NEO.strict)
+        self.assertEqual((), make_image.NEO.row2)
+
+
+class NeoOutputsTest(unittest.TestCase):
+    def setUp(self):
+        self.directory = tempfile.TemporaryDirectory()
+        self.folder = Path(self.directory.name)
+        self.elf = self.folder / "inputs" / "firmware.elf"
+        self.flac = self.folder / "inputs" / "core1.bin"
+        self.face = self.folder / "inputs" / "face.bin"
+        self.elf.parent.mkdir()
+        self.elf.write_bytes(firmware_elf(firmware()))
+        self.flac.write_bytes(bytes(range(200)) * 5)
+        self.face.write_bytes(b"\x01" * 700)
+        self.build = self.folder / "build"
+        self.output = self.build / "DP3_V200.IMG"
+
+    def tearDown(self):
+        self.directory.cleanup()
+
+    def run_command(self, *extra):
+        return quietly(["--board", "neo", "--elf", self.elf, "--core1-flac", self.flac,
+                        "--glyph-face", self.face, "--build-tag", "abc1234",
+                        "--date", "2026-11-29", "--version", "0.15.0",
+                        "--output", self.output, *extra])
+
+    def sums(self):
+        lines = (self.build / "SHA256SUMS.txt").read_text(encoding="utf-8").splitlines()
+        return dict(reversed(line.split("  ", 1)) for line in lines)
+
+    def test_the_command_writes_the_image_its_copy_the_slot_and_the_card_file(self):
+        self.assertEqual(0, self.run_command("--card-output", self.build / "sd-card"))
+        image = self.output.read_bytes()
+        self.assertEqual(NEO_IMAGE_SIZE, len(image))
+        self.assertEqual([], make_image.validate_image(image))
+        self.assertEqual(NEO_FW_SIZE, word(image, 0x1F4))
+        self.assertEqual(image, (self.build / "RKNANOFW.IMG").read_bytes())
+        slot = (self.build / "neo_slot.bin").read_bytes()
+        self.assertEqual(image[:NEO_SLOT_SIZE], slot)
+        self.assertEqual(NEO_SLOT_SIZE, len(slot))
+        self.assertEqual(slot, (self.build / "sd-card" / ".echo" / "neo_image.bin").read_bytes())
+
+    def test_the_checksums_list_every_file_with_its_digest(self):
+        self.assertEqual(0, self.run_command("--card-output", self.build / "sd-card"))
+        sums = self.sums()
+        self.assertEqual({"DP3_V200.IMG", "RKNANOFW.IMG", "neo_slot.bin",
+                          "sd-card/.echo/neo_image.bin"}, set(sums))
+        for name, digest in sums.items():
+            self.assertEqual(hashlib.sha256((self.build / name).read_bytes()).hexdigest(), digest,
+                             name)
+
+    def test_without_a_card_output_no_card_file_is_written(self):
+        self.assertEqual(0, self.run_command())
+        self.assertFalse((self.build / "sd-card").exists())
+        self.assertEqual({"DP3_V200.IMG", "RKNANOFW.IMG", "neo_slot.bin"}, set(self.sums()))
+
+    def test_the_command_reads_only_the_inputs_it_is_given(self):
+        real_open = io.open
+        read = set()
+
+        def recording_open(file, mode="r", *arguments, **options):
+            if isinstance(file, (str, os.PathLike)) and not set("wax+") & set(mode):
+                read.add(Path(file).resolve())
+            return real_open(file, mode, *arguments, **options)
+
+        with mock.patch("io.open", recording_open), mock.patch("builtins.open", recording_open):
+            self.assertEqual(0, self.run_command("--card-output", self.build / "sd-card"))
+        self.assertEqual({self.elf.resolve(), self.flac.resolve(), self.face.resolve()}, read)
+        self.assertFalse(any("assets" in path.parts for path in read))
+
+    def test_two_runs_with_the_same_inputs_write_the_same_files(self):
+        self.assertEqual(0, self.run_command("--card-output", self.build / "sd-card"))
+        first = {path: path.read_bytes() for path in self.build.rglob("*") if path.is_file()}
+        self.assertEqual(0, self.run_command("--card-output", self.build / "sd-card"))
+        second = {path: path.read_bytes() for path in self.build.rglob("*") if path.is_file()}
+        self.assertEqual(first, second)
 
 
 if __name__ == "__main__":

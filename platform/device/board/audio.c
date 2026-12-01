@@ -770,6 +770,9 @@ static DacCurve output_curve(void)
     if (board_bluetooth_routed()) {
         return bluetooth_louder ? DAC_CURVE_BLUETOOTH_LOUD : DAC_CURVE_BLUETOOTH;
     }
+#ifdef ECHO_BOARD_NEO
+    return DAC_CURVE_SINGLE_ENDED;
+#endif
     switch (output_setting) {
     case HAL_AUDIO_OUTPUT_SINGLE_ENDED:
         return DAC_CURVE_SINGLE_ENDED;

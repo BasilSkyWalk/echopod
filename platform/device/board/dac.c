@@ -95,7 +95,11 @@ static const AudioRate RATES[] = {
 static const GpioPin I2C_PINS[] = {{2, 10}, {2, 11}};
 static const GpioPin I2S_PINS[] = {{1, 0}, {1, 1}, {1, 2}, {1, 3}};
 static const GpioPin DAC_PINS[] = {
+#ifdef ECHO_BOARD_NEO
+    [DAC_PIN_MUTE] = {2, 8},  [DAC_PIN_ENABLE_A] = {2, 0}, [DAC_PIN_ENABLE_B] = {2, 2},
+#else
     [DAC_PIN_MUTE] = {2, 0},  [DAC_PIN_ENABLE_A] = {2, 14}, [DAC_PIN_ENABLE_B] = {2, 2},
+#endif
     [DAC_PIN_RESET] = {2, 1}, [DAC_PIN_AMP] = {1, 4},
 };
 
@@ -174,6 +178,11 @@ void dac_path_follow_route(void)
     if (amp_wanted) {
         dac_set_pin(NULL, DAC_PIN_AMP, true);
     }
+#ifdef ECHO_BOARD_NEO
+    if (dac_up) {
+        gpio_output(DAC_PINS[DAC_PIN_RESET], board_bluetooth_routed());
+    }
+#endif
 }
 
 static void dac_delay(void *context, uint32_t microseconds)

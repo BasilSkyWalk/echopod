@@ -3,6 +3,10 @@
 #include "app/app.h"
 #include "board.h"
 #include "core/i18n.h"
+#ifdef ECHO_NEO_BOOT_STAGES
+#include "emmc.h"
+#include "hal/display.h"
+#endif
 #include "device/battery_gauge.h"
 #include "device/sleep_meter.h"
 #include "hal/clock.h"
@@ -291,6 +295,35 @@ uint8_t board_dark_sleep_percent(void)
     return dark_sleep_percent;
 }
 
+#ifdef ECHO_NEO_BOOT_STAGES
+enum {
+    STAGE_BAND_ROWS = 20,
+    STAGE_HOLD_MS = 2000,
+    STAGE_FAILED_HOLD_MS = 10000
+};
+
+static void show_stage(int bands, bool failed)
+{
+    static uint16_t row[HAL_DISPLAY_SHORT_SIDE];
+    for (int y = 0; y < HAL_DISPLAY_LONG_SIDE; y++) {
+        int band = y / STAGE_BAND_ROWS;
+        bool lit = failed || (band % 2 == 1 && band / 2 < bands);
+        for (int x = 0; x < HAL_DISPLAY_SHORT_SIDE; x++) {
+            row[x] = lit ? 0xFFFFu : 0x0000u;
+        }
+        hal_display_write(0, y, HAL_DISPLAY_SHORT_SIDE, 1, row);
+    }
+    board_backlight_full();
+    board_delay_ms(failed ? STAGE_FAILED_HOLD_MS : STAGE_HOLD_MS);
+}
+
+static void check_card_image(void)
+{
+    EmmcInfo info;
+    show_stage(2, !emmc_start(&info));
+}
+#endif
+
 void board_main(void)
 {
     board_start_record_boot();
@@ -299,6 +332,10 @@ void board_main(void)
     board_bluetooth_off();
     board_clock_record_boot();
     board_clock_start();
+#ifdef ECHO_NEO_BOOT_STAGES
+    board_backlight_full();
+    board_delay_ms(STAGE_HOLD_MS);
+#endif
     sleep_meter_init(&sleep_meter, hal_clock_microseconds());
     board_stall_pause(true);
     hal_system_set_clock_mhz(START_CLOCK_MHZ);
@@ -306,8 +343,18 @@ void board_main(void)
     uint32_t boot_millivolts = battery_millivolts(board_battery_boot_reading());
     board_input_start();
     board_display_start();
+#ifdef ECHO_NEO_BOOT_STAGES
+    show_stage(1, false);
+    check_card_image();
+#endif
     board_glyphs_start();
+#ifdef ECHO_NEO_BOOT_STAGES
+    show_stage(3, !board_resident_load());
+#endif
     switch_off_when_empty(boot_millivolts);
+#ifdef ECHO_NEO_BOOT_STAGES
+    show_stage(4, false);
+#endif
     app_start();
     app_show_splash();
     board_stall_pause(false);
