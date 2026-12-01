@@ -47,7 +47,6 @@ typedef struct ThemeMemory {
     uint8_t count;
     char names[THEME_STORE_FILES][THEME_PACKAGE_NAME_BYTES];
     const char *options[THEME_STORE_OPTIONS];
-    char accent_name[THEME_PACKAGE_NAME_BYTES];
     ThemeIcons icons;
     ThemeAssets assets;
     uint8_t file[THEME_PACKAGE_MAX_BYTES];
@@ -251,10 +250,9 @@ const char *theme_store_accent_name(int index)
     if (block == NULL || !block->active || index < 0 || index >= block->package.accent_count) {
         return "";
     }
-    const uint8_t *name = block->file + block->package.accents_at +
-                          (uint32_t)index * THEME_PACKAGE_ACCENT_BYTES + THEME_ACCENT_NAME_FIELD;
-    copy_name(block->accent_name, (const char *)name, THEME_ACCENT_NAME_BYTES - 1);
-    return block->accent_name;
+    const char *name = (const char *)block->file + block->package.accents_at +
+                       (uint32_t)index * THEME_PACKAGE_ACCENT_BYTES + THEME_ACCENT_NAME_FIELD;
+    return name[THEME_ACCENT_NAME_BYTES - 1] == '\0' ? name : "";
 }
 
 const ThemeIcons *theme_store_icons(void)

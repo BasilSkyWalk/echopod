@@ -326,12 +326,14 @@ static void the_accent_choice_lists_the_accents_the_theme_offers(void)
     CHECK_EQUAL(0, strcmp("Graphite", screens.choice.config.options[7]));
     uint8_t *bytes = theme_fixture_on_card("light.echotheme", "Mine.echotheme", &size);
     rename_accent(bytes, size, 2, "Ruby");
+    rename_accent(bytes, size, 3, "Garnet");
     open_theme_choice();
     choose_theme_option(THEME_COUNT);
     CHECK(theme_store_card());
     open_accent_choice();
     CHECK_EQUAL(0, strcmp("Red", screens.choice.config.options[1]));
     CHECK_EQUAL(0, strcmp("Ruby", screens.choice.config.options[2]));
+    CHECK_EQUAL(0, strcmp("Garnet", screens.choice.config.options[3]));
     screens.choice.config.choose(screens.choice.config.context, 2);
     CHECK_EQUAL(2, store.settings.options[OPTION_ACCENT]);
     CHECK_EQUAL(0, strcmp("Ruby", screens.rows[1].value(screens.rows[1].context)));
