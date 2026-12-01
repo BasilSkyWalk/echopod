@@ -1,0 +1,226 @@
+name = "Gift v2"
+author = "Glucose93"
+description = "Schlangengrün"
+selection = "selection"
+cover_flow = "dark"
+
+[spacing]
+row_height = 24
+
+[colors]
+background = "#000000"
+text = "#e6f1e6"
+text_secondary = "#a1a9a1"
+text_tertiary = "#737973"
+selection_background = "#33be6e"
+selection_top = "#52c884"
+selection_shine = "#7ad5a1"
+selection_text = "#000000"
+header_background = "#121312"
+header_top = "#252725"
+header_text = "#e6f1e6"
+divider = "#292b29"
+scrollbar_thumb = "#454845"
+danger = "#e5484d"
+success = "#30a46c"
+chevron = "#676c67"
+
+[boxes.selection]
+fill = "selection_background"
+shine = "selection_top"
+shine_height = 3
+ink = "selection_text"
+inset = [0, 1]
+
+[boxes.selection_flat]
+fill = "selection_background"
+ink = "selection_text"
+
+[boxes.selection_outline]
+fill = "background"
+border = "selection_top"
+border_width = 1
+border_edges = "all"
+ink = "selection_top"
+inset = [6, 1]
+
+[boxes.header]
+fill = "background"
+border = "divider"
+border_width = 1
+border_edges = ["bottom"]
+ink = "header_text"
+
+[boxes.toast]
+fill = "background"
+border = "text"
+border_width = 1
+border_edges = "all"
+ink = "text"
+
+[boxes.section]
+fill = "background"
+border = "text"
+border_width = 1
+border_edges = "all"
+ink = "text"
+
+[boxes.scrollbar_thumb]
+fill = "text_tertiary"
+ink = "text"
+
+[boxes.progress_track]
+fill = "divider"
+ink = "background"
+
+[boxes.progress_fill]
+fill = "text"
+ink = "background"
+
+[boxes.progress_active]
+fill = "selection_background"
+ink = "background"
+
+[now_playing_scene]
+script = '''
+if width > height {
+    let p0_0 = x + 8
+    let p0_1 = x + 59
+    let p0_2 = y + 131
+    let p0_3 = y + 32
+    let p0_4 = x + 40
+    let p0_5 = y + 117
+    line(song, title, p0_0, y + 12, 193, 20, left, #33be6e)
+    if present(lyric) {
+        line(lyric, body, p0_0, p0_3, 193, 18, left, #e6f1e6)
+    } else {
+        line(artist, body, p0_0, p0_3, 193, 18, left, #e6f1e6)
+    }
+    line(album, small, p0_0, y + 50, 193, 14, left, #a1a9a1)
+    rect(p0_4, p0_5, 160, 3, #292b29)
+    text(elapsed, title, p0_0, y + 126, 62, 20, left, (!(playing) ? #a1a9a1 : #33be6e))
+    rect(p0_1, p0_2, 253, 10, #292b29)
+    lattice(p0_1, p0_2, 253, 10, 2, #000000)
+    rect(p0_1, p0_2, (253 * (volume_shown ? volume_width(1000) : progress(1000)) / 1000), 10, (!(playing) ? #a1a9a1 : #33be6e))
+    lattice(p0_1, p0_2, (253 * (volume_shown ? volume_width(1000) : progress(1000)) / 1000), 10, 2, #000000)
+    if has_cover {
+        cover(x + 205, y + 13, 106)
+    } else {
+        rect(x + 205, y + 13, 106, 106, #292b29)
+    }
+    rect(p0_4, p0_5, (160 * volume_width(1000) / 1000), 3, #a1a9a1)
+    text("VOL", small, p0_0, y + 112, 30, 14, left, #a1a9a1)
+    format(small, p0_0, y + 69, 180, 16, left, #a1a9a1)
+} else {
+    let p0_0 = x + 10
+    let p0_1 = y + 218
+    let p0_2 = x + 2
+    let p0_3 = x + 28
+    let p0_4 = y + 232
+    let p0_5 = x + 20
+    if 1 {
+        let gx_1 = x - 29
+        let gy_1 = y + 255
+        repeat copy_1 from 0 to 11 {
+            let cx_1 = gx_1 + copy_1 % 9 * 24
+            let beat_copy_1 = 0
+            if playing {
+                beat_copy_1 = -100
+                repeat back_copy_1 from 0 to 3 {
+                    let f = tick - back_copy_1
+                    let v = f * 0x9E3779B1 + copy_1 * 0x85EBCA6B
+                    v = v ^ (v >>> 15)
+                    v = v * 0x2C1B3C6D
+                    v = v ^ (v >>> 12)
+                    let phase = (f >>> 1) % 3 * 2 + (f & 1)
+                    let pulse = phase == 0 ? 3 : phase == 1 ? 1 : 0
+                    beat_copy_1 = max(beat_copy_1, 5 - 4 * copy_1 / 11 + (copy_1 < 11 / 2 ? pulse : 0) + (v >>> 30) - ((v >>> 28) & 3) / 2 - 2 * back_copy_1)
+                }
+                beat_copy_1 = min(max(beat_copy_1, 0), 8)
+            }
+            rect(cx_1, gy_1 + (39 + -39 * (beat_copy_1 * 125) / 1000), 4, (48 * (18000 + 82 * (beat_copy_1 * 125)) / 100000), #e6f1e6)
+            rect(cx_1 + 6, gy_1 + (42 + -31 * (beat_copy_1 * 125) / 1000), 4, (48 * (12000 + 66 * (beat_copy_1 * 125)) / 100000), #e6f1e6)
+            rect(cx_1 + 12, gy_1 + (41 + -36 * (beat_copy_1 * 125) / 1000), 4, (48 * (14000 + 76 * (beat_copy_1 * 125)) / 100000), #e6f1e6)
+            rect(cx_1 + 18, gy_1 + (44 + -26 * (beat_copy_1 * 125) / 1000), 4, (48 * (8000 + 54 * (beat_copy_1 * 125)) / 100000), #e6f1e6)
+        }
+    }
+    line(song, title, x + 4, y - 26, 162, 20, center, #33be6e)
+    if present(lyric) {
+        line(lyric, body, p0_2, y, 166, 17, left, #e6f1e6)
+    } else {
+        line(artist, body, p0_2, y, 166, 17, left, #e6f1e6)
+    }
+    line(album, small, p0_2, y + 17, 162, 14, left, #a1a9a1)
+    rect(p0_3, p0_4, 122, 3, #292b29)
+    text(elapsed, title, x + 59, y + 183, 48, 16, left, (!(playing) ? #a1a9a1 : #33be6e))
+    rect(p0_0, p0_1, 154, 10, #292b29)
+    lattice(p0_0, p0_1, 154, 10, 2, #000000)
+    rect(p0_0, p0_1, (154 * (volume_shown ? volume_width(1000) : progress(1000)) / 1000), 10, (!(playing) ? #a1a9a1 : #33be6e))
+    lattice(p0_0, p0_1, (154 * (volume_shown ? volume_width(1000) : progress(1000)) / 1000), 10, 2, #000000)
+    icon(playing ? play : pause, x + 200, y + 250, 10, 10, #e6f1e6)
+    if has_cover {
+        cover(p0_5, y + 49, 130)
+    } else {
+        rect(p0_5, y + 49, 130, 130, #292b29)
+    }
+    rect(p0_3, p0_4, (122 * volume_width(1000) / 1000), 3, #a1a9a1)
+    text("VOL", small, p0_0, y + 228, 30, 14, left, #a1a9a1)
+    format(small, x - 5, y + 132, 180, 16, left, #a1a9a1)
+}
+'''
+design = "{\"version\":2,\"screen\":\"playing\",\"elements\":[{\"id\":18,\"kind\":\"group\",\"name\":\"Spectrum\",\"hidden\":false,\"at\":{\"wide\":null,\"tall\":{\"x\":-29,\"y\":255,\"w\":49,\"h\":36}},\"bind\":{},\"children\":[{\"id\":14,\"kind\":\"box\",\"name\":\"Bar\",\"hidden\":false,\"at\":{\"wide\":{\"x\":0,\"y\":0,\"w\":4,\"h\":48},\"tall\":{\"x\":0,\"y\":0,\"w\":4,\"h\":48}},\"bind\":{\"h\":{\"source\":\"beat\",\"from\":18,\"to\":100},\"y\":{\"source\":\"beat\",\"from\":39,\"to\":0}},\"fill\":\"solid\",\"color\":\"@text\",\"top\":\"@header_top\",\"bottom\":\"@header_background\",\"radius\":0,\"border\":0,\"borderColor\":\"@divider\",\"taper\":0,\"grid\":0,\"gridColor\":\"@background\"},{\"id\":15,\"kind\":\"box\",\"name\":\"Bar\",\"hidden\":false,\"at\":{\"wide\":{\"x\":6,\"y\":0,\"w\":4,\"h\":48},\"tall\":{\"x\":6,\"y\":0,\"w\":4,\"h\":48}},\"bind\":{\"h\":{\"source\":\"beat\",\"from\":12,\"to\":78},\"y\":{\"source\":\"beat\",\"from\":42,\"to\":11}},\"fill\":\"solid\",\"color\":\"@text\",\"top\":\"@header_top\",\"bottom\":\"@header_background\",\"radius\":0,\"border\":0,\"borderColor\":\"@divider\",\"taper\":0,\"grid\":0,\"gridColor\":\"@background\"},{\"id\":16,\"kind\":\"box\",\"name\":\"Bar\",\"hidden\":false,\"at\":{\"wide\":{\"x\":12,\"y\":0,\"w\":4,\"h\":48},\"tall\":{\"x\":12,\"y\":0,\"w\":4,\"h\":48}},\"bind\":{\"h\":{\"source\":\"beat\",\"from\":14,\"to\":90},\"y\":{\"source\":\"beat\",\"from\":41,\"to\":5}},\"fill\":\"solid\",\"color\":\"@text\",\"top\":\"@header_top\",\"bottom\":\"@header_background\",\"radius\":0,\"border\":0,\"borderColor\":\"@divider\",\"taper\":0,\"grid\":0,\"gridColor\":\"@background\"},{\"id\":17,\"kind\":\"box\",\"name\":\"Bar\",\"hidden\":false,\"at\":{\"wide\":{\"x\":18,\"y\":0,\"w\":4,\"h\":48},\"tall\":{\"x\":18,\"y\":0,\"w\":4,\"h\":48}},\"bind\":{\"h\":{\"source\":\"beat\",\"from\":8,\"to\":62},\"y\":{\"source\":\"beat\",\"from\":44,\"to\":18}},\"fill\":\"solid\",\"color\":\"@text\",\"top\":\"@header_top\",\"bottom\":\"@header_background\",\"radius\":0,\"border\":0,\"borderColor\":\"@divider\",\"taper\":0,\"grid\":0,\"gridColor\":\"@background\"}],\"clip\":false,\"repeat\":{\"count\":11,\"columns\":9,\"dx\":24,\"dy\":0,\"turn\":0,\"start\":0,\"spin\":0}},{\"id\":4,\"kind\":\"text\",\"name\":\"\",\"hidden\":false,\"at\":{\"wide\":{\"x\":8,\"y\":12,\"w\":193,\"h\":20},\"tall\":{\"x\":4,\"y\":-26,\"w\":162,\"h\":20,\"align\":\"center\"}},\"bind\":{},\"source\":\"song\",\"custom\":\"Hello\",\"size\":\"large\",\"align\":\"left\",\"color\":\"@selection_background\",\"scroll\":true},{\"id\":5,\"kind\":\"text\",\"name\":\"\",\"hidden\":false,\"at\":{\"wide\":{\"x\":8,\"y\":32,\"w\":193,\"h\":18},\"tall\":{\"x\":2,\"y\":0,\"w\":166,\"h\":17,\"align\":\"left\"}},\"bind\":{},\"source\":\"lyric\",\"custom\":\"Hello\",\"size\":\"medium\",\"align\":\"left\",\"color\":\"@text\",\"scroll\":true},{\"id\":8,\"kind\":\"text\",\"name\":\"\",\"hidden\":false,\"at\":{\"wide\":{\"x\":8,\"y\":50,\"w\":193,\"h\":14},\"tall\":{\"x\":2,\"y\":17,\"w\":162,\"h\":14,\"align\":\"left\"}},\"bind\":{},\"source\":\"album\",\"custom\":\"Hello\",\"size\":\"small\",\"align\":\"left\",\"color\":\"@text_secondary\",\"scroll\":true},{\"id\":20,\"kind\":\"box\",\"name\":\"Volume track\",\"hidden\":false,\"at\":{\"wide\":{\"x\":40,\"y\":117,\"w\":160,\"h\":3},\"tall\":{\"x\":28,\"y\":232,\"w\":122,\"h\":3}},\"bind\":{},\"fill\":\"solid\",\"color\":\"@divider\",\"top\":\"@header_top\",\"bottom\":\"@header_background\",\"radius\":0,\"border\":0,\"borderColor\":\"@divider\",\"taper\":0,\"grid\":0,\"gridColor\":\"@background\"},{\"id\":23,\"kind\":\"text\",\"name\":\"\",\"hidden\":false,\"at\":{\"wide\":{\"x\":8,\"y\":126,\"w\":62,\"h\":20},\"tall\":{\"x\":59,\"y\":183,\"w\":48,\"h\":16,\"align\":\"left\"}},\"bind\":{\"color\":{\"when\":{\"on\":\"playing\",\"not\":true},\"color\":\"@text_secondary\"}},\"source\":\"elapsed\",\"custom\":\"Hello\",\"size\":\"large\",\"align\":\"left\",\"color\":\"@selection_background\",\"scroll\":false},{\"id\":24,\"kind\":\"box\",\"name\":\"Progress track\",\"hidden\":false,\"at\":{\"wide\":{\"x\":59,\"y\":131,\"w\":253,\"h\":10},\"tall\":{\"x\":10,\"y\":218,\"w\":154,\"h\":10}},\"bind\":{},\"fill\":\"solid\",\"color\":\"@divider\",\"top\":\"@header_top\",\"bottom\":\"@header_background\",\"radius\":0,\"border\":0,\"borderColor\":\"@divider\",\"taper\":0,\"grid\":2,\"gridColor\":\"@background\"},{\"id\":25,\"kind\":\"box\",\"name\":\"Progress\",\"hidden\":false,\"at\":{\"wide\":{\"x\":59,\"y\":131,\"w\":253,\"h\":10},\"tall\":{\"x\":10,\"y\":218,\"w\":154,\"h\":10}},\"bind\":{\"w\":{\"source\":\"progress_volume\",\"from\":0,\"to\":100},\"color\":{\"when\":{\"on\":\"playing\",\"not\":true},\"color\":\"@text_secondary\"}},\"fill\":\"solid\",\"color\":\"@selection_background\",\"top\":\"@header_top\",\"bottom\":\"@header_background\",\"radius\":0,\"border\":0,\"borderColor\":\"@divider\",\"taper\":0,\"grid\":2,\"gridColor\":\"@background\"},{\"id\":26,\"kind\":\"symbol\",\"name\":\"\",\"hidden\":false,\"at\":{\"wide\":null,\"tall\":{\"x\":200,\"y\":250,\"w\":10,\"h\":10}},\"bind\":{},\"mark\":\"playpause\",\"color\":\"@text\"},{\"id\":912,\"kind\":\"cover\",\"name\":\"\",\"hidden\":false,\"at\":{\"wide\":{\"x\":205,\"y\":13,\"w\":106,\"h\":106},\"tall\":{\"x\":20,\"y\":49,\"w\":130,\"h\":130}},\"bind\":{},\"shape\":\"square\",\"placeholder\":\"@divider\",\"reflection\":false,\"corner\":0},{\"id\":1004,\"kind\":\"box\",\"name\":\"Volume\",\"hidden\":false,\"at\":{\"wide\":{\"x\":40,\"y\":117,\"w\":160,\"h\":3},\"tall\":{\"x\":28,\"y\":232,\"w\":122,\"h\":3}},\"bind\":{\"w\":{\"source\":\"volume\",\"from\":0,\"to\":100}},\"fill\":\"solid\",\"color\":\"@text_secondary\",\"top\":\"@header_top\",\"bottom\":\"@header_background\",\"radius\":0,\"border\":0,\"borderColor\":\"@divider\",\"taper\":0,\"grid\":0,\"gridColor\":\"@background\",\"locked\":false},{\"id\":1006,\"kind\":\"text\",\"name\":\"\",\"hidden\":false,\"at\":{\"wide\":{\"x\":8,\"y\":112,\"w\":30,\"h\":14},\"tall\":{\"x\":10,\"y\":228,\"w\":30,\"h\":14}},\"bind\":{},\"source\":\"custom\",\"custom\":\"VOL\",\"size\":\"small\",\"align\":\"left\",\"color\":\"@text_secondary\",\"scroll\":false,\"locked\":false},{\"id\":1034,\"kind\":\"text\",\"name\":\"\",\"hidden\":false,\"at\":{\"wide\":{\"x\":8,\"y\":69,\"w\":180,\"h\":16,\"align\":\"left\"},\"tall\":{\"x\":-5,\"y\":132,\"w\":180,\"h\":16}},\"bind\":{},\"source\":\"format\",\"custom\":\"Hello\",\"size\":\"small\",\"align\":\"left\",\"color\":\"@text_secondary\",\"scroll\":false}]}"
+
+[home_scene]
+script = '''
+rect(x, y, width, height, #000000)
+if width > height {
+    let p0_0 = x + 196
+    let p0_1 = y + 6
+    let p0_2 = x + 188
+    let p0_3 = y + 22
+    let p0_4 = y + 130
+    let p0_5 = x + 232
+    menu(x, y, 186, 146)
+    rect(p0_2, p0_1, 2, 128, #292b29)
+    lattice(p0_2, p0_1, 2, 128, 2, #000000)
+    text("NOW", body, p0_0, p0_1, 61, 14, left, #33be6e)
+    if !(present(song)) {
+        text("READY", title, p0_0, p0_3, 118, 20, left, #737973)
+    }
+    line(song, body, p0_0, p0_3, 118, 20, left, #e6f1e6)
+    line(artist, body, p0_0, y + 44, 118, 17, left, #a1a9a1)
+    text(elapsed, body, p0_0, y + 114, 118, 14, left, #33be6e)
+    rect(p0_0, p0_4, 118, 4, #292b29)
+    rect(p0_0, p0_4, (118 * progress(1000) / 1000), 4, #33be6e)
+    if has_cover {
+        cover(p0_5, y + 64, 46)
+    } else {
+        rect(p0_5, y + 64, 46, 46, #000000)
+    }
+} else {
+    let p0_0 = x + 8
+    let p0_1 = y + 164
+    let p0_2 = y + 186
+    let p0_3 = x + 84
+    let p0_4 = y + 265
+    let p0_5 = x + 37
+    menu(x, y, 170, 160)
+    rect(p0_0, p0_1, 154, 1, #292b29)
+    lattice(p0_0, p0_1, 154, 1, 2, #000000)
+    text("NOW", body, p0_0, y + 170, 60, 14, left, #33be6e)
+    if !(present(song)) {
+        text("READY", title, p0_0, p0_2, 154, 20, left, #737973)
+    }
+    line(song, body, p0_0, p0_2, 154, 20, left, #e6f1e6)
+    line(artist, body, p0_0, y + 208, 154, 17, left, #a1a9a1)
+    text(elapsed, body, p0_0, y + 260, 70, 14, left, #33be6e)
+    rect(p0_3, p0_4, 78, 4, #292b29)
+    rect(p0_3, p0_4, (78 * progress(1000) / 1000), 4, #33be6e)
+    if has_cover {
+        cover(p0_5, y + 92, 96)
+    } else {
+        rect(p0_5, y + 92, 96, 96, #000000)
+    }
+}
+'''
+design = "{\"version\":2,\"screen\":\"home\",\"elements\":[{\"id\":27,\"kind\":\"box\",\"name\":\"Glass\",\"hidden\":false,\"at\":{\"wide\":{\"x\":0,\"y\":0,\"w\":320,\"h\":146},\"tall\":{\"x\":0,\"y\":0,\"w\":170,\"h\":280}},\"bind\":{},\"fill\":\"solid\",\"color\":\"@background\",\"top\":\"@header_top\",\"bottom\":\"@header_background\",\"radius\":0,\"border\":0,\"borderColor\":\"@divider\",\"taper\":0,\"grid\":0,\"gridColor\":\"@background\"},{\"id\":28,\"kind\":\"menu\",\"name\":\"Menu\",\"hidden\":false,\"at\":{\"wide\":{\"x\":0,\"y\":0,\"w\":186,\"h\":146},\"tall\":{\"x\":0,\"y\":0,\"w\":170,\"h\":160}},\"bind\":{}},{\"id\":29,\"kind\":\"box\",\"name\":\"Rule\",\"hidden\":false,\"at\":{\"wide\":{\"x\":188,\"y\":6,\"w\":2,\"h\":128},\"tall\":{\"x\":8,\"y\":164,\"w\":154,\"h\":1}},\"bind\":{},\"fill\":\"solid\",\"color\":\"@divider\",\"top\":\"@header_top\",\"bottom\":\"@header_background\",\"radius\":0,\"border\":0,\"borderColor\":\"@divider\",\"taper\":0,\"grid\":2,\"gridColor\":\"@background\"},{\"id\":30,\"kind\":\"text\",\"name\":\"\",\"hidden\":false,\"at\":{\"wide\":{\"x\":196,\"y\":6,\"w\":61,\"h\":14},\"tall\":{\"x\":8,\"y\":170,\"w\":60,\"h\":14}},\"bind\":{},\"source\":\"custom\",\"custom\":\"NOW\",\"size\":\"medium\",\"align\":\"left\",\"color\":\"@selection_background\",\"scroll\":false},{\"id\":31,\"kind\":\"text\",\"name\":\"\",\"hidden\":false,\"at\":{\"wide\":{\"x\":196,\"y\":22,\"w\":118,\"h\":20},\"tall\":{\"x\":8,\"y\":186,\"w\":154,\"h\":20}},\"bind\":{\"show\":{\"when\":{\"on\":\"song\",\"not\":true}}},\"source\":\"custom\",\"custom\":\"READY\",\"size\":\"large\",\"align\":\"left\",\"color\":\"@text_tertiary\",\"scroll\":false},{\"id\":32,\"kind\":\"text\",\"name\":\"\",\"hidden\":false,\"at\":{\"wide\":{\"x\":196,\"y\":22,\"w\":118,\"h\":20},\"tall\":{\"x\":8,\"y\":186,\"w\":154,\"h\":20}},\"bind\":{},\"source\":\"song\",\"custom\":\"Hello\",\"size\":\"medium\",\"align\":\"left\",\"color\":\"@text\",\"scroll\":true},{\"id\":33,\"kind\":\"text\",\"name\":\"\",\"hidden\":false,\"at\":{\"wide\":{\"x\":196,\"y\":44,\"w\":118,\"h\":17},\"tall\":{\"x\":8,\"y\":208,\"w\":154,\"h\":17}},\"bind\":{},\"source\":\"artist\",\"custom\":\"Hello\",\"size\":\"medium\",\"align\":\"left\",\"color\":\"@text_secondary\",\"scroll\":true},{\"id\":44,\"kind\":\"text\",\"name\":\"\",\"hidden\":false,\"at\":{\"wide\":{\"x\":196,\"y\":114,\"w\":118,\"h\":14},\"tall\":{\"x\":8,\"y\":260,\"w\":70,\"h\":14}},\"bind\":{},\"source\":\"elapsed\",\"custom\":\"Hello\",\"size\":\"medium\",\"align\":\"left\",\"color\":\"@selection_background\",\"scroll\":false},{\"id\":45,\"kind\":\"box\",\"name\":\"Progress track\",\"hidden\":false,\"at\":{\"wide\":{\"x\":196,\"y\":130,\"w\":118,\"h\":4},\"tall\":{\"x\":84,\"y\":265,\"w\":78,\"h\":4}},\"bind\":{},\"fill\":\"solid\",\"color\":\"@divider\",\"top\":\"@header_top\",\"bottom\":\"@header_background\",\"radius\":0,\"border\":0,\"borderColor\":\"@divider\",\"taper\":0,\"grid\":0,\"gridColor\":\"@background\"},{\"id\":46,\"kind\":\"box\",\"name\":\"Progress\",\"hidden\":false,\"at\":{\"wide\":{\"x\":196,\"y\":130,\"w\":118,\"h\":4},\"tall\":{\"x\":84,\"y\":265,\"w\":78,\"h\":4}},\"bind\":{\"w\":{\"source\":\"progress\",\"from\":0,\"to\":100}},\"fill\":\"solid\",\"color\":\"@selection_background\",\"top\":\"@header_top\",\"bottom\":\"@header_background\",\"radius\":0,\"border\":0,\"borderColor\":\"@divider\",\"taper\":0,\"grid\":0,\"gridColor\":\"@background\"},{\"id\":1033,\"kind\":\"cover\",\"name\":\"\",\"hidden\":false,\"at\":{\"wide\":{\"x\":232,\"y\":64,\"w\":46,\"h\":46},\"tall\":{\"x\":37,\"y\":92,\"w\":96,\"h\":96}},\"bind\":{},\"shape\":\"square\",\"placeholder\":\"@background\",\"reflection\":false,\"corner\":0}]}"
