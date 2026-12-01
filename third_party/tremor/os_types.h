@@ -32,7 +32,7 @@
 #define _ogg_realloc realloc
 #define _ogg_free    free
 
-#ifdef _WIN32 
+#if defined(_WIN32) && !defined(__MINGW32__)
 
 #  ifndef __GNUC__
    /* MSVC/Borland */
