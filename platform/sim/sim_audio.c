@@ -3,6 +3,7 @@
 #include <SDL.h>
 #include <math.h>
 
+#include "dsp/click.h"
 #include "hal/audio.h"
 #include "sim_decoder.h"
 #include "sim_storage.h"
@@ -40,6 +41,7 @@ typedef struct SimAudio {
     HalAudioGain analog_gain;
     HalAudioOutput output;
     Equalizer equalizer;
+    Click click;
 } SimAudio;
 
 static SimAudio audio;
@@ -142,6 +144,16 @@ static void equalize_chunk(uint64_t frames, uint32_t rate)
     }
 }
 
+static void mix_click(uint64_t frames)
+{
+    int32_t tick = 0;
+    for (uint64_t frame = 0; frame < frames && click_next(&audio.click, &tick); frame++) {
+        float value = (float)tick / (float)CLICK_FULL_SCALE;
+        chunk[frame * STEREO] += value;
+        chunk[frame * STEREO + 1] += value;
+    }
+}
+
 static bool decode_chunk(void)
 {
     SimTrack *track = current_track();
@@ -156,6 +168,7 @@ static bool decode_chunk(void)
     for (uint64_t sample = 0; sample < frames * STEREO; sample++) {
         chunk[sample] *= audio.gain;
     }
+    mix_click(frames);
     SDL_AudioStreamPut(audio.stream, chunk, (int)(frames * BYTES_PER_FRAME));
     return true;
 }
@@ -342,6 +355,15 @@ void hal_audio_set_output(HalAudioOutput output)
 {
     lock();
     audio.output = output;
+    unlock();
+}
+
+void hal_audio_click(uint32_t level)
+{
+    lock();
+    if (audio.state == HAL_AUDIO_PLAYING) {
+        click_start(&audio.click, audio.stream_rate, level, SDL_GetTicks());
+    }
     unlock();
 }
 
