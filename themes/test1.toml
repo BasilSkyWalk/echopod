@@ -1,0 +1,78 @@
+name = "Test1"
+author = "Nelson"
+description = "Test1"
+selection = "selection"
+cover_flow = "dark"
+
+[colors]
+background = "#f4f1ea"
+text = "#22201c"
+text_secondary = "#615f5a"
+text_tertiary = "#8b8983"
+selection_background = "#2f6fda"
+selection_top = "#4e85e0"
+selection_shine = "#78a1e7"
+selection_text = "#000000"
+header_background = "#e3e0da"
+header_top = "#d2d0c9"
+header_text = "#22201c"
+divider = "#cecbc5"
+scrollbar_thumb = "#b5b2ac"
+danger = "#e5484d"
+success = "#2d9a66"
+chevron = "#96938d"
+
+[boxes.selection]
+fill = ["selection_top", "selection_background"]
+shine = "selection_shine"
+shine_height = 1
+ink = "selection_text"
+
+[boxes.selection_flat]
+fill = "selection_background"
+ink = "selection_text"
+
+[boxes.selection_outline]
+fill = "background"
+border = "selection_top"
+border_width = 1
+border_edges = "all"
+ink = "selection_top"
+inset = [6, 1]
+
+[boxes.header]
+fill = ["header_top", "header_background"]
+border = "divider"
+border_width = 1
+border_edges = ["bottom"]
+ink = "header_text"
+
+[boxes.toast]
+fill = "header_background"
+border = "divider"
+border_width = 1
+border_edges = "all"
+ink = "header_text"
+
+[boxes.section]
+fill = "header_background"
+border = "divider"
+border_width = 1
+border_edges = "all"
+ink = "header_text"
+
+[boxes.scrollbar_thumb]
+fill = "scrollbar_thumb"
+ink = "background"
+
+[boxes.progress_track]
+fill = "divider"
+ink = "background"
+
+[boxes.progress_fill]
+fill = "text"
+ink = "background"
+
+[boxes.progress_active]
+fill = "selection_background"
+ink = "background"
