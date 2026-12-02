@@ -8,7 +8,8 @@ add_executable(echo_device
     board/dac.c
     board/dmac.c
     board/display.c
-    $<IF:$<STREQUAL:${ECHO_BOARD},neo>,board/neo_image.c,board/emmc.c>
+    board/emmc.c
+    $<$<STREQUAL:${ECHO_BOARD},neo>:board/neo_image.c>
     board/glyphs.c
     board/gpio.c
     board/jack.c

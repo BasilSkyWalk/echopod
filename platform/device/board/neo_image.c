@@ -1,6 +1,4 @@
-#include "emmc.h"
-
-#include <stddef.h>
+#include "neo_image.h"
 
 #include "hal/storage.h"
 
@@ -14,7 +12,7 @@ static const char IMAGE_PATH[] = "/.echo/neo_image.bin";
 static HalFile image;
 static bool opened;
 
-static bool open_image(void)
+bool neo_card_image_open(void)
 {
     if (!opened) {
         opened = hal_file_open(&image, IMAGE_PATH) && image.size >= IMAGE_SECTOR_BYTES;
@@ -30,10 +28,10 @@ static void forget_image(void)
     opened = false;
 }
 
-bool emmc_start(EmmcInfo *info)
+bool neo_card_image_start(EmmcInfo *info)
 {
     *info = (EmmcInfo){0};
-    if (!open_image()) {
+    if (!neo_card_image_open()) {
         return false;
     }
     info->sector_count = image.size / IMAGE_SECTOR_BYTES;
@@ -44,64 +42,15 @@ bool emmc_start(EmmcInfo *info)
     return true;
 }
 
-bool emmc_status(uint32_t *status)
+bool neo_card_image_read(uint32_t lba, uint32_t count, void *buffer)
 {
-    *status = 0;
-    return open_image();
-}
-
-bool emmc_is_sd_nand(void)
-{
-    return false;
-}
-
-bool emmc_read(void *context, uint32_t lba, uint32_t count, void *buffer)
-{
-    (void)context;
     uint32_t length = count * IMAGE_SECTOR_BYTES;
-    if (!open_image()) {
+    if (!neo_card_image_open()) {
         return false;
     }
     if (hal_file_read(image, lba * IMAGE_SECTOR_BYTES, buffer, length)) {
         return true;
     }
     forget_image();
-    return open_image() && hal_file_read(image, lba * IMAGE_SECTOR_BYTES, buffer, length);
-}
-
-bool emmc_write(void *context, uint32_t lba, uint32_t count, const void *buffer)
-{
-    (void)context;
-    (void)lba;
-    (void)count;
-    (void)buffer;
-    return false;
-}
-
-BlockDevice emmc_device(void)
-{
-    return (BlockDevice){emmc_read, NULL, NULL};
-}
-
-uint32_t emmc_fifo_depth_words(void)
-{
-    return 0;
-}
-
-bool emmc_volume_read(void *context, uint32_t lba, uint32_t count, void *buffer)
-{
-    (void)context;
-    (void)lba;
-    (void)count;
-    (void)buffer;
-    return false;
-}
-
-bool emmc_volume_write(void *context, uint32_t lba, uint32_t count, const void *buffer)
-{
-    (void)context;
-    (void)lba;
-    (void)count;
-    (void)buffer;
-    return false;
+    return neo_card_image_open() && hal_file_read(image, lba * IMAGE_SECTOR_BYTES, buffer, length);
 }

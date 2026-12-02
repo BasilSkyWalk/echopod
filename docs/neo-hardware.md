@@ -9,7 +9,7 @@ The Neo build is `ECHO_BOARD=neo` (`cmake --preset neo`). The simulator with the
 - In EchoPod's own screens: turning steps through lists, OK selects, holding OK goes back, and vol ± change the volume everywhere. On Now Playing the wheel changes the volume.
 - Audio: one CS43198 stereo DAC at 0x66 on I2C0, with the Neo's own power-pin order. MUTE is GPIO2.8 and ENABLE_A is GPIO2.0. Bluetooth routing switches GPIO2.1 and never mutes the DAC. Balance is not applied yet.
 - The PCF8563 clock code is off on the Neo, because its I2C pins are the wheel's pins on this board.
-- Internal flash is not used. The firmware reads its start-up code, fonts, language packs, built-in themes and decoders from `/.echo/neo_image.bin` on the SD card, at the same offsets as in the firmware slot. The file must come from the same build as the firmware on the player: each part is checked against the running code, and a mismatch is refused.
+- Start-up code, fonts, language packs, built-in themes and decoders come from the firmware slot in internal flash, as on the Echo Mini: the Neo's internal medium is an MMC device on the same controller (0x60030000) with the same ID-block/NANO layout. If the controller doesn't answer, or slot 1 doesn't hold a firmware header, the Neo reads the same offsets from `/.echo/neo_image.bin` on the SD card instead; each part is checked against the running code either way. Writing internal flash (updates, the internal drive over USB) stays off on the Neo until reading is proven on a player.
 
 ## Build outputs (`build/neo/`)
 
@@ -17,7 +17,7 @@ The Neo build is `ECHO_BOARD=neo` (`cmake --preset neo`). The simulator with the
 |---|---|
 | `DP3_V200.IMG`, `RKNANOFW.IMG` | The firmware image (13 MiB + 4-byte checksum), the same bytes under both names |
 | `neo_slot.bin` | The first 13 MiB of the image, for writing to a slot over Rockusb |
-| `sd-card/.echo/neo_image.bin` | Copy to `/.echo/` on the SD card |
+| `sd-card/.echo/neo_image.bin` | Only needed if internal flash can't be read: copy to `/.echo/` on the SD card |
 | `SHA256SUMS.txt` | Checksums of all of the above |
 
 ## Measurements
