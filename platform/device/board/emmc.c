@@ -1,4 +1,7 @@
 #include "emmc.h"
+#ifdef ECHO_BOARD_NEO
+#include "neo_image.h"
+#endif
 
 #include <stddef.h>
 
@@ -31,6 +34,7 @@
 #define STATE_TRANSFER 4u
 
 enum {
+    FIRMWARE_SIGNATURE_OFFSET = 0x1F8,
     GATE_EMMC_BUS = 0x19,
     GATE_EMMC_CARD_CLOCK = 0x6C,
     RESET_EMMC = 0x11,
@@ -59,6 +63,10 @@ static const MmcHost EMMC_HOST = {EMMC_BASE, CRU_EMMC_IDENTIFY, CRU_EMMC_TRANSFE
                                   &emmc_fifo_depth};
 static EmmcInfo emmc;
 static bool started;
+#ifdef ECHO_BOARD_NEO
+static bool on_card;
+static uint32_t probe[BLOCK_LENGTH / 4];
+#endif
 static SdCard card;
 
 typedef enum OcrResult {
@@ -240,6 +248,11 @@ static bool start_card(void)
 bool emmc_read(void *context, uint32_t lba, uint32_t count, void *buffer)
 {
     (void)context;
+#ifdef ECHO_BOARD_NEO
+    if (on_card) {
+        return neo_card_image_read(lba, count, buffer);
+    }
+#endif
     uint32_t *words = buffer;
     for (uint32_t index = 0; index < count; index++) {
         if (!started || lba >= emmc.sector_count || index >= emmc.sector_count - lba ||
@@ -279,6 +292,12 @@ static const CardWriter WRITER = {write_data, stop_writing, wait_until_ready, NU
 bool emmc_write(void *context, uint32_t lba, uint32_t count, const void *buffer)
 {
     (void)context;
+#ifdef ECHO_BOARD_NEO
+    (void)lba;
+    (void)count;
+    (void)buffer;
+    return false;
+#endif
     if (!started || !emmc_layout_allows_write(&emmc.layout, lba, count)) {
         return false;
     }
@@ -302,6 +321,11 @@ static bool inside_volume(uint32_t lba, uint32_t count)
 
 bool emmc_volume_read(void *context, uint32_t lba, uint32_t count, void *buffer)
 {
+#ifdef ECHO_BOARD_NEO
+    if (on_card) {
+        return false;
+    }
+#endif
     return inside_volume(lba, count) &&
            emmc_read(context, emmc.layout.volume_start + lba, count, buffer);
 }
@@ -315,6 +339,12 @@ bool emmc_volume_write(void *context, uint32_t lba, uint32_t count, const void *
 bool emmc_status(uint32_t *status)
 {
     uint32_t words[4] = {0, 0, 0, 0};
+#ifdef ECHO_BOARD_NEO
+    if (on_card) {
+        *status = 0;
+        return neo_card_image_open();
+    }
+#endif
     if (!started ||
         !command(CMD_SEND_STATUS, sd_card_rca_argument(&card), SD_RESPONSE_SHORT, words)) {
         return false;
@@ -323,6 +353,32 @@ bool emmc_status(uint32_t *status)
     return true;
 }
 
+#ifdef ECHO_BOARD_NEO
+static bool slot_holds_firmware(uint32_t slot)
+{
+    static const char SIGNATURE[] = "RKnanoFW";
+    const uint8_t *bytes = (const uint8_t *)probe;
+    if (!emmc_read(NULL, slot, 1, probe)) {
+        return false;
+    }
+    for (uint32_t index = 0; index < sizeof SIGNATURE - 1; index++) {
+        if (bytes[FIRMWARE_SIGNATURE_OFFSET + index] != (uint8_t)SIGNATURE[index]) {
+            return false;
+        }
+    }
+    return true;
+}
+
+static void fall_back_to_card(void)
+{
+    if (started && slot_holds_firmware(emmc.layout.slot_1)) {
+        return;
+    }
+    started = neo_card_image_start(&emmc);
+    on_card = started;
+}
+#endif
+
 bool emmc_start(EmmcInfo *info)
 {
     if (!started) {
@@ -330,6 +386,9 @@ bool emmc_start(EmmcInfo *info)
         started = start_card();
         BlockDevice device = emmc_device();
         started = started && emmc_layout_read(&emmc.layout, &device, emmc.sector_count);
+#ifdef ECHO_BOARD_NEO
+        fall_back_to_card();
+#endif
     }
     *info = emmc;
     return started;
