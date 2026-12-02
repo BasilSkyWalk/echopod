@@ -22,8 +22,13 @@ enum {
     FW_SIZE_OFFSET = 0x1F4,
     MAGIC_OFFSET = 0x1F8,
     FW1_END_OFFSET = 0x80,
+#ifdef ECHO_BOARD_NEO
+    FW_SIZE = 0xC94000,
+    FW_END = 0xD00000,
+#else
     FW_SIZE = 0x44C000,
     FW_END = 0x500000,
+#endif
     CHUNK_COUNT = FW_END / UPDATER_CHUNK_BYTES,
     BRAND_OFFSET = 0x10,
     STOCK_FW_END = 0x2000000,
@@ -43,7 +48,11 @@ static const uint8_t EIGHT_GB_MARKER[MARKER_LENGTH] = {'H', 'I', 'F', 'I', 'E', 
                                                        '0', '0', 'I', 'M', 'G'};
 static const uint8_t SMALL_MODEL_MARKER[MARKER_LENGTH] = {'M', 'I', 'N', 'I', 'V', '1',
                                                           '0', '0', 'I', 'M', 'G'};
+#ifdef ECHO_BOARD_NEO
+static const uint32_t ROW_2[4] = {0, 0, 0, 0};
+#else
 static const uint32_t ROW_2[4] = {0x03078CD0u, 0x03079DCCu, 4, 0};
+#endif
 
 typedef struct ModelScan {
     uint8_t carry[MARKER_CARRY];
@@ -314,7 +323,11 @@ static UpdateCheck stock_check(const UpdateFile *file, const UpdateStorage *stor
 
 UpdateCheck updater_check(const UpdateFile *file, const UpdateStorage *storage)
 {
+#ifdef ECHO_BOARD_NEO
+    bool stock = false;
+#else
     bool stock = file->size == UPDATER_STOCK_IMAGE_SIZE;
+#endif
     refusal = UPDATE_REFUSED_NONE;
     if (source_chunk == NULL || (file->size != UPDATER_IMAGE_SIZE && !stock) ||
         !file->read(file->context, 0, prefix, PREFIX_BYTES)) {

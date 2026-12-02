@@ -16,6 +16,9 @@ typedef struct EmmcInfo {
 bool emmc_start(EmmcInfo *info);
 bool emmc_status(uint32_t *status);
 bool emmc_is_sd_nand(void);
+#ifdef ECHO_BOARD_NEO
+bool emmc_internal(void);
+#endif
 bool emmc_read(void *context, uint32_t lba, uint32_t count, void *buffer);
 bool emmc_write(void *context, uint32_t lba, uint32_t count, const void *buffer);
 BlockDevice emmc_device(void);
