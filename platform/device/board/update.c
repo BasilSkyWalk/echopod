@@ -29,6 +29,9 @@ enum {
 static const char UPDATE_TEMPLATE[] = "/HIFIEC00.IMG";
 static const char SMALL_MODEL_TEMPLATE[] = "/MINIV000.IMG";
 static const char MODEL_UPDATE[] = "/ECHOMINI.IMG";
+#ifdef ECHO_BOARD_NEO
+static const char NEO_TEMPLATE[] = "/DP3_V000.IMG";
+#endif
 static char update_path[sizeof UPDATE_TEMPLATE];
 static const char *install_title;
 
@@ -82,8 +85,31 @@ static bool open_highest_small_model(void)
     return false;
 }
 
+#ifdef ECHO_BOARD_NEO
+static bool open_highest_neo(void)
+{
+    _Static_assert(sizeof NEO_TEMPLATE == sizeof UPDATE_TEMPLATE, "same length");
+    for (size_t index = 0; index < sizeof NEO_TEMPLATE; index++) {
+        update_path[index] = NEO_TEMPLATE[index];
+    }
+    for (int number = SMALL_MODEL_HIGHEST_NUMBER; number >= 0; number--) {
+        update_path[HUNDREDS_AT] = (char)('0' + number / 100);
+        update_path[TENS_AT] = (char)('0' + number / 10 % 10);
+        update_path[UNITS_AT] = (char)('0' + number % 10);
+        if (fat_open(&volume, update_path, &file)) {
+            return true;
+        }
+    }
+    return false;
+}
+#endif
+
 static bool open_highest_numbered(bool small_model)
 {
+#ifdef ECHO_BOARD_NEO
+    (void)small_model;
+    return open_highest_neo();
+#endif
     _Static_assert(sizeof MODEL_UPDATE == sizeof UPDATE_TEMPLATE, "same length");
     _Static_assert(sizeof SMALL_MODEL_TEMPLATE == sizeof UPDATE_TEMPLATE, "same length");
     for (size_t index = 0; index < sizeof MODEL_UPDATE; index++) {

@@ -15,8 +15,10 @@ UsbShared *usb_session_shared(void)
 
 bool usb_session_listen(void)
 {
-#ifdef ECHO_BOARD_NEO
+#if defined(ECHO_BOARD_NEO) && !defined(ECHO_NEO_INSTALL)
     shared.report = (UsbReport){.internal_ready = false};
+#elif defined(ECHO_BOARD_NEO)
+    shared.report = (UsbReport){.internal_ready = emmc_start(&shared.internal) && emmc_internal()};
 #else
     shared.report = (UsbReport){.internal_ready = emmc_start(&shared.internal)};
 #endif

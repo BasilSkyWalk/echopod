@@ -293,10 +293,15 @@ bool emmc_write(void *context, uint32_t lba, uint32_t count, const void *buffer)
 {
     (void)context;
 #ifdef ECHO_BOARD_NEO
+#ifndef ECHO_NEO_INSTALL
     (void)lba;
     (void)count;
     (void)buffer;
     return false;
+#endif
+    if (on_card) {
+        return false;
+    }
 #endif
     if (!started || !emmc_layout_allows_write(&emmc.layout, lba, count)) {
         return false;
@@ -393,6 +398,13 @@ bool emmc_start(EmmcInfo *info)
     *info = emmc;
     return started;
 }
+
+#ifdef ECHO_BOARD_NEO
+bool emmc_internal(void)
+{
+    return started && !on_card;
+}
+#endif
 
 bool emmc_is_sd_nand(void)
 {
