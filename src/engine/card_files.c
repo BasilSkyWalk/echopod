@@ -1,28 +1,27 @@
-#include "card_files.h"
+#include "engine/card_files.h"
 
 #include <stddef.h>
 #include <stdint.h>
 
 #include "app/update_record.h"
-#include "bluetooth_store.h"
-#include "cover_cache.h"
-#include "equalizer_store.h"
-#include "favorites_store.h"
-#include "folders_store.h"
+#include "engine/bluetooth_store.h"
+#include "engine/cover_cache.h"
+#include "engine/equalizer_store.h"
+#include "engine/favorites_store.h"
+#include "engine/folders_store.h"
+#include "engine/library_rescan.h"
+#include "engine/library_store.h"
+#include "engine/listen_history.h"
+#include "engine/music_check.h"
+#include "engine/player.h"
+#include "engine/settings_store.h"
+#include "engine/spoken_store.h"
 #include "hal/storage.h"
 #include "library/cover_build.h"
 #include "library/covers.h"
-#include "library_rescan.h"
-#include "library_store.h"
-#include "listen_history.h"
-#include "music_check.h"
-#include "player.h"
-#include "settings_store.h"
-#include "spoken_store.h"
-#include "theme_store.h"
 
 enum {
-    SMALL_FILE_BYTES = 4096,
+    SMALL_FILE_BYTES = CARD_FILE_SMALL_BYTES,
     LIBRARY_FILE_BYTES = 4 * 1024 * 1024,
     COVERS_FILE_BYTES = 80 * 1024 * 1024,
     SCRATCH_FILE_BYTES = 24 * 1024 * 1024,
@@ -30,11 +29,6 @@ enum {
     COVER_SLOT_STEP = 256,
     COVER_SLOT_LIMIT = 8192
 };
-
-typedef struct CardFile {
-    const char *path;
-    uint32_t size;
-} CardFile;
 
 static const CardFile CARD_FILES[] = {
     {SETTINGS_STORE_PATH, SMALL_FILE_BYTES},    {PLAYER_RESUME_PATH, SMALL_FILE_BYTES},
@@ -44,7 +38,7 @@ static const CardFile CARD_FILES[] = {
     {LIBRARY_SCRATCH_PATH, SCRATCH_FILE_BYTES}, {RESCAN_TIMES_PATH, SMALL_FILE_BYTES},
     {BLUETOOTH_STORE_PATH, SMALL_FILE_BYTES},   {EQUALIZER_STORE_PATH, SMALL_FILE_BYTES},
     {LISTEN_HISTORY_PATH, HISTORY_FILE_BYTES},  {UPDATE_RECORD_PATH, SMALL_FILE_BYTES},
-    {FOLDERS_STORE_PATH, SMALL_FILE_BYTES},     {THEME_STORE_PATH, SMALL_FILE_BYTES},
+    {FOLDERS_STORE_PATH, SMALL_FILE_BYTES},
 };
 
 static uint32_t slots_for(uint32_t albums)
@@ -75,11 +69,26 @@ void card_files_fit_covers(uint32_t albums)
                         COVERS_HEADER_SIZE + slots_for(albums) * COVER_SLOT_BYTES);
 }
 
+enum {
+    ENGINE_FILE_COUNT = sizeof CARD_FILES / sizeof CARD_FILES[0]
+};
+
+static const CardFile *file_at(size_t index)
+{
+    return index < ENGINE_FILE_COUNT ? &CARD_FILES[index]
+                                     : &INTERFACE_CARD_FILES[index - ENGINE_FILE_COUNT];
+}
+
+static size_t file_count(void)
+{
+    return ENGINE_FILE_COUNT + INTERFACE_CARD_FILE_COUNT;
+}
+
 HalReserveResult card_files_reserve(const char *path)
 {
-    for (size_t index = 0; index < sizeof CARD_FILES / sizeof CARD_FILES[0]; index++) {
-        if (CARD_FILES[index].path == path) {
-            return hal_file_reserve(path, CARD_FILES[index].size);
+    for (size_t index = 0; index < file_count(); index++) {
+        if (file_at(index)->path == path) {
+            return hal_file_reserve(path, file_at(index)->size);
         }
     }
     return HAL_RESERVE_FAILED;
@@ -88,15 +97,15 @@ HalReserveResult card_files_reserve(const char *path)
 CardFilesReport card_files_prepare(void (*creating)(void))
 {
     CardFilesReport report = {.library_created = false, .card_full = false};
-    for (size_t index = 0; index < sizeof CARD_FILES / sizeof CARD_FILES[0]; index++) {
-        HalReserveResult result = hal_file_reserve(CARD_FILES[index].path, CARD_FILES[index].size);
+    for (size_t index = 0; index < file_count(); index++) {
+        const CardFile *file = file_at(index);
+        HalReserveResult result = hal_file_reserve(file->path, file->size);
         if (result == HAL_RESERVE_CREATED && creating != NULL) {
             creating();
             creating = NULL;
         }
         report.card_full |= result == HAL_RESERVE_NO_SPACE;
-        report.library_created |=
-            result == HAL_RESERVE_CREATED && CARD_FILES[index].path == LIBRARY_STORE_PATH;
+        report.library_created |= result == HAL_RESERVE_CREATED && file->path == LIBRARY_STORE_PATH;
     }
     return report;
 }

@@ -1,16 +1,16 @@
-#include "card_files.h"
 #include "check.h"
+#include "engine/card_files.h"
 
 #include "core/hash.h"
-#include "equalizer_store.h"
+#include "engine/equalizer_store.h"
+#include "engine/favorites_store.h"
+#include "engine/settings_store.h"
 #include "fake_hal.h"
-#include "favorites_store.h"
 #include "fixture_library.h"
 #include "hal/audio.h"
 #include "hal/storage.h"
 #include "hal/system.h"
 #include "library/cover_build.h"
-#include "settings_store.h"
 #include <string.h>
 
 enum {

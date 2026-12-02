@@ -3,8 +3,8 @@
 
 #include "check.h"
 #include "default_theme.h"
+#include "engine/folders_store.h"
 #include "fake_hal.h"
-#include "folders_store.h"
 #include "screens/folders_screen.h"
 
 enum {

@@ -1,4 +1,4 @@
-#include "cover_cache.h"
+#include "engine/cover_cache.h"
 
 const char COVER_CACHE_PATH[] = "/.echo/covers.bin";
 

@@ -3,8 +3,8 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-#include "clock_store.h"
-#include "settings_store.h"
+#include "engine/clock_store.h"
+#include "engine/settings_store.h"
 #include "ui/screen.h"
 #include "ui/theme.h"
 #include "ui/toast.h"

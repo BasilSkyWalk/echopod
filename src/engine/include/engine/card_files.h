@@ -5,6 +5,18 @@
 
 #include "hal/storage.h"
 
+enum {
+    CARD_FILE_SMALL_BYTES = 4096
+};
+
+typedef struct CardFile {
+    const char *path;
+    uint32_t size;
+} CardFile;
+
+extern const CardFile INTERFACE_CARD_FILES[];
+extern const uint32_t INTERFACE_CARD_FILE_COUNT;
+
 typedef struct CardFilesReport {
     bool library_created;
     bool card_full;

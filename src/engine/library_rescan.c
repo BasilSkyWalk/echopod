@@ -1,17 +1,17 @@
-#include "library_rescan.h"
+#include "engine/library_rescan.h"
 
 #include <stddef.h>
 
-#include "card_files.h"
 #include "core/i18n.h"
 #include "core/string_builder.h"
-#include "cover_cache.h"
-#include "folders_store.h"
+#include "engine/card_files.h"
+#include "engine/cover_cache.h"
+#include "engine/folders_store.h"
+#include "engine/library_store.h"
 #include "hal/clock.h"
 #include "hal/input.h"
 #include "hal/storage.h"
 #include "hal/system.h"
-#include "library_store.h"
 
 static const char MUSIC_ROOT[] = "/";
 const char LIBRARY_SCRATCH_PATH[] = "/.echo/build.tmp";

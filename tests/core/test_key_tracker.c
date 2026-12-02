@@ -288,6 +288,41 @@ static void a_press_key_released_after_a_switch_back_emits_nothing(void)
     CHECK_EQUAL(NO_EVENT, next_gesture(&tracker, KEY_PLAY));
 }
 
+static void events_carry_the_time_they_happened(void)
+{
+    KeyTracker tracker = make_tracker();
+    key_tracker_set_behavior(&tracker, KEY_WHEEL_DOWN, KEY_BEHAVIOR_PRESS);
+    key_tracker_key_down(&tracker, KEY_WHEEL_DOWN, 1000);
+    key_tracker_key_up(&tracker, KEY_WHEEL_DOWN, 1000);
+    key_tracker_key_down(&tracker, KEY_PLAY, 1200);
+    key_tracker_key_up(&tracker, KEY_PLAY, 1300);
+    KeyEvent event;
+    uint32_t time_ms = 0;
+    CHECK(key_tracker_next_timed_event(&tracker, &event, &time_ms));
+    CHECK_EQUAL(KEY_WHEEL_DOWN, event.key);
+    CHECK_EQUAL(1000u, time_ms);
+    CHECK(key_tracker_next_timed_event(&tracker, &event, &time_ms));
+    CHECK_EQUAL(KEY_PLAY, event.key);
+    CHECK_EQUAL(1300u, time_ms);
+    CHECK(!key_tracker_next_timed_event(&tracker, &event, &time_ms));
+}
+
+static void a_screen_can_change_a_keys_hold_time(void)
+{
+    KeyTracker tracker = make_tracker();
+    key_tracker_set_long_press(&tracker, KEY_PLAY, 450);
+    key_tracker_key_down(&tracker, KEY_PLAY, 1000);
+    key_tracker_update(&tracker, 1449);
+    CHECK_EQUAL(NO_EVENT, next_gesture(&tracker, KEY_PLAY));
+    key_tracker_update(&tracker, 1450);
+    CHECK_EQUAL(KEY_GESTURE_LONG_PRESS, next_gesture(&tracker, KEY_PLAY));
+    key_tracker_key_up(&tracker, KEY_PLAY, 1500);
+    key_tracker_set_long_press(&tracker, KEY_PLAY, 0);
+    key_tracker_key_down(&tracker, KEY_PLAY, 2000);
+    key_tracker_key_up(&tracker, KEY_PLAY, 2500);
+    CHECK_EQUAL(KEY_GESTURE_PRESS, next_gesture(&tracker, KEY_PLAY));
+}
+
 int main(void)
 {
     static const TestCase cases[] = {
@@ -314,6 +349,8 @@ int main(void)
         TEST_CASE(a_press_key_acts_on_the_way_down_and_stays_quiet_after),
         TEST_CASE(a_key_pressed_before_a_behavior_change_still_taps_on_release),
         TEST_CASE(a_press_key_released_after_a_switch_back_emits_nothing),
+        TEST_CASE(events_carry_the_time_they_happened),
+        TEST_CASE(a_screen_can_change_a_keys_hold_time),
     };
     return test_run_all(cases, TEST_CASE_COUNT(cases));
 }

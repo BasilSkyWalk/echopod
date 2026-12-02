@@ -5,7 +5,7 @@
 #include "core/i18n.h"
 #include "core/string_builder.h"
 #include "core/volume_path.h"
-#include "folders_store.h"
+#include "engine/folders_store.h"
 #include "hal/clock.h"
 #include "hal/storage.h"
 #include "library/music_fingerprint.h"

@@ -2,11 +2,11 @@
 
 #include <stdint.h>
 
-#include "favorites_store.h"
+#include "engine/favorites_store.h"
+#include "engine/player.h"
+#include "engine/spoken_store.h"
 #include "library/favorites.h"
 #include "library/library_browse.h"
-#include "player.h"
-#include "spoken_store.h"
 #include "ui/list_view.h"
 #include "ui/menu_screen.h"
 #include "ui/screen.h"

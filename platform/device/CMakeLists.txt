@@ -287,7 +287,7 @@ if(CMAKE_CROSSCOMPILING)
         PROPERTIES COMPILE_OPTIONS -Os
     )
 endif()
-target_link_libraries(echo_device PRIVATE echo_app echo_device_logic echo_options echo_lto)
+target_link_libraries(echo_device PRIVATE ${ECHO_INTERFACE} echo_np_faces echo_device_logic echo_options echo_lto)
 list(TRANSFORM ECHO_OVERLAY_IMPORTS PREPEND "-Wl,--require-defined=" OUTPUT_VARIABLE
     ECHO_OVERLAY_IMPORT_OPTIONS)
 target_link_options(echo_device PRIVATE
@@ -326,7 +326,7 @@ add_executable(echo_usb_overlay
     board/usb_dac_session.c
     board/usb_port.c
     board/usb_session.c
-    ${PROJECT_SOURCE_DIR}/src/app/scrobbler_log.c
+    ${PROJECT_SOURCE_DIR}/src/engine/scrobbler_log.c
 )
 set_target_properties(echo_usb_overlay PROPERTIES
     SUFFIX .elf
@@ -336,7 +336,7 @@ add_dependencies(echo_usb_overlay echo_device)
 target_include_directories(echo_usb_overlay PRIVATE
     board
     ${PROJECT_SOURCE_DIR}/src/app
-    $<TARGET_PROPERTY:echo_app,INTERFACE_INCLUDE_DIRECTORIES>
+    $<TARGET_PROPERTY:echo_engine,INTERFACE_INCLUDE_DIRECTORIES>
     $<TARGET_PROPERTY:echo_settings,INTERFACE_INCLUDE_DIRECTORIES>
     $<TARGET_PROPERTY:echo_playback,INTERFACE_INCLUDE_DIRECTORIES>
     $<TARGET_PROPERTY:echo_library,INTERFACE_INCLUDE_DIRECTORIES>
@@ -389,7 +389,7 @@ if(ECHO_BOARD STREQUAL "neo")
             --card-output ${ECHO_NEO_CARD_DIRECTORY}
             --output ${ECHO_DEVICE_IMAGE}
         COMMAND ${Python3_EXECUTABLE} ${PROJECT_SOURCE_DIR}/tools/size_report.py
-            --build ${CMAKE_BINARY_DIR} --summary --nm ${CMAKE_NM}
+            --build ${PROJECT_BINARY_DIR} --summary --nm ${CMAKE_NM}
         BYPRODUCTS ${ECHO_DEVICE_IMAGE} ${CMAKE_BINARY_DIR}/RKNANOFW.IMG
             ${CMAKE_BINARY_DIR}/neo_slot.bin ${CMAKE_BINARY_DIR}/SHA256SUMS.txt
             ${ECHO_NEO_CARD_DIRECTORY}/.echo/neo_image.bin
@@ -403,7 +403,7 @@ else()
             ${ECHO_IMAGE_ARGUMENTS}
             --output ${ECHO_DEVICE_IMAGE}
         COMMAND ${Python3_EXECUTABLE} ${PROJECT_SOURCE_DIR}/tools/size_report.py
-            --build ${CMAKE_BINARY_DIR} --summary --nm ${CMAKE_NM}
+            --build ${PROJECT_BINARY_DIR} --summary --nm ${CMAKE_NM}
         COMMAND ${CMAKE_COMMAND} -E copy_if_different ${ECHO_DEVICE_IMAGE}
             ${CMAKE_BINARY_DIR}/MINIV898.IMG
         BYPRODUCTS ${ECHO_DEVICE_IMAGE} ${CMAKE_BINARY_DIR}/MINIV898.IMG
@@ -414,7 +414,7 @@ endif()
 
 add_custom_target(echo_size_report
     COMMAND ${Python3_EXECUTABLE} ${PROJECT_SOURCE_DIR}/tools/size_report.py
-        --build ${CMAKE_BINARY_DIR} --nm ${CMAKE_NM}
+        --build ${PROJECT_BINARY_DIR} --nm ${CMAKE_NM}
     DEPENDS echo_device echo_rescan_overlay echo_usb_overlay
     VERBATIM
     USES_TERMINAL

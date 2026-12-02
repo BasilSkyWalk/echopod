@@ -1,9 +1,9 @@
-#include "music_check.h"
+#include "engine/music_check.h"
 
 #include <stddef.h>
 #include <stdint.h>
 
-#include "folders_store.h"
+#include "engine/folders_store.h"
 #include "hal/storage.h"
 #include "hal/system.h"
 

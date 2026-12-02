@@ -4,10 +4,10 @@
 #include <stdint.h>
 
 #include "browse_screen.h"
-#include "cover_cache.h"
-#include "favorites_store.h"
+#include "engine/cover_cache.h"
+#include "engine/favorites_store.h"
+#include "engine/player.h"
 #include "library/library.h"
-#include "player.h"
 #include "ui/screen.h"
 #include "ui/theme.h"
 #include "ui/toast.h"

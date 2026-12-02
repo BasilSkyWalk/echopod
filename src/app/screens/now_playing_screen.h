@@ -5,11 +5,11 @@
 #include <stdint.h>
 
 #include "core/key_tracker.h"
-#include "cover_cache.h"
+#include "engine/cover_cache.h"
+#include "engine/player.h"
 #include "library/library.h"
 #include "np_faces/now_playing_face.h"
 #include "playback/lyrics.h"
-#include "player.h"
 #include "ui/screen.h"
 #include "ui/theme.h"
 

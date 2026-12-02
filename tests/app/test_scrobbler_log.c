@@ -2,9 +2,9 @@
 #include <string.h>
 
 #include "check.h"
+#include "engine/listen_history.h"
+#include "engine/scrobbler_log.h"
 #include "fake_hal.h"
-#include "listen_history.h"
-#include "scrobbler_log.h"
 
 enum {
     FIXTURE_SLOTS = 16,
