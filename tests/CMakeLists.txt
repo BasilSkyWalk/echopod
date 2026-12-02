@@ -18,6 +18,8 @@ echo_add_unit_test(NAME test_deadline SOURCES core/test_deadline.c LIBRARIES ech
 echo_add_unit_test(NAME test_frame_stats SOURCES core/test_frame_stats.c LIBRARIES echo_core)
 echo_add_unit_test(NAME test_key_tracker SOURCES core/test_key_tracker.c LIBRARIES echo_core)
 echo_add_unit_test(NAME test_wheel_speed SOURCES core/test_wheel_speed.c LIBRARIES echo_core)
+echo_add_unit_test(NAME test_album_colors SOURCES engine/test_album_colors.c
+    LIBRARIES echo_engine)
 echo_add_unit_test(NAME test_utf8 SOURCES core/test_utf8.c LIBRARIES echo_core)
 echo_add_unit_test(NAME test_volume_path SOURCES core/test_volume_path.c LIBRARIES echo_core)
 echo_add_unit_test(NAME test_i18n SOURCES core/test_i18n.c LIBRARIES echo_core)
