@@ -16,6 +16,7 @@
 #include "device/mp3_probe.h"
 #include "device/wav_source.h"
 #include "dmac.h"
+#include "dsp/click.h"
 #include "hal/audio.h"
 #include "hal/clock.h"
 #include "hal/storage.h"
@@ -33,6 +34,8 @@ enum {
     IDLE_SHUTDOWN_MS = 3000,
     PAUSE_REST_MS = 30000,
     AUDIO_CLOCK_MHZ = 200,
+    CLICK_LEAD_MS = 3,
+    OUTPUT_SHIFT = 8,
     SLOW_CLOCK_MHZ = 96,
     SLOW_CLOCK_MAX_RATE = 48000,
     ID3_HEADER_BYTES = 10,
@@ -1215,4 +1218,26 @@ void board_audio_stream_close(void)
     stream_service = NULL;
     dac_path_set_fades(true);
     apply_volume();
+}
+
+void hal_audio_click(uint32_t level)
+{
+    if (!transferring || tone_active || path_rate == 0 || ring_words == 0) {
+        return;
+    }
+    uint32_t frames = ring_words / WORDS_PER_FRAME;
+    uint32_t position =
+        dma_loop_position(dmac_source(), ring_address(), ring_words) / WORDS_PER_FRAME;
+    uint32_t frame = (position + path_rate * CLICK_LEAD_MS / 1000) % frames;
+    Click click;
+    click_start(&click, path_rate, level, hal_clock_microseconds());
+    int32_t tick = 0;
+    while (click_next(&click, &tick)) {
+        uint32_t *words = &music_ring[WORDS_PER_FRAME * frame];
+        for (int channel = 0; channel < WORDS_PER_FRAME; channel++) {
+            int32_t sample = (int32_t)words[channel] >> OUTPUT_SHIFT;
+            words[channel] = (uint32_t)click_add(sample, tick) << OUTPUT_SHIFT;
+        }
+        frame = frame + 1 == frames ? 0 : frame + 1;
+    }
 }
