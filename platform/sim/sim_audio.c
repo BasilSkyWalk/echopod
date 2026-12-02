@@ -22,6 +22,7 @@ enum {
 
 static const float DECIBELS_PER_FACTOR_OF_TEN = 20.0f;
 static const float SAMPLE_SCALE = 8388607.0f;
+static const float MEASURE_SCALE = 16383.5f;
 
 typedef struct SimTrack {
     SimDecoder decoder;
@@ -45,6 +46,7 @@ typedef struct SimAudio {
     Click click;
     StaticNoise noise;
     bool noise_started;
+    HalAudioMeasure measure;
 } SimAudio;
 
 static SimAudio audio;
@@ -157,6 +159,16 @@ static void mix_click(uint64_t frames)
     }
 }
 
+static void measure_chunk(uint64_t frames)
+{
+    for (uint64_t frame = 0; frame < frames; frame++) {
+        float mono = (chunk[frame * STEREO] + chunk[frame * STEREO + 1]) * MEASURE_SCALE;
+        int64_t sample = (int64_t)mono;
+        audio.measure.sum_squares += (uint64_t)(sample * sample);
+    }
+    audio.measure.frames += (uint32_t)frames;
+}
+
 static bool decode_chunk(void)
 {
     SimTrack *track = current_track();
@@ -168,6 +180,7 @@ static bool decode_chunk(void)
         return switch_to_next();
     }
     equalize_chunk(frames, track->decoder.sample_rate);
+    measure_chunk(frames);
     for (uint64_t sample = 0; sample < frames * STEREO; sample++) {
         chunk[sample] *= audio.gain;
     }
@@ -260,7 +273,16 @@ void sim_audio_tick(uint32_t elapsed_ms)
     if (!audio.virtual_output || audio.state != HAL_AUDIO_PLAYING || !track->open) {
         return;
     }
-    track->decoder.frame += frames_for(elapsed_ms, track->decoder.sample_rate);
+    uint64_t wanted = frames_for(elapsed_ms, track->decoder.sample_rate);
+    while (wanted > 0) {
+        uint64_t asked = wanted < CHUNK_FRAMES ? wanted : CHUNK_FRAMES;
+        uint64_t got = sim_decoder_read_stereo(&track->decoder, chunk, asked);
+        if (got == 0) {
+            break;
+        }
+        measure_chunk(got);
+        wanted -= got;
+    }
     if (track->decoder.frame >= track->decoder.total_frames) {
         switch_to_next();
     }
@@ -383,6 +405,15 @@ void hal_audio_click(uint32_t level)
         click_start(&audio.click, audio.stream_rate, level, SDL_GetTicks());
     }
     unlock();
+}
+
+HalAudioMeasure hal_audio_measure(void)
+{
+    lock();
+    HalAudioMeasure measure = audio.measure;
+    audio.measure = (HalAudioMeasure){0};
+    unlock();
+    return measure;
 }
 
 void hal_audio_static(uint32_t level)

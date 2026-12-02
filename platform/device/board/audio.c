@@ -38,6 +38,7 @@ enum {
     CLICK_LEAD_MS = 3,
     STATIC_LEAD_MS = 60,
     STATIC_RATE = 44100,
+    MEASURE_SHIFT = 16,
     OUTPUT_SHIFT = 8,
     SLOW_CLOCK_MHZ = 96,
     SLOW_CLOCK_MAX_RATE = 48000,
@@ -1342,4 +1343,33 @@ void hal_audio_static(uint32_t level)
         return;
     }
     fill_static_ahead(false);
+}
+
+static uint32_t measure_position;
+static bool measuring;
+
+HalAudioMeasure hal_audio_measure(void)
+{
+    HalAudioMeasure measure = {0};
+    if (!engine_ready || !transferring || tone_active || engine.state != AUDIO_ENGINE_PLAYING) {
+        measuring = false;
+        return measure;
+    }
+    uint32_t frames = ring_words / WORDS_PER_FRAME;
+    uint32_t position =
+        dma_loop_position(dmac_source(), ring_address(), ring_words) / WORDS_PER_FRAME;
+    uint32_t count = measuring ? (position + frames - measure_position) % frames : 0;
+    measure_position = position;
+    measuring = true;
+    uint32_t frame = position;
+    for (uint32_t index = 0; index < count; index++) {
+        const uint32_t *words = &music_ring[WORDS_PER_FRAME * frame];
+        int32_t left = (int32_t)words[0] >> MEASURE_SHIFT;
+        int32_t right = (int32_t)words[1] >> MEASURE_SHIFT;
+        int64_t mono = (left + right) / 2;
+        measure.sum_squares += (uint64_t)(mono * mono);
+        frame = frame + 1 == frames ? 0 : frame + 1;
+    }
+    measure.frames = count;
+    return measure;
 }
