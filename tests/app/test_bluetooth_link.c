@@ -1,11 +1,11 @@
 #include <string.h>
 
 #include "bluetooth_link.h"
-#include "bluetooth_store.h"
 #include "check.h"
+#include "engine/bluetooth_store.h"
+#include "engine/player.h"
 #include "fake_hal.h"
 #include "fixture_library.h"
-#include "player.h"
 
 enum {
     START_MS = 1000,

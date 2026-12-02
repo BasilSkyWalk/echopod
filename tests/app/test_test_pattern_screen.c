@@ -77,7 +77,11 @@ static void a_flash_fades_back_to_idle(void)
 static void only_a_long_back_leaves_the_screen(void)
 {
     Screen *screen = open_pattern();
+#ifdef ECHO_NEO
+    CHECK_EQUAL(SCREEN_ACTION_POP, send(screen, KEY_BACK, KEY_GESTURE_PRESS, START_MS).type);
+#else
     CHECK_EQUAL(SCREEN_ACTION_NONE, send(screen, KEY_BACK, KEY_GESTURE_PRESS, START_MS).type);
+#endif
     CHECK_EQUAL(SCREEN_ACTION_POP, send(screen, KEY_BACK, KEY_GESTURE_LONG_PRESS, START_MS).type);
 }
 

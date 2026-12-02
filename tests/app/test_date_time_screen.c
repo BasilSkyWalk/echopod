@@ -1,12 +1,12 @@
 #include <string.h>
 
 #include "check.h"
-#include "clock_store.h"
 #include "default_theme.h"
+#include "engine/clock_store.h"
+#include "engine/settings_store.h"
 #include "fake_hal.h"
 #include "hal/display.h"
 #include "screens/date_time_screen.h"
-#include "settings_store.h"
 
 enum {
     START_MS = 1000,

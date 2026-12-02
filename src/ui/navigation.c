@@ -43,6 +43,10 @@ Navigation navigation_from_key(KeyEvent event)
         return from_play(event.gesture);
     case KEY_BACK:
         return from_back(event.gesture);
+    case KEY_WHEEL_UP:
+        return navigation(NAVIGATION_PREVIOUS, false);
+    case KEY_WHEEL_DOWN:
+        return navigation(NAVIGATION_NEXT, false);
     case KEY_MENU:
     case KEY_POWER:
         return navigation(NAVIGATION_NONE, false);

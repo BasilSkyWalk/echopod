@@ -1,11 +1,11 @@
 #include <string.h>
 
 #include "check.h"
+#include "engine/player.h"
 #include "fake_hal.h"
 #include "fixture_library.h"
 #include "hal/storage.h"
 #include "playback/resume_state.h"
-#include "player.h"
 
 enum {
     BACK_IN_BLACK = 0,

@@ -15,7 +15,11 @@ UsbShared *usb_session_shared(void)
 
 bool usb_session_listen(void)
 {
+#ifdef ECHO_BOARD_NEO
+    shared.report = (UsbReport){.internal_ready = false};
+#else
     shared.report = (UsbReport){.internal_ready = emmc_start(&shared.internal)};
+#endif
     shared.link = (UsbLink){.high_speed_allowed = !shared.high_speed_failed};
     usb_power_up();
     shared.report.after_power_up = usb_probe();

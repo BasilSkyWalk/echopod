@@ -1,5 +1,5 @@
 #include "check.h"
-#include "cover_cache.h"
+#include "engine/cover_cache.h"
 #include "fake_hal.h"
 #include "fixture_library.h"
 

@@ -1,11 +1,11 @@
 #include <string.h>
 
 #include "check.h"
+#include "engine/listen_history.h"
+#include "engine/player.h"
 #include "fake_hal.h"
 #include "fixture_library.h"
 #include "hal/storage.h"
-#include "listen_history.h"
-#include "player.h"
 #include "spoken_library.h"
 
 enum {

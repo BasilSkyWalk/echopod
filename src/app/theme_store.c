@@ -32,7 +32,6 @@ enum {
     SCENE_SPARE_BYTES = SCENE_HEADER_BYTES + SCENE_WORK_BYTES
 };
 
-const char THEME_STORE_PATH[] = "/.echo/theme.bin";
 const char THEME_STORE_FOLDER[] = "/Themes";
 
 static const char SUFFIX[SUFFIX_BYTES + 1] = ".echotheme";

@@ -32,11 +32,15 @@ static void prepare_pins(void)
     boot_state = (HalJackPins){.single_ended = boot_pin(SINGLE_ENDED_SENSE),
                                .balanced = boot_pin(BALANCED_SENSE)};
     register_write(GRF_BASE + SINGLE_ENDED_PULL, SINGLE_ENDED_PULL_ON);
+#ifndef ECHO_BOARD_NEO
     register_write(GRF_BASE + BALANCED_PULL, BALANCED_PULL_ON);
+#endif
     gpio_mux(SINGLE_ENDED_SENSE, GPIO_FUNCTION_GPIO);
     gpio_input(SINGLE_ENDED_SENSE);
+#ifndef ECHO_BOARD_NEO
     gpio_mux(BALANCED_SENSE, GPIO_FUNCTION_GPIO);
     gpio_input(BALANCED_SENSE);
+#endif
     pins_ready = true;
 }
 
@@ -45,7 +49,11 @@ HalJackPins hal_audio_jack_pins(void)
     prepare_pins();
     HalJackPins pins = boot_state;
     pins.single_ended.high = gpio_read(SINGLE_ENDED_SENSE);
+#ifdef ECHO_BOARD_NEO
+    pins.balanced.high = true;
+#else
     pins.balanced.high = gpio_read(BALANCED_SENSE);
+#endif
     return pins;
 }
 
@@ -55,8 +63,12 @@ bool board_jack_poll(void)
     if (board_bluetooth_routed() || board_bluetooth_settling()) {
         return false;
     }
+#ifdef ECHO_BOARD_NEO
+    return jack_sense_sample(&sense, jack_kind_of(gpio_read(SINGLE_ENDED_SENSE), true));
+#else
     return jack_sense_sample(
         &sense, jack_kind_of(gpio_read(SINGLE_ENDED_SENSE), gpio_read(BALANCED_SENSE)));
+#endif
 }
 
 HalAudioJack hal_audio_jack(void)

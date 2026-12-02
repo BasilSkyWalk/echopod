@@ -9,8 +9,10 @@ typedef struct KeyName {
 } KeyName;
 
 static const KeyName KEY_NAMES[] = {
-    {"up", KEY_VOLUME_DOWN}, {"down", KEY_VOLUME_UP}, {"play", KEY_PLAY},
-    {"menu", KEY_MENU},      {"back", KEY_BACK},      {"power", KEY_POWER},
+    {"up", KEY_VOLUME_DOWN},      {"down", KEY_VOLUME_UP}, {"play", KEY_PLAY},
+    {"menu", KEY_MENU},           {"back", KEY_BACK},      {"power", KEY_POWER},
+    {"ccw", KEY_WHEEL_UP},        {"cw", KEY_WHEEL_DOWN},  {"volup", KEY_VOLUME_UP},
+    {"voldown", KEY_VOLUME_DOWN},
 };
 
 static const char LONG_SUFFIX[] = ":long";

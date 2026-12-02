@@ -412,6 +412,13 @@ bool hal_input_next_transition(HalKeyTransition *transition)
     return true;
 }
 
+#ifdef ECHO_NEO
+HalInputProbe hal_input_probe(void)
+{
+    return (HalInputProbe){0};
+}
+#endif
+
 void hal_input_drop_presses(void)
 {
     int kept = 0;

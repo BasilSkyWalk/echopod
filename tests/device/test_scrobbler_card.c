@@ -4,10 +4,10 @@
 
 #include "check.h"
 #include "device/fat.h"
+#include "engine/listen_history.h"
+#include "engine/scrobbler_log.h"
 #include "hal/storage.h"
 #include "hal/system.h"
-#include "listen_history.h"
-#include "scrobbler_log.h"
 #include "sparse_card.h"
 
 enum {

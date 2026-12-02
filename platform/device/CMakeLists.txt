@@ -9,6 +9,7 @@ add_executable(echo_device
     board/dmac.c
     board/display.c
     board/emmc.c
+    $<$<STREQUAL:${ECHO_BOARD},neo>:board/neo_image.c>
     board/glyphs.c
     board/gpio.c
     board/jack.c
@@ -258,6 +259,7 @@ if(CMAKE_CROSSCOMPILING)
         board/dac.c
         board/dmac.c
         board/emmc.c
+        board/neo_image.c
         board/glyphs.c
         board/gpio.c
         board/high_ram.c
@@ -286,7 +288,7 @@ if(CMAKE_CROSSCOMPILING)
         PROPERTIES COMPILE_OPTIONS -Os
     )
 endif()
-target_link_libraries(echo_device PRIVATE echo_app echo_device_logic echo_options echo_lto)
+target_link_libraries(echo_device PRIVATE ${ECHO_INTERFACE} echo_np_faces echo_device_logic echo_options echo_lto)
 list(TRANSFORM ECHO_OVERLAY_IMPORTS PREPEND "-Wl,--require-defined=" OUTPUT_VARIABLE
     ECHO_OVERLAY_IMPORT_OPTIONS)
 target_link_options(echo_device PRIVATE
@@ -325,7 +327,7 @@ add_executable(echo_usb_overlay
     board/usb_dac_session.c
     board/usb_port.c
     board/usb_session.c
-    ${PROJECT_SOURCE_DIR}/src/app/scrobbler_log.c
+    ${PROJECT_SOURCE_DIR}/src/engine/scrobbler_log.c
 )
 set_target_properties(echo_usb_overlay PROPERTIES
     SUFFIX .elf
@@ -335,7 +337,7 @@ add_dependencies(echo_usb_overlay echo_device)
 target_include_directories(echo_usb_overlay PRIVATE
     board
     ${PROJECT_SOURCE_DIR}/src/app
-    $<TARGET_PROPERTY:echo_app,INTERFACE_INCLUDE_DIRECTORIES>
+    $<TARGET_PROPERTY:echo_engine,INTERFACE_INCLUDE_DIRECTORIES>
     $<TARGET_PROPERTY:echo_settings,INTERFACE_INCLUDE_DIRECTORIES>
     $<TARGET_PROPERTY:echo_playback,INTERFACE_INCLUDE_DIRECTORIES>
     $<TARGET_PROPERTY:echo_library,INTERFACE_INCLUDE_DIRECTORIES>
@@ -351,40 +353,69 @@ target_link_options(echo_usb_overlay PRIVATE
 
 set(ECHO_FIRMWARE_VERSION "0.15.0" CACHE STRING "major.minor.patch written to the image header")
 find_package(Python3 REQUIRED COMPONENTS Interpreter)
-set(ECHO_DEVICE_IMAGE ${CMAKE_BINARY_DIR}/HIFIEC90.IMG)
 set(ECHO_GLYPH_FACE_ARGUMENTS "")
 foreach(face_file ${ECHO_GLYPH_FACE_FILES} ${ECHO_LANGUAGE_PACK_FILES} ${ECHO_BUILTIN_THEME_FILES})
     list(APPEND ECHO_GLYPH_FACE_ARGUMENTS --glyph-face ${face_file})
 endforeach()
 
-add_custom_target(echo_device_image ALL
-    COMMAND ${Python3_EXECUTABLE} ${PROJECT_SOURCE_DIR}/tools/make_image.py
-        --version ${ECHO_FIRMWARE_VERSION}
-        --elf $<TARGET_FILE:echo_device>
-        --nm ${CMAKE_NM}
-        --overlay $<TARGET_FILE:echo_rescan_overlay>
-        --usb-overlay $<TARGET_FILE:echo_usb_overlay>
-        --core1-mp3 ${ECHO_CORE1_MP3_BINARY}
-        --core1-flac ${ECHO_CORE1_BINARY}
-        --core1-aac ${ECHO_CORE1_AAC_BINARY}
-        --core1-opus ${ECHO_CORE1_OPUS_BINARY}
-        --core1-vorbis ${ECHO_CORE1_VORBIS_BINARY}
-        ${ECHO_GLYPH_FACE_ARGUMENTS}
-        --output ${ECHO_DEVICE_IMAGE}
-    COMMAND ${Python3_EXECUTABLE} ${PROJECT_SOURCE_DIR}/tools/size_report.py
-        --build ${CMAKE_BINARY_DIR} --summary --nm ${CMAKE_NM}
-    COMMAND ${CMAKE_COMMAND} -E copy_if_different ${ECHO_DEVICE_IMAGE}
-        ${CMAKE_BINARY_DIR}/MINIV898.IMG
-    BYPRODUCTS ${ECHO_DEVICE_IMAGE} ${CMAKE_BINARY_DIR}/MINIV898.IMG
-    DEPENDS echo_device echo_rescan_overlay echo_usb_overlay ${ECHO_CORE1_MP3_BINARY} ${ECHO_CORE1_BINARY}
-        ${ECHO_CORE1_AAC_BINARY} ${ECHO_CORE1_OPUS_BINARY} ${ECHO_CORE1_VORBIS_BINARY}
-        ${PROJECT_SOURCE_DIR}/tools/make_image.py
-    VERBATIM
+set(ECHO_IMAGE_ARGUMENTS
+    --version ${ECHO_FIRMWARE_VERSION}
+    --elf $<TARGET_FILE:echo_device>
+    --nm ${CMAKE_NM}
+    --overlay $<TARGET_FILE:echo_rescan_overlay>
+    --usb-overlay $<TARGET_FILE:echo_usb_overlay>
+    --core1-mp3 ${ECHO_CORE1_MP3_BINARY}
+    --core1-flac ${ECHO_CORE1_BINARY}
+    --core1-aac ${ECHO_CORE1_AAC_BINARY}
+    --core1-opus ${ECHO_CORE1_OPUS_BINARY}
+    --core1-vorbis ${ECHO_CORE1_VORBIS_BINARY}
+    ${ECHO_GLYPH_FACE_ARGUMENTS}
 )
+set(ECHO_IMAGE_DEPENDS echo_device echo_rescan_overlay echo_usb_overlay ${ECHO_CORE1_MP3_BINARY} ${ECHO_CORE1_BINARY}
+    ${ECHO_CORE1_AAC_BINARY} ${ECHO_CORE1_OPUS_BINARY} ${ECHO_CORE1_VORBIS_BINARY}
+    ${PROJECT_SOURCE_DIR}/tools/make_image.py
+)
+
+if(ECHO_BOARD STREQUAL "neo")
+    set(ECHO_NEO_IMAGE_NUMBER "200" CACHE STRING "Three-digit number in the Neo image name DP3_V<number>.IMG, above the stock 137")
+    if((NOT ECHO_NEO_IMAGE_NUMBER MATCHES "^[0-9][0-9][0-9]$") OR (ECHO_NEO_IMAGE_NUMBER LESS_EQUAL 137))
+        message(FATAL_ERROR "ECHO_NEO_IMAGE_NUMBER '${ECHO_NEO_IMAGE_NUMBER}' must be three digits above 137, like 200")
+    endif()
+    set(ECHO_DEVICE_IMAGE ${CMAKE_BINARY_DIR}/DP3_V${ECHO_NEO_IMAGE_NUMBER}.IMG)
+    set(ECHO_NEO_CARD_DIRECTORY ${CMAKE_BINARY_DIR}/sd-card)
+    add_custom_target(echo_device_image ALL
+        COMMAND ${Python3_EXECUTABLE} ${PROJECT_SOURCE_DIR}/tools/make_image.py
+            --board neo
+            ${ECHO_IMAGE_ARGUMENTS}
+            --card-output ${ECHO_NEO_CARD_DIRECTORY}
+            --output ${ECHO_DEVICE_IMAGE}
+        COMMAND ${Python3_EXECUTABLE} ${PROJECT_SOURCE_DIR}/tools/size_report.py
+            --build ${PROJECT_BINARY_DIR} --summary --nm ${CMAKE_NM}
+        BYPRODUCTS ${ECHO_DEVICE_IMAGE} ${CMAKE_BINARY_DIR}/RKNANOFW.IMG
+            ${CMAKE_BINARY_DIR}/neo_slot.bin ${CMAKE_BINARY_DIR}/SHA256SUMS.txt
+            ${ECHO_NEO_CARD_DIRECTORY}/.echo/neo_image.bin
+        DEPENDS ${ECHO_IMAGE_DEPENDS}
+        VERBATIM
+    )
+else()
+    set(ECHO_DEVICE_IMAGE ${CMAKE_BINARY_DIR}/HIFIEC90.IMG)
+    add_custom_target(echo_device_image ALL
+        COMMAND ${Python3_EXECUTABLE} ${PROJECT_SOURCE_DIR}/tools/make_image.py
+            ${ECHO_IMAGE_ARGUMENTS}
+            --output ${ECHO_DEVICE_IMAGE}
+        COMMAND ${Python3_EXECUTABLE} ${PROJECT_SOURCE_DIR}/tools/size_report.py
+            --build ${PROJECT_BINARY_DIR} --summary --nm ${CMAKE_NM}
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different ${ECHO_DEVICE_IMAGE}
+            ${CMAKE_BINARY_DIR}/MINIV898.IMG
+        BYPRODUCTS ${ECHO_DEVICE_IMAGE} ${CMAKE_BINARY_DIR}/MINIV898.IMG
+        DEPENDS ${ECHO_IMAGE_DEPENDS}
+        VERBATIM
+    )
+endif()
 
 add_custom_target(echo_size_report
     COMMAND ${Python3_EXECUTABLE} ${PROJECT_SOURCE_DIR}/tools/size_report.py
-        --build ${CMAKE_BINARY_DIR} --nm ${CMAKE_NM}
+        --build ${PROJECT_BINARY_DIR} --nm ${CMAKE_NM}
     DEPENDS echo_device echo_rescan_overlay echo_usb_overlay
     VERBATIM
     USES_TERMINAL

@@ -24,13 +24,14 @@ static bool long_press_due(const KeyTracker *tracker, Key key, uint32_t now_ms)
                             tracker->states[key].pressed_at_ms + long_press_ms(tracker, key));
 }
 
-static void push_event(KeyTracker *tracker, Key key, KeyGesture gesture)
+static void push_event(KeyTracker *tracker, Key key, KeyGesture gesture, uint32_t now_ms)
 {
     if (tracker->queue_length == KEY_TRACKER_QUEUE_CAPACITY) {
         return;
     }
     uint32_t slot = (tracker->queue_start + tracker->queue_length) % KEY_TRACKER_QUEUE_CAPACITY;
     tracker->queue[slot] = (KeyEvent){.key = key, .gesture = gesture};
+    tracker->times[slot] = now_ms;
     tracker->queue_length++;
 }
 
@@ -42,6 +43,11 @@ void key_tracker_init(KeyTracker *tracker, const KeyConfig *config)
 void key_tracker_set_behavior(KeyTracker *tracker, Key key, KeyBehavior behavior)
 {
     tracker->config.behaviors[key] = behavior;
+}
+
+void key_tracker_set_long_press(KeyTracker *tracker, Key key, uint32_t long_press_ms)
+{
+    tracker->config.long_press_ms[key] = long_press_ms;
 }
 
 void key_tracker_key_down(KeyTracker *tracker, Key key, uint32_t now_ms)
@@ -58,7 +64,7 @@ void key_tracker_key_down(KeyTracker *tracker, Key key, uint32_t now_ms)
         .next_repeat_at_ms = now_ms + tracker->config.timing.repeat_delay_ms,
     };
     if (repeats(tracker, key) || immediate) {
-        push_event(tracker, key, KEY_GESTURE_PRESS);
+        push_event(tracker, key, KEY_GESTURE_PRESS, now_ms);
     }
 }
 
@@ -68,7 +74,7 @@ static void finish_tap_or_hold(KeyTracker *tracker, Key key, uint32_t now_ms)
         return;
     }
     bool held_long = long_press_due(tracker, key, now_ms);
-    push_event(tracker, key, held_long ? KEY_GESTURE_LONG_PRESS : KEY_GESTURE_PRESS);
+    push_event(tracker, key, held_long ? KEY_GESTURE_LONG_PRESS : KEY_GESTURE_PRESS, now_ms);
 }
 
 void key_tracker_key_up(KeyTracker *tracker, Key key, uint32_t now_ms)
@@ -88,7 +94,7 @@ static void update_repeat(KeyTracker *tracker, Key key, uint32_t now_ms)
     if (!deadline_reached(now_ms, state->next_repeat_at_ms)) {
         return;
     }
-    push_event(tracker, key, KEY_GESTURE_REPEAT);
+    push_event(tracker, key, KEY_GESTURE_REPEAT, now_ms);
     state->next_repeat_at_ms = now_ms + tracker->config.timing.repeat_interval_ms;
 }
 
@@ -98,7 +104,7 @@ static void update_long_press(KeyTracker *tracker, Key key, uint32_t now_ms)
     if (state->long_press_sent || !long_press_due(tracker, key, now_ms)) {
         return;
     }
-    push_event(tracker, key, KEY_GESTURE_LONG_PRESS);
+    push_event(tracker, key, KEY_GESTURE_LONG_PRESS, now_ms);
     state->long_press_sent = true;
     state->next_repeat_at_ms = now_ms + tracker->config.timing.repeat_interval_ms;
 }
@@ -118,6 +124,15 @@ void key_tracker_update(KeyTracker *tracker, uint32_t now_ms)
             update_long_press(tracker, key, now_ms);
         }
     }
+}
+
+bool key_tracker_next_timed_event(KeyTracker *tracker, KeyEvent *event, uint32_t *time_ms)
+{
+    if (tracker->queue_length == 0) {
+        return false;
+    }
+    *time_ms = tracker->times[tracker->queue_start];
+    return key_tracker_next_event(tracker, event);
 }
 
 bool key_tracker_next_event(KeyTracker *tracker, KeyEvent *event)

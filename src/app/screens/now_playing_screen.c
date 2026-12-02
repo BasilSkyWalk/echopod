@@ -188,6 +188,10 @@ static NowPlayingCommand scrub_command_for(KeyEvent event)
         return by_gesture(event.gesture, NOW_PLAYING_SCRUB_COMMIT, NOW_PLAYING_NONE);
     case KEY_BACK:
         return by_gesture(event.gesture, NOW_PLAYING_SCRUB_CANCEL, NOW_PLAYING_HOME);
+    case KEY_WHEEL_UP:
+        return NOW_PLAYING_SCRUB_BACK;
+    case KEY_WHEEL_DOWN:
+        return NOW_PLAYING_SCRUB_FORWARD;
     case KEY_MENU:
     case KEY_POWER:
         return NOW_PLAYING_NONE;
@@ -246,6 +250,10 @@ NowPlayingCommand now_playing_command_with(KeyEvent event, bool scrubbing,
         return controls.menu_skips
                    ? by_gesture(event.gesture, NOW_PLAYING_NEXT, NOW_PLAYING_UP_NEXT)
                    : by_gesture(event.gesture, NOW_PLAYING_UP_NEXT, NOW_PLAYING_EQUALIZER);
+    case KEY_WHEEL_UP:
+        return NOW_PLAYING_VOLUME_DOWN;
+    case KEY_WHEEL_DOWN:
+        return NOW_PLAYING_VOLUME_UP;
     case KEY_POWER:
         return NOW_PLAYING_NONE;
     }

@@ -1,4 +1,4 @@
-#include "equalizer_files.h"
+#include "engine/equalizer_files.h"
 
 #include <stddef.h>
 

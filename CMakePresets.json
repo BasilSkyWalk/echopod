@@ -33,6 +33,24 @@
       }
     },
     {
+      "name": "neo-sim",
+      "displayName": "Fosi DAP Neo simulator and tests (240x320 upright, mouse wheel as the wheel)",
+      "inherits": "dev",
+      "binaryDir": "${sourceDir}/build/neo-sim",
+      "cacheVariables": {
+        "ECHO_BOARD": "neo-sim"
+      }
+    },
+    {
+      "name": "neo",
+      "displayName": "Fosi DAP Neo firmware (Cortex-M3, Release -O2)",
+      "inherits": "device",
+      "binaryDir": "${sourceDir}/build/neo",
+      "cacheVariables": {
+        "ECHO_BOARD": "neo"
+      }
+    },
+    {
       "name": "web",
       "displayName": "Theme editor preview (WebAssembly, Release)",
       "binaryDir": "${sourceDir}/build/web",
@@ -59,6 +77,14 @@
       "configurePreset": "release"
     },
     {
+      "name": "neo-sim",
+      "configurePreset": "neo-sim"
+    },
+    {
+      "name": "neo",
+      "configurePreset": "neo"
+    },
+    {
       "name": "web",
       "configurePreset": "web",
       "targets": [
@@ -72,6 +98,18 @@
       "configurePreset": "dev",
       "output": {
         "outputOnFailure": true
+      }
+    },
+    {
+      "name": "neo-sim",
+      "configurePreset": "neo-sim",
+      "output": {
+        "outputOnFailure": true
+      },
+      "filter": {
+        "exclude": {
+          "name": "^(test_app|format|device_build|device_image_passes_the_updater_check)$"
+        }
       }
     }
   ]

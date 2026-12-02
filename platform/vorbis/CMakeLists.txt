@@ -18,6 +18,11 @@ if(CMAKE_CROSSCOMPILING)
     target_compile_definitions(echo_tremor PUBLIC _ARM_ASSEM_ ECHO_SSAT)
     target_compile_definitions(echo_tremor PRIVATE alloca=__builtin_alloca abs=__builtin_abs)
     target_compile_options(echo_tremor PRIVATE -O2 -Wa,-mimplicit-it=thumb)
+elseif(WIN32)
+    target_compile_definitions(echo_tremor PRIVATE
+        BYTE_ORDER=__BYTE_ORDER__
+        LITTLE_ENDIAN=__ORDER_LITTLE_ENDIAN__
+        BIG_ENDIAN=__ORDER_BIG_ENDIAN__)
 else()
     target_compile_definitions(echo_tremor PRIVATE HAVE_ALLOCA_H)
 endif()

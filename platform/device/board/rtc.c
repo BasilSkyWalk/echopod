@@ -42,6 +42,9 @@ bool hal_time_read(HalTime *time)
     I2cPort port;
     uint8_t registers[PCF8563_REGISTER_COUNT];
     *time = (HalTime){.present = false};
+#ifdef ECHO_BOARD_NEO
+    return false;
+#endif
     start_bus(&port);
     if (!i2c_receive(&port, READ_HEADER, sizeof READ_HEADER, registers, sizeof registers)) {
         return false;
@@ -56,6 +59,9 @@ bool hal_time_write(const HalTime *time)
     uint8_t run[] = {PCF8563_WRITE_ADDRESS, PCF8563_CONTROL_REGISTER, 0};
     uint8_t frame[2 + PCF8563_TIME_REGISTER_COUNT] = {PCF8563_WRITE_ADDRESS, PCF8563_TIME_REGISTER};
     pcf8563_encode(time, frame + 2);
+#ifdef ECHO_BOARD_NEO
+    return false;
+#endif
     start_bus(&port);
     return i2c_send(&port, run, sizeof run) && i2c_send(&port, frame, sizeof frame);
 }

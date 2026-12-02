@@ -6,8 +6,6 @@
 #include "app_internal.h"
 #include "app_screens.h"
 #include "bluetooth_link.h"
-#include "card_files.h"
-#include "clock_store.h"
 #include "core/deadline.h"
 #include "core/draw_profile.h"
 #include "core/i18n.h"
@@ -16,10 +14,18 @@
 #include "core/power_policy.h"
 #include "core/resident.h"
 #include "core/string_builder.h"
-#include "cover_cache.h"
 #include "default_theme.h"
-#include "equalizer_store.h"
-#include "favorites_store.h"
+#include "engine/card_files.h"
+#include "engine/clock_store.h"
+#include "engine/cover_cache.h"
+#include "engine/equalizer_store.h"
+#include "engine/favorites_store.h"
+#include "engine/library_rescan.h"
+#include "engine/library_store.h"
+#include "engine/listen_history.h"
+#include "engine/music_check.h"
+#include "engine/player.h"
+#include "engine/settings_store.h"
 #include "frame_overlay.h"
 #include "gfx/frame_diff.h"
 #include "gfx/strip_renderer.h"
@@ -31,14 +37,8 @@
 #include "hal/language.h"
 #include "hal/power.h"
 #include "hal/system.h"
-#include "library_rescan.h"
-#include "library_store.h"
-#include "listen_history.h"
-#include "music_check.h"
-#include "player.h"
 #include "screens/charge_screen.h"
 #include "settings/rocker.h"
-#include "settings_store.h"
 #include "theme_store.h"
 #include "ui/backdrop.h"
 #include "ui/choice_screen.h"
@@ -82,6 +82,8 @@ static const KeyConfig KEY_CONFIG = {
             [KEY_MENU] = KEY_BEHAVIOR_TAP_OR_HOLD,
             [KEY_BACK] = KEY_BEHAVIOR_TAP_OR_HOLD,
             [KEY_POWER] = KEY_BEHAVIOR_TAP_OR_HOLD,
+            [KEY_WHEEL_UP] = KEY_BEHAVIOR_PRESS,
+            [KEY_WHEEL_DOWN] = KEY_BEHAVIOR_PRESS,
         },
     .long_press_ms =
         {
@@ -106,6 +108,8 @@ static const KeyConfig DAC_KEY_CONFIG = {
             [KEY_MENU] = KEY_BEHAVIOR_TAP_OR_HOLD,
             [KEY_BACK] = KEY_BEHAVIOR_TAP_OR_HOLD,
             [KEY_POWER] = KEY_BEHAVIOR_TAP_OR_HOLD,
+            [KEY_WHEEL_UP] = KEY_BEHAVIOR_PRESS,
+            [KEY_WHEEL_DOWN] = KEY_BEHAVIOR_PRESS,
         },
     .long_press_ms =
         {
@@ -222,9 +226,19 @@ static HalDisplayRotation rotation_for(Orientation orientation)
     return HAL_DISPLAY_LANDSCAPE;
 }
 
+static Orientation shown_orientation(const Settings *settings)
+{
+#ifdef ECHO_NEO
+    if (settings->orientation == ORIENTATION_LANDSCAPE) {
+        return ORIENTATION_PORTRAIT;
+    }
+#endif
+    return settings->orientation;
+}
+
 static int theme_key(const Settings *settings)
 {
-    return (int)settings->orientation | settings->options[OPTION_ACCENT] << 2 |
+    return (int)shown_orientation(settings) | settings->options[OPTION_ACCENT] << 2 |
            settings->options[OPTION_HIGHLIGHT] << 5 | settings->options[OPTION_STATUS_BAR] << 7 |
            settings->options[OPTION_THEME] << 8 | theme_store_revision() << 12;
 }
@@ -288,7 +302,7 @@ static void adopt_face_theme(void)
 static void apply_orientation(void)
 {
     const Settings *settings = &app.settings.settings;
-    Orientation orientation = settings->orientation;
+    Orientation orientation = shown_orientation(settings);
     theme_store_follow(settings->options[OPTION_THEME]);
     app.shown_theme = theme_key(settings);
     bool portrait = orientation != ORIENTATION_LANDSCAPE;
@@ -322,6 +336,9 @@ static void follow_orientation(void)
 
 static Key oriented_key(HalKeyTransition transition)
 {
+#ifdef ECHO_NEO
+    return transition.key;
+#else
     if (transition.pressed) {
         const Settings *settings = &app.settings.settings;
         app.rocker_swapped[transition.key] =
@@ -329,6 +346,7 @@ static Key oriented_key(HalKeyTransition transition)
             rocker_swaps_lists(settings->options[OPTION_VOLUME_KEYS]);
     }
     return rocker_key(transition.key, app.rocker_swapped[transition.key]);
+#endif
 }
 
 static void read_input(void)
@@ -493,7 +511,11 @@ static void use_screen_key_behaviors(void)
     KeyBehavior volume = hold ? KEY_BEHAVIOR_TAP_HOLD_REPEAT : KEY_BEHAVIOR_REPEAT;
     key_tracker_set_behavior(&app.keys, KEY_VOLUME_UP, volume);
     key_tracker_set_behavior(&app.keys, KEY_VOLUME_DOWN, volume);
+#ifdef ECHO_NEO
+    bool at_once = false;
+#else
     bool at_once = app.display_on && top_screen()->select_on_press;
+#endif
     key_tracker_set_behavior(&app.keys, KEY_PLAY,
                              at_once ? KEY_BEHAVIOR_PRESS : KEY_BEHAVIOR_TAP_OR_HOLD);
 }
@@ -610,6 +632,22 @@ static bool ignored_power_tap(KeyEvent event)
            event.gesture == KEY_GESTURE_PRESS;
 }
 
+#ifdef ECHO_NEO
+static bool neo_volume_key(KeyEvent *event)
+{
+    if (event->key == KEY_PLAY && event->gesture == KEY_GESTURE_LONG_PRESS) {
+        *event = (KeyEvent){.key = KEY_BACK, .gesture = KEY_GESTURE_PRESS};
+        return false;
+    }
+    bool volume = event->key == KEY_VOLUME_UP || event->key == KEY_VOLUME_DOWN;
+    if (!volume || !app.display_on || top_screen()->hold_volume_keys) {
+        return false;
+    }
+    player_change_volume(&app.player, event->key == KEY_VOLUME_UP ? 1 : -1);
+    return true;
+}
+#endif
+
 static void dispatch_key_events(uint32_t now_ms)
 {
     KeyEvent event;
@@ -618,6 +656,12 @@ static void dispatch_key_events(uint32_t now_ms)
         if (ignored_power_tap(event)) {
             continue;
         }
+#ifdef ECHO_NEO
+        if (neo_volume_key(&event)) {
+            power_policy_wake(&app.power, now_ms);
+            continue;
+        }
+#endif
         PowerKeyOutcome outcome = power_policy_key(&app.power, event, now_ms);
         if (outcome.shutdown) {
             shut_down(GOODBYE_TEXT, true);

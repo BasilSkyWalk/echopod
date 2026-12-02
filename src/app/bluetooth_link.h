@@ -3,9 +3,9 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-#include "bluetooth_store.h"
+#include "engine/bluetooth_store.h"
+#include "engine/player.h"
 #include "hal/bluetooth.h"
-#include "player.h"
 #include "ui/toast.h"
 
 enum {

@@ -14,6 +14,7 @@ set(ECHO_CORE_SOURCES
     utf8.c
     volume_path.c
     wall_clock.c
+    wheel_speed.c
 )
 add_library(echo_core STATIC ${ECHO_CORE_SOURCES})
 target_include_directories(echo_core PUBLIC include)
