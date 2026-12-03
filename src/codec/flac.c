@@ -20,6 +20,7 @@ enum {
     RICE_ESCAPE_4 = 15,
     RICE_ESCAPE_5 = 31,
     SEEK_LINEAR_BYTES = 16384,
+    SEEK_SCAN_BYTES = 128 * 1024,
     SYNC_FIRST_BYTE = 0xFF,
     SYNC_SECOND_MASK = 0xFE,
     SYNC_SECOND_BYTE = 0xF8
@@ -529,6 +530,9 @@ static uint32_t find_sync(FlacDecoder *decoder, uint32_t from, uint32_t limit)
 static bool next_frame(FlacDecoder *decoder, uint32_t from, uint32_t limit, uint32_t *offset,
                        FrameHeader *header)
 {
+    if (limit > from && limit - from > SEEK_SCAN_BYTES) {
+        limit = from + SEEK_SCAN_BYTES;
+    }
     uint32_t candidate = find_sync(decoder, from, limit);
     while (candidate < limit) {
         if (frame_at(decoder, candidate, header)) {
@@ -563,13 +567,15 @@ FlacResult flac_seek(FlacDecoder *decoder, uint32_t sample)
         best = found;
         low = found;
     }
+    uint32_t stop = low + SEEK_LINEAR_BYTES + SEEK_SCAN_BYTES;
     for (;;) {
         uint32_t found = 0;
         if (!frame_at(decoder, best, &header)) {
             return FLAC_ERROR;
         }
         if (sample < header.first_sample + header.block_size ||
-            !next_frame(decoder, best + 1, size, &found, &header) || header.first_sample > sample) {
+            !next_frame(decoder, best + 1, size, &found, &header) || header.first_sample > sample ||
+            found > stop) {
             break;
         }
         best = found;

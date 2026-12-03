@@ -353,6 +353,21 @@ static void a_seek_reads_little_of_the_file(void)
     free(flac.bytes);
 }
 
+static void a_seek_into_damaged_audio_stays_short_and_lands_before_it(void)
+{
+    FlacWriterOutput made = flac_writer_make((FlacWriterSpec){96000, 2, 16, 4096, 2000000, 13});
+    uint32_t damaged_from = made.size / 4;
+    memset(made.bytes + damaged_from, 0, made.size - damaged_from);
+    Buffer flac = {made.bytes, made.size};
+    CHECK(made.size > 4u * 1024 * 1024);
+    CHECK_EQUAL(FLAC_OK, flac_open(&decoder, input_of(&flac)));
+    bytes_read = 0;
+    CHECK_EQUAL(FLAC_OK, flac_seek(&decoder, 1600000));
+    CHECK(bytes_read < 2u * 1024 * 1024);
+    CHECK(flac_position(&decoder) < damaged_from);
+    flac_writer_free(&made);
+}
+
 static FlacBits header_bits;
 
 static void the_header_alone_gives_the_stream_info_and_audio_offset(void)
@@ -446,6 +461,7 @@ int main(void)
         TEST_CASE(decoding_carries_on_after_a_seek),
         TEST_CASE(seeking_past_the_end_is_refused),
         TEST_CASE(a_seek_reads_little_of_the_file),
+        TEST_CASE(a_seek_into_damaged_audio_stays_short_and_lands_before_it),
         TEST_CASE(the_header_alone_gives_the_stream_info_and_audio_offset),
         TEST_CASE(a_header_that_is_not_flac_is_refused),
         TEST_CASE(decoding_can_start_from_audio_bytes_alone),
