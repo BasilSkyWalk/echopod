@@ -323,6 +323,11 @@ echo_add_unit_test(NAME test_emmc_layout
     SOURCES device/test_emmc_layout.c device/fake_disk.c
     LIBRARIES echo_device_logic
 )
+echo_add_unit_test(NAME test_flac_source
+    SOURCES device/test_flac_source.c
+    LIBRARIES echo_device_logic
+)
+target_compile_definitions(test_flac_source PRIVATE ECHO_FIXTURE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/fixtures")
 echo_add_unit_test(NAME test_flac
     SOURCES codec/test_flac.c codec/flac_writer.c
     LIBRARIES echo_codec
