@@ -1,5 +1,7 @@
 #include "device/flac_source.h"
 
+#include <stddef.h>
+
 enum {
     MILLISECONDS_PER_SECOND = 1000
 };
@@ -27,6 +29,7 @@ bool flac_source_open_at(FlacSource *source, const char *path, uint32_t start_ms
     }
     source->open = true;
     FlacDecoder *decoder = source->decoder;
+    flac_set_lpc_hook(decoder, (FlacLpcHook){NULL, NULL});
     if (flac_open(decoder, input) != FLAC_OK) {
         flac_source_close(source);
         return false;
