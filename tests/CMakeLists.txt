@@ -17,9 +17,7 @@ endfunction()
 echo_add_unit_test(NAME test_deadline SOURCES core/test_deadline.c LIBRARIES echo_core)
 echo_add_unit_test(NAME test_frame_stats SOURCES core/test_frame_stats.c LIBRARIES echo_core)
 echo_add_unit_test(NAME test_key_tracker SOURCES core/test_key_tracker.c LIBRARIES echo_core)
-echo_add_unit_test(NAME test_wheel_speed SOURCES core/test_wheel_speed.c LIBRARIES echo_core)
-echo_add_unit_test(NAME test_album_colors SOURCES engine/test_album_colors.c
-    LIBRARIES echo_engine)
+
 echo_add_unit_test(NAME test_utf8 SOURCES core/test_utf8.c LIBRARIES echo_core)
 echo_add_unit_test(NAME test_volume_path SOURCES core/test_volume_path.c LIBRARIES echo_core)
 echo_add_unit_test(NAME test_i18n SOURCES core/test_i18n.c LIBRARIES echo_core)
@@ -71,8 +69,6 @@ echo_add_unit_test(NAME test_equalizer
     SOURCES dsp/test_equalizer.c
     LIBRARIES echo_dsp $<$<PLATFORM_ID:Linux>:m>
 )
-echo_add_unit_test(NAME test_click SOURCES dsp/test_click.c LIBRARIES echo_dsp)
-echo_add_unit_test(NAME test_static_noise SOURCES dsp/test_static_noise.c LIBRARIES echo_dsp)
 echo_add_unit_test(NAME test_equalizer_file SOURCES sound/test_equalizer_file.c LIBRARIES echo_sound)
 echo_add_unit_test(NAME test_equalizer_text SOURCES sound/test_equalizer_text.c LIBRARIES echo_sound)
 
@@ -192,11 +188,6 @@ echo_add_unit_test(NAME test_draw_profile
 )
 echo_add_unit_test(NAME test_player
     SOURCES app/test_player.c app/fake_hal.c
-    LIBRARIES echo_app echo_library_fixtures
-    PRIVATE_INCLUDES ${PROJECT_SOURCE_DIR}/src/app
-)
-echo_add_unit_test(NAME test_listen_stats
-    SOURCES app/test_listen_stats.c app/fake_hal.c
     LIBRARIES echo_app echo_library_fixtures
     PRIVATE_INCLUDES ${PROJECT_SOURCE_DIR}/src/app
 )

@@ -119,11 +119,6 @@ typedef struct HalDmaToneStatus {
     uint32_t position;
 } HalDmaToneStatus;
 
-typedef struct HalAudioMeasure {
-    uint64_t sum_squares;
-    uint32_t frames;
-} HalAudioMeasure;
-
 typedef struct HalJackPin {
     bool high;
     uint8_t boot_function;
@@ -151,9 +146,6 @@ void hal_audio_set_replay_gain_mode(HalReplayGain mode);
 void hal_audio_set_replay_gain(int8_t track_half_db, int8_t album_half_db, bool album_known);
 void hal_audio_set_equalizer(const EqualizerCurve *curve);
 void hal_audio_allow_slow_clock(bool allowed);
-void hal_audio_click(uint32_t level);
-void hal_audio_static(uint32_t level);
-HalAudioMeasure hal_audio_measure(void);
 HalAudioStatus hal_audio_status(void);
 HalAudioStats hal_audio_stats(void);
 void hal_audio_service(void);

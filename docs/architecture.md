@@ -43,7 +43,7 @@ platform/sim        platform/device
 
 Another interface can replace EchoPod's on the same engine. `ECHO_ENGINE_ONLY=ON` builds the modules without `src/app`, its tests and the theme editor preview, and `ECHO_INTERFACE` names the library the simulator and the firmware link instead of `echo_app`. A project that adds echopod as a subdirectory with both set supplies its own interface library linking `echo_engine`; built on its own with the default `ECHO_INTERFACE`, only the module libraries are built. The interface implements `app/app.h` (what the platforms call), `app_startup_borrow` and `app_startup_return` (`app/startup.h`), and `INTERFACE_CARD_FILES` and `INTERFACE_CARD_FILE_COUNT` (`engine/card_files.h`: the interface's own files on the card, reserved after the engine's; EchoPod's is the theme store record).
 
-For wheel interfaces, `key_tracker_next_timed_event` returns each key event with the time it happened, `key_tracker_set_long_press` changes a key's hold time (per screen), and `core/wheel_speed` says whether a wheel click is fast (at least N clicks within a window; Dial uses 5 within 350 ms). EchoPod itself uses none of them.
+For interfaces that need key timing, `key_tracker_next_timed_event` returns each key event with the time it happened, and `key_tracker_set_long_press` changes a key's hold time (per screen). EchoPod itself uses neither.
 
 The CMake targets enforce these rules. Each module exposes only its own `include/<module>/` directory, and a module can only include headers from targets it links. Anything in a module's own directory, outside `include/`, is private.
 
