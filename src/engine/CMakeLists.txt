@@ -1,6 +1,4 @@
 add_library(echo_engine STATIC
-    album_color_pick.c
-    album_colors.c
     bluetooth_store.c
     card_files.c
     clock_store.c
@@ -12,7 +10,6 @@ add_library(echo_engine STATIC
     library_rescan.c
     library_store.c
     listen_history.c
-    listen_stats.c
     music_check.c
     player.c
     $<$<NOT:$<BOOL:${CMAKE_CROSSCOMPILING}>>:scrobbler_log.c>

@@ -16,8 +16,6 @@
 #include "device/mp3_probe.h"
 #include "device/wav_source.h"
 #include "dmac.h"
-#include "dsp/click.h"
-#include "dsp/static_noise.h"
 #include "hal/audio.h"
 #include "hal/clock.h"
 #include "hal/storage.h"
@@ -35,11 +33,6 @@ enum {
     IDLE_SHUTDOWN_MS = 3000,
     PAUSE_REST_MS = 30000,
     AUDIO_CLOCK_MHZ = 200,
-    CLICK_LEAD_MS = 3,
-    STATIC_LEAD_MS = 60,
-    STATIC_RATE = 44100,
-    MEASURE_SHIFT = 16,
-    OUTPUT_SHIFT = 8,
     SLOW_CLOCK_MHZ = 96,
     SLOW_CLOCK_MAX_RATE = 48000,
     ID3_HEADER_BYTES = 10,
@@ -732,7 +725,6 @@ static void seek_to(uint32_t position_ms, bool paused, bool choose)
 {
     ensure_engine();
     resting = false;
-    stop_tone();
     stop_transfer();
     if (choose) {
         choose_clock(audio_engine_current_path(&engine));
@@ -1223,153 +1215,4 @@ void board_audio_stream_close(void)
     stream_service = NULL;
     dac_path_set_fades(true);
     apply_volume();
-}
-
-void hal_audio_click(uint32_t level)
-{
-    if (!transferring || tone_active || path_rate == 0 || ring_words == 0) {
-        return;
-    }
-    uint32_t frames = ring_words / WORDS_PER_FRAME;
-    uint32_t position =
-        dma_loop_position(dmac_source(), ring_address(), ring_words) / WORDS_PER_FRAME;
-    uint32_t frame = (position + path_rate * CLICK_LEAD_MS / 1000) % frames;
-    Click click;
-    click_start(&click, path_rate, level, hal_clock_microseconds());
-    int32_t tick = 0;
-    while (click_next(&click, &tick)) {
-        uint32_t *words = &music_ring[WORDS_PER_FRAME * frame];
-        for (int channel = 0; channel < WORDS_PER_FRAME; channel++) {
-            int32_t sample = (int32_t)words[channel] >> OUTPUT_SHIFT;
-            words[channel] = (uint32_t)click_add(sample, tick) << OUTPUT_SHIFT;
-        }
-        frame = frame + 1 == frames ? 0 : frame + 1;
-    }
-}
-
-static StaticNoise static_noise;
-static bool static_alone;
-static uint32_t static_cursor;
-static uint32_t static_rate;
-
-static void begin_static(uint32_t rate)
-{
-    static_noise_start(&static_noise, rate, hal_clock_microseconds());
-    static_rate = rate;
-}
-
-static void write_static(uint32_t frame, uint32_t count, bool mix)
-{
-    uint32_t frames = RING_FRAMES;
-    for (uint32_t index = 0; index < count; index++) {
-        int32_t noise = static_noise_next(&static_noise);
-        uint32_t *words = &music_ring[WORDS_PER_FRAME * frame];
-        for (int channel = 0; channel < WORDS_PER_FRAME; channel++) {
-            int32_t sample = mix ? (int32_t)words[channel] >> OUTPUT_SHIFT : 0;
-            words[channel] = (uint32_t)click_add(sample, noise) << OUTPUT_SHIFT;
-        }
-        frame = frame + 1 == frames ? 0 : frame + 1;
-    }
-}
-
-static void fill_static_ahead(bool mix)
-{
-    uint32_t frames = RING_FRAMES;
-    uint32_t position =
-        dma_loop_position(dmac_source(), ring_address(), ring_words) / WORDS_PER_FRAME;
-    uint32_t lead = path_rate * STATIC_LEAD_MS / MILLISECONDS_PER_SECOND;
-    uint32_t ahead = (static_cursor + frames - position) % frames;
-    if (ahead > lead) {
-        static_cursor = position;
-        ahead = 0;
-    }
-    write_static(static_cursor, lead - ahead, mix);
-    static_cursor = (position + lead) % frames;
-}
-
-static bool start_static_alone(void)
-{
-    if (engine.state == AUDIO_ENGINE_PAUSED && !resting) {
-        rest_position_ms = audio_engine_status(&engine).position_ms;
-        audio_engine_close_source(&engine);
-        resting = true;
-    }
-    stop_transfer();
-    board_core1_stop();
-    using_core1 = false;
-    ensure_audio_clock();
-    uint32_t rate = path_up ? path_rate : STATIC_RATE;
-    if (!ensure_path(rate)) {
-        return false;
-    }
-    uint32_t target = static_noise.target;
-    begin_static(rate);
-    static_noise.target = target;
-    static_noise.level = target;
-    write_static(0, RING_FRAMES, false);
-    static_cursor = 0;
-    tone_active = true;
-    static_alone = start_transfer(RING_WORDS, true);
-    tone_active = static_alone;
-    return static_alone;
-}
-
-void hal_audio_static(uint32_t level)
-{
-    ensure_engine();
-    static_alone = static_alone && tone_active;
-    if (level == 0) {
-        if (static_alone) {
-            static_alone = false;
-            stop_tone();
-        }
-        static_noise_set_level(&static_noise, 0);
-        return;
-    }
-    bool playing = engine.state == AUDIO_ENGINE_PLAYING && transferring && !tone_active;
-    if (playing) {
-        if (static_rate != path_rate) {
-            begin_static(path_rate);
-        }
-        static_noise_set_level(&static_noise, level);
-        fill_static_ahead(true);
-        return;
-    }
-    if (!static_alone && (tone_active || engine.state == AUDIO_ENGINE_PLAYING)) {
-        return;
-    }
-    static_noise_set_level(&static_noise, level);
-    if (!static_alone && !start_static_alone()) {
-        return;
-    }
-    fill_static_ahead(false);
-}
-
-static uint32_t measure_position;
-static bool measuring;
-
-HalAudioMeasure hal_audio_measure(void)
-{
-    HalAudioMeasure measure = {0};
-    if (!engine_ready || !transferring || tone_active || engine.state != AUDIO_ENGINE_PLAYING) {
-        measuring = false;
-        return measure;
-    }
-    uint32_t frames = ring_words / WORDS_PER_FRAME;
-    uint32_t position =
-        dma_loop_position(dmac_source(), ring_address(), ring_words) / WORDS_PER_FRAME;
-    uint32_t count = measuring ? (position + frames - measure_position) % frames : 0;
-    measure_position = position;
-    measuring = true;
-    uint32_t frame = position;
-    for (uint32_t index = 0; index < count; index++) {
-        const uint32_t *words = &music_ring[WORDS_PER_FRAME * frame];
-        int32_t left = (int32_t)words[0] >> MEASURE_SHIFT;
-        int32_t right = (int32_t)words[1] >> MEASURE_SHIFT;
-        int64_t mono = (left + right) / 2;
-        measure.sum_squares += (uint64_t)(mono * mono);
-        frame = frame + 1 == frames ? 0 : frame + 1;
-    }
-    measure.frames = count;
-    return measure;
 }

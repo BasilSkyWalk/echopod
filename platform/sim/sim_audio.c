@@ -3,8 +3,6 @@
 #include <SDL.h>
 #include <math.h>
 
-#include "dsp/click.h"
-#include "dsp/static_noise.h"
 #include "hal/audio.h"
 #include "sim_decoder.h"
 #include "sim_storage.h"
@@ -22,7 +20,6 @@ enum {
 
 static const float DECIBELS_PER_FACTOR_OF_TEN = 20.0f;
 static const float SAMPLE_SCALE = 8388607.0f;
-static const float MEASURE_SCALE = 16383.5f;
 
 typedef struct SimTrack {
     SimDecoder decoder;
@@ -43,10 +40,6 @@ typedef struct SimAudio {
     HalAudioGain analog_gain;
     HalAudioOutput output;
     Equalizer equalizer;
-    Click click;
-    StaticNoise noise;
-    bool noise_started;
-    HalAudioMeasure measure;
 } SimAudio;
 
 static SimAudio audio;
@@ -149,26 +142,6 @@ static void equalize_chunk(uint64_t frames, uint32_t rate)
     }
 }
 
-static void mix_click(uint64_t frames)
-{
-    int32_t tick = 0;
-    for (uint64_t frame = 0; frame < frames && click_next(&audio.click, &tick); frame++) {
-        float value = (float)tick / (float)CLICK_FULL_SCALE;
-        chunk[frame * STEREO] += value;
-        chunk[frame * STEREO + 1] += value;
-    }
-}
-
-static void measure_chunk(uint64_t frames)
-{
-    for (uint64_t frame = 0; frame < frames; frame++) {
-        float mono = (chunk[frame * STEREO] + chunk[frame * STEREO + 1]) * MEASURE_SCALE;
-        int64_t sample = (int64_t)mono;
-        audio.measure.sum_squares += (uint64_t)(sample * sample);
-    }
-    audio.measure.frames += (uint32_t)frames;
-}
-
 static bool decode_chunk(void)
 {
     SimTrack *track = current_track();
@@ -180,27 +153,11 @@ static bool decode_chunk(void)
         return switch_to_next();
     }
     equalize_chunk(frames, track->decoder.sample_rate);
-    measure_chunk(frames);
     for (uint64_t sample = 0; sample < frames * STEREO; sample++) {
         chunk[sample] *= audio.gain;
     }
-    mix_click(frames);
     SDL_AudioStreamPut(audio.stream, chunk, (int)(frames * BYTES_PER_FRAME));
     return true;
-}
-
-static void mix_static(Uint8 *output, int length)
-{
-    if (!audio.noise_started || (audio.noise.level == 0 && audio.noise.target == 0)) {
-        return;
-    }
-    float *samples = (float *)(void *)output;
-    int frames = length / BYTES_PER_FRAME;
-    for (int frame = 0; frame < frames; frame++) {
-        float value = (float)static_noise_next(&audio.noise) / (float)CLICK_FULL_SCALE * audio.gain;
-        samples[frame * STEREO] += value;
-        samples[frame * STEREO + 1] += value;
-    }
 }
 
 static void fill_audio(void *userdata, Uint8 *output, int length)
@@ -223,7 +180,6 @@ static void fill_audio(void *userdata, Uint8 *output, int length)
         filled += got;
     }
     SDL_memset(output + filled, 0, (size_t)(length - filled));
-    mix_static(output, length);
 }
 
 static uint64_t frames_for(uint32_t milliseconds, uint32_t rate)
@@ -273,16 +229,7 @@ void sim_audio_tick(uint32_t elapsed_ms)
     if (!audio.virtual_output || audio.state != HAL_AUDIO_PLAYING || !track->open) {
         return;
     }
-    uint64_t wanted = frames_for(elapsed_ms, track->decoder.sample_rate);
-    while (wanted > 0) {
-        uint64_t asked = wanted < CHUNK_FRAMES ? wanted : CHUNK_FRAMES;
-        uint64_t got = sim_decoder_read_stereo(&track->decoder, chunk, asked);
-        if (got == 0) {
-            break;
-        }
-        measure_chunk(got);
-        wanted -= got;
-    }
+    track->decoder.frame += frames_for(elapsed_ms, track->decoder.sample_rate);
     if (track->decoder.frame >= track->decoder.total_frames) {
         switch_to_next();
     }
@@ -395,35 +342,6 @@ void hal_audio_set_output(HalAudioOutput output)
 {
     lock();
     audio.output = output;
-    unlock();
-}
-
-void hal_audio_click(uint32_t level)
-{
-    lock();
-    if (audio.state == HAL_AUDIO_PLAYING) {
-        click_start(&audio.click, audio.stream_rate, level, SDL_GetTicks());
-    }
-    unlock();
-}
-
-HalAudioMeasure hal_audio_measure(void)
-{
-    lock();
-    HalAudioMeasure measure = audio.measure;
-    audio.measure = (HalAudioMeasure){0};
-    unlock();
-    return measure;
-}
-
-void hal_audio_static(uint32_t level)
-{
-    lock();
-    if (!audio.noise_started && level > 0) {
-        static_noise_start(&audio.noise, DEVICE_RATE, SDL_GetTicks());
-        audio.noise_started = true;
-    }
-    static_noise_set_level(&audio.noise, level);
     unlock();
 }
 
