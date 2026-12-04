@@ -1,0 +1,491 @@
+name = "VFD with Cover"
+author = "Sebastian Hänichen"
+description = "inspired by VFD of old CD players"
+selection = "selection"
+
+[colors]
+background = "#001a11"
+text = "#00ffff"
+text_secondary = "#00cccc"
+text_tertiary = "#1aa3a3"
+selection_background = "#00cccc"
+selection_top = "#009999"
+selection_shine = "#009999"
+selection_text = "#003333"
+header_background = "#001a1a"
+header_top = "#003333"
+header_text = "#00ffff"
+divider = "#003333"
+scrollbar_thumb = "#003333"
+danger = "#cd224f"
+success = "#00ffff"
+chevron = "#009999"
+
+[boxes.selection]
+fill = "selection_background"
+ink = "selection_text"
+inset = [1, 1]
+
+[boxes.selection_flat]
+fill = "selection_background"
+ink = "selection_text"
+
+[boxes.selection_outline]
+fill = "background"
+border = "selection_top"
+border_width = 1
+border_edges = "all"
+ink = "selection_top"
+inset = [6, 1]
+
+[boxes.header]
+fill = ["header_top", "background"]
+ink = "text_tertiary"
+
+[boxes.toast]
+fill = "divider"
+border = "divider"
+border_width = 1
+border_edges = "all"
+ink = "header_text"
+
+[boxes.section]
+fill = "header_background"
+border = "divider"
+border_width = 1
+border_edges = "all"
+ink = "header_text"
+
+[boxes.scrollbar_thumb]
+fill = "divider"
+ink = "background"
+
+[boxes.progress_track]
+fill = "divider"
+ink = "background"
+
+[boxes.progress_fill]
+fill = "text"
+ink = "background"
+
+[boxes.progress_active]
+fill = "selection_background"
+ink = "background"
+
+[now_playing_scene]
+script = '''
+if width > height {
+    let p0_0 = x + 10
+    let p0_1 = y + 111
+    let p0_2 = y + 2
+    let p0_3 = x + 221
+    let p0_4 = x + 12
+    let p0_5 = y + 87
+    text("SHUFFLE", small, p0_0, p0_2, 56, 11, left, (shuffle_mode != 0 ? #00ffff : #003333))
+    text("ALBUM", small, x + 70, p0_2, 50, 11, left, (shuffle_mode == 2 ? #00ffff : #003333))
+    text("REPEAT", small, x + 126, p0_2, 50, 11, left, (repeat_mode != 0 ? #00ffff : #003333))
+    text("1", small, x + 176, p0_2, 10, 11, left, (repeat_mode == 1 ? #00ffff : #003333))
+    text("ALL", small, x + 186, p0_2, 30, 11, left, (repeat_mode == 2 ? #00ffff : #003333))
+    if 1 {
+        let cw = min(width(codec, small) + 8, 70)
+        codec(small, x + 310 - cw, p0_2, cw, 13, #00ffff)
+    }
+    text("TRACK", small, p0_0, y + 16, 50, 15, left, #00ffff)
+    if 1 {
+        let nx = x + 10
+        let ny = y + 32
+        segment_style(14, 25, 3, 8, #00ffff, #003333)
+        let number = min(track, 999)
+        digit(nx, ny, number >= 100 ? segments(number / 100 % 10) : 0)
+        digit(nx + 17, ny, number >= 10 ? segments(number / 10 % 10) : 0)
+        digit(nx + 34, ny, segments(number % 10))
+    }
+    if 1 {
+        let nx = x + 82
+        let ny = y + 18
+        segment_style(21, 39, 5, 10, #00ffff, #003333)
+        let secs = min((shown >>> 3) / 125, 35999)
+        let hours = secs / 3600
+        let minutes = secs / 60 % 60
+        let rest = secs % 60
+        let level = min(volume, 99)
+        let vs = volume_shown
+        digit(nx, ny, vs ? 0 : hours > 0 ? segments(hours % 10) : 0)
+        digit(nx + 29, ny, vs ? 0 : minutes >= 10 || hours > 0 ? segments(minutes / 10 % 10) : 0)
+        digit(nx + 54, ny, vs ? 0 : segments(minutes % 10))
+        digit(nx + 83, ny, vs ? (level >= 10 ? segments(level / 10 % 10) : 0) : segments(rest / 10 % 10))
+        digit(nx + 108, ny, segments(vs ? level % 10 : rest % 10))
+        colon(nx + 21, ny, !vs && hours > 0)
+        colon(nx + 75, ny, !vs)
+    }
+    rect(p0_0, p0_5, 206, 20, #003333)
+    lattice(p0_0, p0_5, 206, 20, 3, #001a11)
+    line(song, body, p0_4, p0_5, 202, 20, left, #00ffff)
+    rect(p0_0, p0_1, 206, 20, #003333)
+    lattice(p0_0, p0_1, 206, 20, 3, #001a11)
+    rect(p0_3, p0_1, 89, 20, #003333)
+    lattice(p0_3, p0_1, 89, 20, 3, #001a11)
+    if !(present(feedback)) {
+        line(album, small, p0_4, p0_1, 202, 20, left, #00ffff)
+    }
+    rect(p0_0, y + 63, 206, 20, #003333)
+    lattice(p0_0, y + 63, 206, 20, 3, #001a11)
+    line(artist, body, p0_4, y + 63, 202, 20, left, #00ffff)
+    if 1 {
+        let gx_1 = x + 10
+        let gy_1 = y + 137
+        let lit_1_progress_volume = (volume_shown ? volume_width(1000) : progress(1000)) * 69 / 1000
+        repeat copy_1 from 0 to 69 {
+            let cx_1 = gx_1 + copy_1 * 3
+            rect(cx_1, gy_1, 2, 7, (copy_1 < lit_1_progress_volume ? #003333 : #00ffff))
+        }
+    }
+    if present(feedback) {
+        text(feedback, small, p0_4, p0_1, 202, 20, left, #00ffff)
+    }
+    line(remaining, small, x + 220, y + 135, 59, 11, left, #00ffff)
+    line(stream, small, x + 223, p0_1, 85, 20, left, #00ffff)
+    if has_cover {
+        cover(p0_3, y + 18, 89)
+    } else {
+        rect(p0_3, y + 18, 89, 89, #001a11)
+    }
+    lattice(p0_3, y + 18, 89, 89, 3, #003333)
+} else {
+    let p0_0 = x + 10
+    let p0_1 = y + 174
+    let p0_2 = y + 24
+    let p0_3 = y + 217
+    let p0_4 = y + 251
+    let p0_5 = y + 7
+    text("SHUFFLE", small, x + 40, p0_5, 56, 15, left, (shuffle_mode != 0 ? #00ffff : #003333))
+    text("ALBUM", small, x + 100, p0_5, 50, 15, left, (shuffle_mode == 2 ? #00ffff : #003333))
+    text("REPEAT", small, p0_0, p0_2, 50, 15, left, (repeat_mode != 0 ? #00ffff : #003333))
+    text("1", small, x + 62, p0_2, 10, 15, left, (repeat_mode == 1 ? #00ffff : #003333))
+    text("ALL", small, x + 73, p0_2, 30, 15, left, (repeat_mode == 2 ? #00ffff : #003333))
+    if 1 {
+        let cw = min(width(codec, small) + 8, 60)
+        codec(small, x + 160 - cw, p0_2, cw, 15, #00ffff)
+    }
+    text("TRACK", small, x + 37, y + 58, 50, 15, left, #00ffff)
+    if 1 {
+        let nx = x + 85
+        let ny = y + 47
+        segment_style(13, 24, 3, 8, #00ffff, #003333)
+        let number = min(track, 999)
+        digit(nx, ny, number >= 100 ? segments(number / 100 % 10) : 0)
+        digit(nx + 16, ny, number >= 10 ? segments(number / 10 % 10) : 0)
+        digit(nx + 32, ny, segments(number % 10))
+    }
+    if 1 {
+        let nx = x + 16
+        let ny = y + 79
+        segment_style(22, 40, 5, 10, #00ffff, #003333)
+        let secs = min((shown >>> 3) / 125, 35999)
+        let hours = secs / 3600
+        let minutes = secs / 60 % 60
+        let rest = secs % 60
+        let level = min(volume, 99)
+        let vs = volume_shown
+        digit(nx, ny, vs ? 0 : hours > 0 ? segments(hours % 10) : 0)
+        digit(nx + 30, ny, vs ? 0 : minutes >= 10 || hours > 0 ? segments(minutes / 10 % 10) : 0)
+        digit(nx + 56, ny, vs ? 0 : segments(minutes % 10))
+        digit(nx + 86, ny, vs ? (level >= 10 ? segments(level / 10 % 10) : 0) : segments(rest / 10 % 10))
+        digit(nx + 112, ny, segments(vs ? level % 10 : rest % 10))
+        colon(nx + 22, ny, !vs && hours > 0)
+        colon(nx + 78, ny, !vs)
+    }
+    if !(badge != none) {
+        let gx_1 = x + 14
+        repeat copy_1 from 0 to 16 {
+            let cx_1 = gx_1 + copy_1 * 9
+            let beat_copy_1 = 0
+            if playing {
+                beat_copy_1 = -100
+                repeat back_copy_1 from 0 to 3 {
+                    let f = tick - back_copy_1
+                    let v = f * 0x9E3779B1 + copy_1 * 0x85EBCA6B
+                    v = v ^ (v >>> 15)
+                    v = v * 0x2C1B3C6D
+                    v = v ^ (v >>> 12)
+                    let phase = (f >>> 1) % 3 * 2 + (f & 1)
+                    let pulse = phase == 0 ? 3 : phase == 1 ? 1 : 0
+                    beat_copy_1 = max(beat_copy_1, 5 - 4 * copy_1 / 16 + (copy_1 < 16 / 2 ? pulse : 0) + (v >>> 30) - ((v >>> 28) & 3) / 2 - 2 * back_copy_1)
+                }
+                beat_copy_1 = min(max(beat_copy_1, 0), 8)
+            }
+            if 1 {
+                let gy_2 = y + 163
+                repeat copy_2 from 0 to 8 {
+                    let cy_2 = gy_2 + copy_2 * -5
+                    rect(cx_1, cy_2, 7, 3, (copy_2 < (beat_copy_1 * 125) * 8 / 1000 ? #003333 : #00ffff))
+                }
+            }
+        }
+    }
+    rect(p0_0, p0_1, 150, 20, #003333)
+    lattice(p0_0, p0_1, 150, 20, 3, #001a11)
+    line(song, body, p0_0, p0_1, 150, 20, center, #00ffff)
+    rect(p0_0, p0_1, 150, 20, #003333)
+    lattice(p0_0, p0_1, 150, 20, 3, #001a11)
+    rect(p0_0, p0_1, 150, 20, #003333)
+    lattice(p0_0, p0_1, 150, 20, 3, #001a11)
+    if !(present(feedback)) {
+        line(album, small, p0_0, p0_1, 150, 20, center, #00ffff)
+    }
+    rect(p0_0, p0_1, 150, 20, #003333)
+    lattice(p0_0, p0_1, 150, 20, 3, #001a11)
+    line(artist, body, p0_0, p0_1, 150, 20, center, #00ffff)
+    if present(lyric) {
+        if present(lyric) {
+            line(lyric, body, p0_0, p0_3, 150, 20, center, #00ffff)
+        } else {
+            line(artist, body, p0_0, p0_3, 150, 20, center, #00ffff)
+        }
+    }
+    if !(present(lyric)) {
+        line(album, body, p0_0, p0_3, 150, 20, center, #00ffff)
+    }
+    if 1 {
+        let gx_1 = x + 11
+        let gy_1 = y + 244
+        let lit_1_progress_volume = (volume_shown ? volume_width(1000) : progress(1000)) * 37 / 1000
+        repeat copy_1 from 0 to 37 {
+            let cx_1 = gx_1 + copy_1 * 4
+            rect(cx_1, gy_1, 3, 4, (copy_1 < lit_1_progress_volume ? #003333 : #00ffff))
+        }
+    }
+    if present(feedback) {
+        text(feedback, small, p0_0, p0_4, 150, 15, center, #00ffff)
+    }
+    line(remaining, small, p0_0, p0_4, 150, 15, right, #00ffff)
+    line(stream, small, p0_0, p0_4, 100, 15, left, #00ffff)
+    if has_cover {
+        cover(x + 184, y + 18, 96)
+    } else {
+        rect(x + 184, y + 18, 96, 96, #001a11)
+    }
+    lattice(x + 232, y + 153, 150, 20, 3, #003333)
+}
+'''
+design = "{\"version\":2,\"screen\":\"playing\",\"elements\":[{\"id\":465,\"kind\":\"text\",\"name\":\"\",\"hidden\":false,\"at\":{\"wide\":{\"x\":10,\"y\":2,\"w\":56,\"h\":11},\"tall\":{\"x\":40,\"y\":7,\"w\":56,\"h\":15}},\"bind\":{\"color\":{\"when\":{\"on\":\"shuffle\"},\"color\":\"@text\"}},\"source\":\"custom\",\"custom\":\"SHUFFLE\",\"size\":\"small\",\"align\":\"left\",\"color\":\"@divider\",\"scroll\":false},{\"id\":466,\"kind\":\"text\",\"name\":\"\",\"hidden\":false,\"at\":{\"wide\":{\"x\":70,\"y\":2,\"w\":50,\"h\":11},\"tall\":{\"x\":100,\"y\":7,\"w\":50,\"h\":15}},\"bind\":{\"color\":{\"when\":{\"on\":\"shuffle_album\",\"not\":false},\"color\":\"@text\"}},\"source\":\"custom\",\"custom\":\"ALBUM\",\"size\":\"small\",\"align\":\"left\",\"color\":\"@divider\",\"scroll\":false},{\"id\":467,\"kind\":\"text\",\"name\":\"\",\"hidden\":false,\"at\":{\"wide\":{\"x\":126,\"y\":2,\"w\":50,\"h\":11},\"tall\":{\"x\":10,\"y\":24,\"w\":50,\"h\":15}},\"bind\":{\"color\":{\"when\":{\"on\":\"repeat\",\"not\":false},\"color\":\"@text\"}},\"source\":\"custom\",\"custom\":\"REPEAT\",\"size\":\"small\",\"align\":\"left\",\"color\":\"@divider\",\"scroll\":false},{\"id\":468,\"kind\":\"text\",\"name\":\"\",\"hidden\":false,\"at\":{\"wide\":{\"x\":176,\"y\":2,\"w\":10,\"h\":11},\"tall\":{\"x\":62,\"y\":24,\"w\":10,\"h\":15}},\"bind\":{\"color\":{\"when\":{\"on\":\"repeat_one\",\"not\":false},\"color\":\"@text\"}},\"source\":\"custom\",\"custom\":\"1\",\"size\":\"small\",\"align\":\"left\",\"color\":\"@divider\",\"scroll\":false},{\"id\":469,\"kind\":\"text\",\"name\":\"\",\"hidden\":false,\"at\":{\"wide\":{\"x\":186,\"y\":2,\"w\":30,\"h\":11},\"tall\":{\"x\":73,\"y\":24,\"w\":30,\"h\":15}},\"bind\":{\"color\":{\"when\":{\"on\":\"repeat_all\"},\"color\":\"@text\"}},\"source\":\"custom\",\"custom\":\"ALL\",\"size\":\"small\",\"align\":\"left\",\"color\":\"@divider\",\"scroll\":false},{\"id\":470,\"kind\":\"text\",\"name\":\"\",\"hidden\":false,\"at\":{\"wide\":{\"x\":240,\"y\":2,\"w\":70,\"h\":13,\"align\":\"right\"},\"tall\":{\"x\":100,\"y\":24,\"w\":60,\"h\":15,\"align\":\"right\"}},\"bind\":{},\"source\":\"codecbox\",\"custom\":\"Hello\",\"size\":\"small\",\"align\":\"left\",\"color\":\"@text\",\"scroll\":false},{\"id\":471,\"kind\":\"text\",\"name\":\"\",\"hidden\":false,\"at\":{\"wide\":{\"x\":10,\"y\":16,\"w\":50,\"h\":15},\"tall\":{\"x\":37,\"y\":58,\"w\":50,\"h\":15}},\"bind\":{},\"source\":\"custom\",\"custom\":\"TRACK\",\"size\":\"small\",\"align\":\"left\",\"color\":\"@text\",\"scroll\":false},{\"id\":472,\"kind\":\"number\",\"name\":\"\",\"hidden\":false,\"at\":{\"wide\":{\"x\":10,\"y\":32,\"w\":50,\"h\":25},\"tall\":{\"x\":85,\"y\":47,\"w\":46,\"h\":24}},\"bind\":{},\"show\":\"track\",\"lit\":\"@text\",\"dim\":\"@divider\",\"lean\":8},{\"id\":473,\"kind\":\"number\",\"name\":\"\",\"hidden\":false,\"at\":{\"wide\":{\"x\":82,\"y\":18,\"w\":138,\"h\":39},\"tall\":{\"x\":16,\"y\":79,\"w\":134,\"h\":40}},\"bind\":{},\"show\":\"time_volume\",\"lit\":\"@text\",\"dim\":\"@divider\",\"lean\":10},{\"id\":480,\"kind\":\"group\",\"name\":\"Level bars\",\"hidden\":false,\"at\":{\"wide\":null,\"tall\":{\"x\":14,\"y\":128,\"w\":142,\"h\":38}},\"bind\":{\"show\":{\"when\":{\"on\":\"badge\",\"not\":true}}},\"children\":[{\"id\":479,\"kind\":\"group\",\"name\":\"Bar\",\"hidden\":false,\"at\":{\"wide\":null,\"tall\":{\"x\":0,\"y\":35,\"w\":7,\"h\":3}},\"bind\":{},\"children\":[{\"id\":478,\"kind\":\"box\",\"name\":\"Cell\",\"hidden\":false,\"at\":{\"wide\":null,\"tall\":{\"x\":0,\"y\":0,\"w\":7,\"h\":3}},\"bind\":{\"color\":{\"when\":{\"on\":\"lit\",\"source\":\"beat\"},\"color\":\"@divider\"}},\"fill\":\"solid\",\"color\":\"@text\",\"top\":\"@header_top\",\"bottom\":\"@header_background\",\"radius\":0,\"border\":0,\"borderColor\":\"@divider\",\"taper\":0,\"grid\":0,\"gridColor\":\"@background\"}],\"clip\":false,\"repeat\":{\"count\":8,\"columns\":1,\"dx\":0,\"dy\":-5,\"turn\":0,\"start\":0,\"spin\":0}}],\"clip\":false,\"repeat\":{\"count\":16,\"columns\":16,\"dx\":9,\"dy\":0,\"turn\":0,\"start\":0,\"spin\":0}},{\"id\":481,\"kind\":\"box\",\"name\":\"Title glass\",\"hidden\":false,\"at\":{\"wide\":{\"x\":10,\"y\":87,\"w\":206,\"h\":20},\"tall\":{\"x\":10,\"y\":174,\"w\":150,\"h\":20}},\"bind\":{},\"fill\":\"solid\",\"color\":\"@divider\",\"top\":\"@header_top\",\"bottom\":\"@header_background\",\"radius\":0,\"border\":0,\"borderColor\":\"@divider\",\"taper\":0,\"grid\":3,\"gridColor\":\"@background\"},{\"id\":482,\"kind\":\"text\",\"name\":\"\",\"hidden\":false,\"at\":{\"wide\":{\"x\":12,\"y\":87,\"w\":202,\"h\":20},\"tall\":{\"x\":10,\"y\":174,\"w\":150,\"h\":20,\"align\":\"center\"}},\"bind\":{},\"source\":\"song\",\"custom\":\"Hello\",\"size\":\"medium\",\"align\":\"left\",\"color\":\"@text\",\"scroll\":true},{\"id\":563,\"kind\":\"box\",\"name\":\"Album glass\",\"hidden\":false,\"at\":{\"wide\":{\"x\":10,\"y\":111,\"w\":206,\"h\":20},\"tall\":{\"x\":10,\"y\":174,\"w\":150,\"h\":20}},\"bind\":{},\"fill\":\"solid\",\"color\":\"@divider\",\"top\":\"@header_top\",\"bottom\":\"@header_background\",\"radius\":0,\"border\":0,\"borderColor\":\"@divider\",\"taper\":0,\"grid\":3,\"gridColor\":\"@background\"},{\"id\":566,\"kind\":\"box\",\"name\":\"Album glass\",\"hidden\":false,\"at\":{\"wide\":{\"x\":221,\"y\":111,\"w\":89,\"h\":20},\"tall\":{\"x\":10,\"y\":174,\"w\":150,\"h\":20}},\"bind\":{},\"fill\":\"solid\",\"color\":\"@divider\",\"top\":\"@header_top\",\"bottom\":\"@header_background\",\"radius\":0,\"border\":0,\"borderColor\":\"@divider\",\"taper\":0,\"grid\":3,\"gridColor\":\"@background\",\"locked\":false},{\"id\":562,\"kind\":\"text\",\"name\":\"\",\"hidden\":false,\"at\":{\"wide\":{\"x\":12,\"y\":111,\"w\":202,\"h\":20},\"tall\":{\"x\":10,\"y\":174,\"w\":150,\"h\":20,\"align\":\"center\"}},\"bind\":{\"show\":{\"when\":{\"on\":\"feedback\",\"not\":true}}},\"source\":\"album\",\"custom\":\"Hello\",\"size\":\"small\",\"align\":\"left\",\"color\":\"@text\",\"scroll\":true},{\"id\":496,\"kind\":\"box\",\"name\":\"Artist glass\",\"hidden\":false,\"at\":{\"wide\":{\"x\":10,\"y\":63,\"w\":206,\"h\":20},\"tall\":{\"x\":10,\"y\":174,\"w\":150,\"h\":20}},\"bind\":{},\"fill\":\"solid\",\"color\":\"@divider\",\"top\":\"@header_top\",\"bottom\":\"@header_background\",\"radius\":0,\"border\":0,\"borderColor\":\"@divider\",\"taper\":0,\"grid\":3,\"gridColor\":\"@background\"},{\"id\":483,\"kind\":\"text\",\"name\":\"\",\"hidden\":false,\"at\":{\"wide\":{\"x\":12,\"y\":63,\"w\":202,\"h\":20},\"tall\":null},\"bind\":{},\"source\":\"artist\",\"custom\":\"Hello\",\"size\":\"medium\",\"align\":\"left\",\"color\":\"@text\",\"scroll\":true},{\"id\":484,\"kind\":\"text\",\"name\":\"\",\"hidden\":false,\"at\":{\"wide\":null,\"tall\":{\"x\":10,\"y\":174,\"w\":150,\"h\":20,\"align\":\"center\"}},\"bind\":{},\"source\":\"artist\",\"custom\":\"Hello\",\"size\":\"medium\",\"align\":\"left\",\"color\":\"@text\",\"scroll\":true},{\"id\":485,\"kind\":\"text\",\"name\":\"\",\"hidden\":false,\"at\":{\"wide\":null,\"tall\":{\"x\":10,\"y\":217,\"w\":150,\"h\":20,\"align\":\"center\"}},\"bind\":{\"show\":{\"when\":{\"on\":\"lyric\"}}},\"source\":\"lyric\",\"custom\":\"Hello\",\"size\":\"medium\",\"align\":\"left\",\"color\":\"@text\",\"scroll\":true},{\"id\":486,\"kind\":\"text\",\"name\":\"\",\"hidden\":false,\"at\":{\"wide\":null,\"tall\":{\"x\":10,\"y\":217,\"w\":150,\"h\":20,\"align\":\"center\"}},\"bind\":{\"show\":{\"when\":{\"on\":\"lyric\",\"not\":true}}},\"source\":\"album\",\"custom\":\"Hello\",\"size\":\"medium\",\"align\":\"left\",\"color\":\"@text\",\"scroll\":true},{\"id\":488,\"kind\":\"group\",\"name\":\"Progress\",\"hidden\":false,\"at\":{\"wide\":{\"x\":10,\"y\":137,\"w\":206,\"h\":7},\"tall\":null},\"bind\":{},\"children\":[{\"id\":487,\"kind\":\"box\",\"name\":\"Cell\",\"hidden\":false,\"at\":{\"wide\":{\"x\":0,\"y\":0,\"w\":2,\"h\":7},\"tall\":null},\"bind\":{\"color\":{\"when\":{\"on\":\"lit\",\"source\":\"progress_volume\",\"not\":false},\"color\":\"@divider\"}},\"fill\":\"solid\",\"color\":\"@text\",\"top\":\"@header_top\",\"bottom\":\"@header_background\",\"radius\":0,\"border\":0,\"borderColor\":\"@divider\",\"taper\":0,\"grid\":0,\"gridColor\":\"@background\"}],\"clip\":false,\"repeat\":{\"count\":69,\"columns\":75,\"dx\":3,\"dy\":0,\"turn\":0,\"start\":0,\"spin\":0}},{\"id\":490,\"kind\":\"group\",\"name\":\"Progress\",\"hidden\":false,\"at\":{\"wide\":null,\"tall\":{\"x\":11,\"y\":244,\"w\":147,\"h\":4}},\"bind\":{},\"children\":[{\"id\":489,\"kind\":\"box\",\"name\":\"Cell\",\"hidden\":false,\"at\":{\"wide\":null,\"tall\":{\"x\":0,\"y\":0,\"w\":3,\"h\":4}},\"bind\":{\"color\":{\"when\":{\"on\":\"lit\",\"source\":\"progress_volume\"},\"color\":\"@divider\"}},\"fill\":\"solid\",\"color\":\"@text\",\"top\":\"@header_top\",\"bottom\":\"@header_background\",\"radius\":0,\"border\":0,\"borderColor\":\"@divider\",\"taper\":0,\"grid\":0,\"gridColor\":\"@background\"}],\"clip\":false,\"repeat\":{\"count\":37,\"columns\":37,\"dx\":4,\"dy\":0,\"turn\":0,\"start\":0,\"spin\":0}},{\"id\":491,\"kind\":\"text\",\"name\":\"Messages\",\"hidden\":false,\"at\":{\"wide\":{\"x\":12,\"y\":111,\"w\":202,\"h\":20},\"tall\":{\"x\":10,\"y\":251,\"w\":150,\"h\":15,\"align\":\"center\"}},\"bind\":{\"show\":{\"when\":{\"on\":\"feedback\"}}},\"source\":\"feedback\",\"custom\":\"Hello\",\"size\":\"small\",\"align\":\"left\",\"color\":\"@text\",\"scroll\":false},{\"id\":492,\"kind\":\"text\",\"name\":\"\",\"hidden\":false,\"at\":{\"wide\":{\"x\":220,\"y\":135,\"w\":59,\"h\":11,\"align\":\"left\"},\"tall\":{\"x\":10,\"y\":251,\"w\":150,\"h\":15,\"align\":\"right\"}},\"bind\":{},\"source\":\"remaining\",\"custom\":\"Hello\",\"size\":\"small\",\"align\":\"left\",\"color\":\"@text\",\"scroll\":true},{\"id\":493,\"kind\":\"text\",\"name\":\"\",\"hidden\":false,\"at\":{\"wide\":{\"x\":223,\"y\":111,\"w\":85,\"h\":20,\"align\":\"left\"},\"tall\":{\"x\":10,\"y\":251,\"w\":100,\"h\":15}},\"bind\":{},\"source\":\"stream\",\"custom\":\"Hello\",\"size\":\"small\",\"align\":\"left\",\"color\":\"@text\",\"scroll\":true},{\"id\":521,\"kind\":\"cover\",\"name\":\"\",\"hidden\":false,\"at\":{\"wide\":{\"x\":221,\"y\":18,\"w\":89,\"h\":89},\"tall\":{\"x\":184,\"y\":18,\"w\":96,\"h\":96}},\"bind\":{},\"shape\":\"square\",\"placeholder\":\"@background\",\"reflection\":false,\"corner\":0},{\"id\":561,\"kind\":\"box\",\"name\":\"Album glass\",\"hidden\":false,\"at\":{\"wide\":{\"x\":221,\"y\":18,\"w\":89,\"h\":89},\"tall\":{\"x\":232,\"y\":153,\"w\":150,\"h\":20}},\"bind\":{},\"fill\":\"none\",\"color\":\"@divider\",\"top\":\"@header_top\",\"bottom\":\"@header_background\",\"radius\":0,\"border\":0,\"borderColor\":\"@divider\",\"taper\":0,\"grid\":3,\"gridColor\":\"@divider\"}]}"
+
+[home_scene]
+script = '''
+backdrop(x, y, width, height)
+if width > height {
+    let p0_0 = x + 176
+    menu(x, y, 176, 146)
+    rect(p0_0, y, 144, 146, #08080a)
+    rect(p0_0, y, 1, 146, #003333)
+    if has_cover {
+        cover(p0_0, y, 146)
+    } else {
+        rect(p0_0, y, 146, 146, #001a11)
+    }
+} else {
+    let p0_0 = y + 146
+    let p0_1 = x + 18
+    menu(x, y, 170, 146)
+    rect(x, p0_0, 170, 134, #08080a)
+    rect(x, p0_0, 170, 1, #003333)
+    if has_cover {
+        cover(p0_1, p0_0, 134)
+    } else {
+        rect(p0_1, p0_0, 134, 134, #001a11)
+    }
+}
+'''
+design = "{\"version\":2,\"screen\":\"home\",\"elements\":[{\"id\":324,\"kind\":\"box\",\"name\":\"Background\",\"hidden\":false,\"at\":{\"wide\":{\"x\":0,\"y\":0,\"w\":320,\"h\":146},\"tall\":{\"x\":0,\"y\":0,\"w\":170,\"h\":280}},\"bind\":{},\"fill\":\"wallpaper\",\"color\":\"@header_background\",\"top\":\"@header_top\",\"bottom\":\"@header_background\",\"radius\":0,\"border\":0,\"borderColor\":\"@divider\",\"taper\":0,\"grid\":0,\"gridColor\":\"@background\",\"locked\":true},{\"id\":325,\"kind\":\"menu\",\"name\":\"Menu\",\"hidden\":false,\"at\":{\"wide\":{\"x\":0,\"y\":0,\"w\":176,\"h\":146},\"tall\":{\"x\":0,\"y\":0,\"w\":170,\"h\":146}},\"bind\":{}},{\"id\":326,\"kind\":\"box\",\"name\":\"Art panel\",\"hidden\":false,\"at\":{\"wide\":{\"x\":176,\"y\":0,\"w\":144,\"h\":146},\"tall\":{\"x\":0,\"y\":146,\"w\":170,\"h\":134}},\"bind\":{},\"fill\":\"solid\",\"color\":\"#08080a\",\"top\":\"@header_top\",\"bottom\":\"@header_background\",\"radius\":0,\"border\":0,\"borderColor\":\"@divider\",\"taper\":0,\"grid\":0,\"gridColor\":\"@background\"},{\"id\":327,\"kind\":\"box\",\"name\":\"Divider\",\"hidden\":false,\"at\":{\"wide\":{\"x\":176,\"y\":0,\"w\":1,\"h\":146},\"tall\":{\"x\":0,\"y\":146,\"w\":170,\"h\":1}},\"bind\":{},\"fill\":\"solid\",\"color\":\"@divider\",\"top\":\"@header_top\",\"bottom\":\"@header_background\",\"radius\":0,\"border\":0,\"borderColor\":\"@divider\",\"taper\":0,\"grid\":0,\"gridColor\":\"@background\"},{\"id\":328,\"kind\":\"cover\",\"name\":\"\",\"hidden\":false,\"at\":{\"wide\":{\"x\":176,\"y\":0,\"w\":146,\"h\":146},\"tall\":{\"x\":18,\"y\":146,\"w\":134,\"h\":134}},\"bind\":{},\"shape\":\"square\",\"placeholder\":\"@background\",\"reflection\":false,\"corner\":0}],\"upright\":\"auto\"}"
+
+[lyrics_scene]
+script = '''
+rect(x, y, width, height, #001a11)
+if width > height {
+    let p0_0 = x + 8
+    let p0_1 = y + 8
+    let p0_2 = y + 130
+    if has_cover {
+        cover(p0_0, p0_1, 96)
+    } else {
+        rect(p0_0, p0_1, 96, 96, #003333)
+    }
+    text(artist, small, p0_0, y + 108, 96, 18, center, #00ffff)
+    rect(p0_0, p0_2, 96, 3, #003333)
+    rect(p0_0, p0_2, (96 * (volume_shown ? volume_width(1000) : progress(1000)) / 1000), 3, #00ffff)
+    lyrics(body, x + 112, y, 200, 146, left, #00ffff, #1aa3a3)
+} else {
+    let p0_0 = x + 8
+    let p0_1 = x + 45
+    let p0_2 = y + 8
+    let p0_3 = y + 114
+    if has_cover {
+        cover(p0_1, p0_2, 80)
+    } else {
+        rect(p0_1, p0_2, 80, 80, #003333)
+    }
+    text(artist, small, p0_0, y + 92, 154, 18, center, #00ffff)
+    rect(p0_0, p0_3, 154, 3, #003333)
+    rect(p0_0, p0_3, (154 * (volume_shown ? volume_width(1000) : progress(1000)) / 1000), 3, #00ffff)
+    lyrics(body, p0_0, y + 122, 154, 158, center, #00ffff, #1aa3a3)
+}
+'''
+design = "{\"version\":2,\"screen\":\"lyrics\",\"elements\":[{\"id\":302,\"kind\":\"box\",\"name\":\"Background\",\"hidden\":false,\"at\":{\"wide\":{\"x\":0,\"y\":0,\"w\":320,\"h\":146},\"tall\":{\"x\":0,\"y\":0,\"w\":170,\"h\":280}},\"bind\":{},\"fill\":\"solid\",\"color\":\"@background\",\"top\":\"@header_top\",\"bottom\":\"@header_background\",\"radius\":0,\"border\":0,\"borderColor\":\"@divider\",\"taper\":0,\"grid\":0,\"gridColor\":\"@background\",\"locked\":true},{\"id\":303,\"kind\":\"cover\",\"name\":\"\",\"hidden\":false,\"at\":{\"wide\":{\"x\":8,\"y\":8,\"w\":96,\"h\":96},\"tall\":{\"x\":45,\"y\":8,\"w\":80,\"h\":80}},\"bind\":{},\"shape\":\"square\",\"placeholder\":\"@divider\",\"reflection\":false,\"corner\":0},{\"id\":304,\"kind\":\"text\",\"name\":\"\",\"hidden\":false,\"at\":{\"wide\":{\"x\":8,\"y\":108,\"w\":96,\"h\":18,\"align\":\"center\"},\"tall\":{\"x\":8,\"y\":92,\"w\":154,\"h\":18,\"align\":\"center\"}},\"bind\":{},\"source\":\"artist\",\"custom\":\"Hello\",\"size\":\"small\",\"align\":\"left\",\"color\":\"@text\",\"scroll\":false},{\"id\":305,\"kind\":\"box\",\"name\":\"Progress track\",\"hidden\":false,\"at\":{\"wide\":{\"x\":8,\"y\":130,\"w\":96,\"h\":3},\"tall\":{\"x\":8,\"y\":114,\"w\":154,\"h\":3}},\"bind\":{},\"fill\":\"solid\",\"color\":\"@divider\",\"top\":\"@header_top\",\"bottom\":\"@header_background\",\"radius\":0,\"border\":0,\"borderColor\":\"@divider\",\"taper\":0,\"grid\":0,\"gridColor\":\"@background\"},{\"id\":306,\"kind\":\"box\",\"name\":\"Progress\",\"hidden\":false,\"at\":{\"wide\":{\"x\":8,\"y\":130,\"w\":96,\"h\":3},\"tall\":{\"x\":8,\"y\":114,\"w\":154,\"h\":3}},\"bind\":{\"w\":{\"source\":\"progress_volume\",\"from\":0,\"to\":100}},\"fill\":\"solid\",\"color\":\"@text\",\"top\":\"@header_top\",\"bottom\":\"@header_background\",\"radius\":0,\"border\":0,\"borderColor\":\"@divider\",\"taper\":0,\"grid\":0,\"gridColor\":\"@background\"},{\"id\":307,\"kind\":\"text\",\"name\":\"Lyrics\",\"hidden\":false,\"at\":{\"wide\":{\"x\":112,\"y\":0,\"w\":200,\"h\":146,\"align\":\"left\"},\"tall\":{\"x\":8,\"y\":122,\"w\":154,\"h\":158,\"align\":\"center\"}},\"bind\":{},\"source\":\"lyricpage\",\"custom\":\"Hello\",\"size\":\"medium\",\"align\":\"left\",\"color\":\"@text_tertiary\",\"scroll\":false,\"current\":\"@text\"}]}"
+
+[icons]
+home_music = [
+    "........................",
+    "..................354...",
+    "............358acfff8...",
+    "........4acfffffffff8...",
+    "........8fffffffffff8...",
+    "........8fffffffffff8...",
+    "........8ffffffca8af8...",
+    "........8fc853....8f8...",
+    "........8f8.......8f8...",
+    "........8f8.......8f8...",
+    "........8f8.......8f8...",
+    "........8f8.......8f8...",
+    "........8f8.......8f8...",
+    "........8f8...19ffdf8...",
+    "........8f8...cfffff8...",
+    "....19ffdf8..6ffffff8...",
+    "....cfffff8..8ffffff8...",
+    "...6ffffff8..6ffffff6...",
+    "...8ffffff8...cffffc....",
+    "...6ffffff6...19ff91....",
+    "....cffffc..............",
+    "....19ff91..............",
+    "........................",
+    "........................",
+]
+home_audiobooks = [
+    "........................",
+    "........................",
+    "........................",
+    "........................",
+    "........................",
+    "..da74............47ad..",
+    "..fffffb852..258bfffff..",
+    "..fffffffff..fffffffff..",
+    "..fffffffff..fffffffff..",
+    "..fffffffff..fffffffff..",
+    "..fffffffff..fffffffff..",
+    "..fffffffff..fffffffff..",
+    "..fffffffff..fffffffff..",
+    "..fffffffff..fffffffff..",
+    "..fffffffff..fffffffff..",
+    "..fffffffff..fffffffff..",
+    "..fffffffff..fffffffff..",
+    "..fffffffff..fffffffff..",
+    "..fffffffff..fffffffff..",
+    "..258bfffff..fffffb852..",
+    ".......47ad..da74.......",
+    "........................",
+    "........................",
+    "........................",
+]
+home_podcasts = [
+    "........................",
+    "........................",
+    "..........8ee8..........",
+    ".........8ffff8.........",
+    ".........effffe.........",
+    ".........ffffff.........",
+    ".........ffffff.........",
+    ".........ffffff.........",
+    ".........ffffff.........",
+    ".........ffffff.........",
+    ".........ffffff.........",
+    "....8f4..ffffff..4f8....",
+    "....5f8..cffffc..8f5....",
+    "....1fd..3effe3..df1....",
+    ".....9f8..2772..8f9.....",
+    ".....1ef8......8fe1.....",
+    "......3efd8448dfe3......",
+    ".......19ffffff91.......",
+    ".........15ff51.........",
+    "...........ff...........",
+    ".......1888ff8881.......",
+    ".......8ffffffff8.......",
+    ".......1888888881.......",
+    "........................",
+]
+home_settings = [
+    "........................",
+    ".........288882.........",
+    ".........4ffff4.........",
+    ".....69..4ffff4..96.....",
+    "....6ff9.6ffff6.9ff6....",
+    "...6ffffdffffffdffff6...",
+    "...9ffffffffffffffff9...",
+    "....9ffffffffffffff9....",
+    ".....dfffffbbfffffd.....",
+    ".2446ffffc2..2cffff6442.",
+    ".8fffffff2....2fffffff8.",
+    ".8ffffffb......bffffff8.",
+    ".8ffffffb......bffffff8.",
+    ".8fffffff2....2fffffff8.",
+    ".2446ffffc2..2cffff6442.",
+    ".....dfffffbbfffffd.....",
+    "....9ffffffffffffff9....",
+    "...9ffffffffffffffff9...",
+    "...6ffffdffffffdffff6...",
+    "....6ff9.6ffff6.9ff6....",
+    ".....69..4ffff4..96.....",
+    ".........4ffff4.........",
+    ".........288882.........",
+    "........................",
+]
+home_diagnostics = [
+    "........................",
+    "........................",
+    "........................",
+    "........................",
+    ".........3b3............",
+    ".........cfb............",
+    "........3fff1...........",
+    "........9fff5...........",
+    ".......1efff9...........",
+    ".......6ffcfd...........",
+    ".......cfc5ff3..........",
+    ".244446ff61ff7..2444442.",
+    "2effffffe1.bfb.2efffffe2",
+    "2effffff8..7ff17ffffffe2",
+    ".2444444...3ff5dfb44442.",
+    "............dfcff5......",
+    "............9fffe.......",
+    "............5fff8.......",
+    "............1fff2.......",
+    ".............bfc........",
+    ".............3b3........",
+    "........................",
+    "........................",
+    "........................",
+]
+home_now_playing = [
+    "........................",
+    ".........368863.........",
+    "......18dffffffd81......",
+    ".....4dffeb88beffd4.....",
+    "....6ffd6......6dff6....",
+    "...4ff91........19ff4...",
+    "..1df9............9fd1..",
+    "..8fd1...94.......1df8..",
+    "..df6....bfa1......6fd..",
+    ".3fe.....bffe7......ef3.",
+    ".6fb.....bffffc4....bf6.",
+    ".8f8.....bffffff91..8f8.",
+    ".8f8.....bffffff91..8f8.",
+    ".6fb.....bffffc4....bf6.",
+    ".3fe.....bffe7......ef3.",
+    "..df6....bfa1......6fd..",
+    "..8fd1...94.......1df8..",
+    "..1df9............9fd1..",
+    "...4ff91........19ff4...",
+    "....6ffd6......6dff6....",
+    ".....4dffeb88beffd4.....",
+    "......18dffffffd81......",
+    ".........368863.........",
+    "........................",
+]
