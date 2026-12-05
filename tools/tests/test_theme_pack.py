@@ -635,6 +635,30 @@ class IconTest(unittest.TestCase):
         with self.assertRaisesRegex(theme_pack.ThemeError, "make some icons smaller"):
             theme_pack.pack({"name": "Full", "icons": full}, dark, colors, boxes, icons=icons)
 
+    def test_the_mesh_theme_packs_the_dark_palette_with_a_mesh_scene(self):
+        root = TOOLS_DIRECTORY.parent
+        folder = root / "assets" / "themes"
+        definitions = root / "src" / "ui" / "include" / "ui"
+        colors = theme_pack.names_in(definitions / "theme_colors.def")
+        boxes = theme_pack.names_in(definitions / "theme_boxes.def")
+        base = theme_pack.read_source(folder / "dark.toml")
+        source = theme_pack.read_source(folder / "mesh.toml")
+        theme = theme_pack.with_scene(source, folder, "mesh.toml")
+        package = theme_pack.pack(theme, base, colors, boxes, "mesh.toml", scene_names=scene_names())
+        entries = asset_entries(package)
+        scene = next(entry for entry in entries if entry[0] == theme_pack.SCENE_KIND)
+        kind, flags, code_bytes, string_bytes, _, _, offset, _ = scene
+        self.assertEqual(0, flags & theme_pack.SCENE_CHROME)
+        self.assertGreater(code_bytes, 0)
+        self.assertEqual(0, string_bytes)
+        self.assertEqual(base["colors"], source["colors"])
+        self.assertEqual(base["boxes"], source["boxes"])
+        source_entry = next(entry for entry in entries
+                            if entry[0] == theme_pack.SCENE_SOURCE_KIND)
+        start = source_entry[6]
+        end = min([entry[6] for entry in entries if entry[6] > start] + [len(package)])
+        self.assertIn("mesh(BACK)", package[start:end].decode())
+
     def test_the_home_tiles_have_an_icon_each_after_the_older_icons(self):
         names = [name for name, _, _ in theme_pack.icons_in(DEFINITIONS / "theme_icons.def")]
         self.assertEqual(["home_music", "home_audiobooks", "home_podcasts", "home_settings",
