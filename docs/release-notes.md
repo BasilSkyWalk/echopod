@@ -1,5 +1,36 @@
 # EchoPod release notes
 
+## 0.16.0
+
+Ogg Vorbis, equalizer preset files on the player, shuffle and repeat marks in the status bar, albums that stay gapless when the screen goes off, and fixes. This is the recommended release for both the 8 GB and the 512 MB Echo Mini. Tested on one Echo Mini 8 GB.
+
+### Added
+
+- **Ogg Vorbis** (`.ogg`) plays (by samanz, pull request 159). Like AAC and Opus it runs the second processor at 200 MHz. Vorbis files were already in the library, so no rescan is needed.
+- **Equalizer preset files play on the player** (by samanz, pull request 158). Equalizer APO `.txt` files in a folder called `EQ` at the top of the card (for example an AutoEQ `ParametricEQ.txt`) now appear in the Equalizer list after Custom. They were hidden before because they crackled at high sample rates; above 48 kHz the two processors now share the work, and a 96 kHz FLAC with a ten-filter preset plays cleanly.
+- **Shuffle and repeat icons** (Settings → Display, Off by default; by micdudk, pull request 94). A shuffle mark and a repeat mark show in the status bar after the Bluetooth mark while Shuffle or Repeat is on; Repeat one has a 1 inside its loop.
+
+### Fixed
+
+- **Albums stay gapless when the screen goes off or on** (issue 157). With the screen off the player plays FLAC, ALAC, WAV and MP3 at 48 kHz or less with the processor at a lower speed, and it only changes speed when a song starts. When the screen went off or came back on during a song, the next song started after a short gap. Songs in the same folder now keep the speed the album is playing at; the speed changes at the next song from another folder, or at a skip or seek.
+- **A FLAC seek can't freeze the player.** Seeking in a FLAC file with a stretch that doesn't read as FLAC could scan to the end of the file. The seek now lands on the last good frame before it.
+- **A FLAC after a WAV could crash the player** when the main processor decodes FLAC itself, which it does when the second processor can't start, for example after an update until the restart. It now starts each FLAC clean.
+- **A theme's own accent colours each show their own name** in the accent list (by samanz, pull request 161). Every row showed the same name.
+
+### Known limits
+
+- **The new features were tested on an 8 GB player only.**
+- **With the screen off, an album that started with the screen on** plays at the higher speed until a song from another folder, a skip or a seek, which may cost a little battery. With the screen on, an album that started with the screen off keeps the lower speed until then, so menus can feel a little slower.
+- **Ogg Vorbis** runs the second processor at 200 MHz, like AAC and Opus, which may cost some battery (not measured yet).
+- The limits listed under 0.15.0 still apply, including Bluetooth headphones that connect but stay silent (issue 127).
+
+### When you update
+
+- **8 GB model:** copy `HIFIEC90.IMG`. **512 MB model:** copy `MINIV898.IMG`. Each model ignores the other's file.
+- Your settings and library stay.
+- After an update installs, restart the player before connecting it to a computer again.
+- Delete the update file from the player once it has installed, or it installs again.
+
 ## 0.15.0
 
 A lyrics page that themes can draw, ReplayGain, Vietnamese, more say over the volume buttons, a screen that can go dark in USB DAC mode, and fixes. This is now the recommended release for both the 8 GB and the 512 MB Echo Mini. Tested on one Echo Mini 8 GB.
