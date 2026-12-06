@@ -134,16 +134,29 @@ static void pause_between_albums(FavoritesCollector collector, uint32_t album)
     }
 }
 
+static uint32_t folder_keys(const Favorites *favorites)
+{
+    uint32_t count = 0;
+    for (int index = 0; index < favorites->count; index++) {
+        count += (favorites->keys[index] & 0xFFu) == LIBRARY_FOLDER_KEY_TAG;
+    }
+    return count;
+}
+
 uint16_t favorites_collect(const Favorites *favorites, const Library *library,
                            FavoritesCollector collector)
 {
     uint16_t found = 0;
-    uint32_t album_count = library_count(library, LIBRARY_ALBUMS);
-    uint32_t wanted = favorites->count < collector.capacity ? favorites->count : collector.capacity;
-    for (uint32_t album = 0; album < album_count && found < wanted; album++) {
-        pause_between_albums(collector, album);
-        if (favorites_contains(favorites, library_album_key(library, album))) {
-            collector.albums[found++] = (uint16_t)album;
+    LibrarySection section = collector.folders ? LIBRARY_FOLDERS : LIBRARY_ALBUMS;
+    uint32_t item_count = library_count(library, section);
+    uint32_t wanted = collector.folders ? folder_keys(favorites) : favorites->count;
+    wanted = wanted < collector.capacity ? wanted : collector.capacity;
+    for (uint32_t item = 0; item < item_count && found < wanted; item++) {
+        pause_between_albums(collector, item);
+        uint32_t key = collector.folders ? library_folder_key(library, item)
+                                         : library_album_key(library, item);
+        if (favorites_contains(favorites, key)) {
+            collector.albums[found++] = (uint16_t)item;
         }
     }
     return found;

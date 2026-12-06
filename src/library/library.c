@@ -300,7 +300,8 @@ uint32_t library_fingerprint(const Library *library)
 enum {
     KEY_TEXT_CAPACITY = 256,
     KEY_CHUNK = 32,
-    KEY_SEPARATOR = 0x1F
+    KEY_SEPARATOR = 0x1F,
+    FOLDER_KEY_DEPTH = 32
 };
 
 static uint32_t chunk_wanted(uint32_t strings_count, uint32_t offset, uint32_t done)
@@ -346,4 +347,19 @@ uint32_t library_album_key(const Library *library, uint32_t album_index)
     uint32_t hash = hash_string(library, HASH_START, artist.name);
     hash = hash_update(hash, &separator, sizeof separator);
     return hash_string(library, hash, album.title);
+}
+
+uint32_t library_folder_key(const Library *library, uint32_t folder_index)
+{
+    LibraryFolder folder;
+    uint8_t separator = KEY_SEPARATOR;
+    uint32_t hash = HASH_START;
+    for (int depth = 0; folder_index != 0 && depth < FOLDER_KEY_DEPTH; depth++) {
+        if (!library_read_folder(library, folder_index, &folder)) {
+            return 0;
+        }
+        hash = hash_update(hash_string(library, hash, folder.name), &separator, sizeof separator);
+        folder_index = folder.parent;
+    }
+    return hash << 8 | LIBRARY_FOLDER_KEY_TAG;
 }

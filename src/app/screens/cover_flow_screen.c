@@ -634,11 +634,14 @@ static ScreenAction open_album(CoverFlowScreen *flow)
 static ScreenAction toggle_favorite(CoverFlowScreen *flow)
 {
     CoverFlowTile tile;
-    if (flow->count == 0 || flow->order.kind == COVER_FLOW_FOLDERS ||
-        !resolve(flow, flow->target, &tile) || tile.album == LIBRARY_NONE) {
+    bool folders = flow->order.kind == COVER_FLOW_FOLDERS;
+    if (flow->count == 0 || !resolve(flow, flow->target, &tile) ||
+        (!folders && tile.album == LIBRARY_NONE)) {
         return screen_action_none();
     }
-    FavoriteResult result = favorites_store_toggle_album(flow->config.favorites, tile.album);
+    FavoriteResult result = folders
+                                ? favorites_store_toggle_folder(flow->config.favorites, tile.item)
+                                : favorites_store_toggle_album(flow->config.favorites, tile.album);
     toast_show(flow->config.toast, favorites_store_message(result), flow->now_ms);
     refresh_text(flow, true);
     return screen_action_none();

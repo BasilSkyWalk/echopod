@@ -1897,6 +1897,53 @@ static void a_toast_disappears_after_a_while(void)
     CHECK(app_toast_text() == NULL);
 }
 
+static void open_folders_and_hold_the_first(void)
+{
+    open_music_entry(MUSIC_FOLDERS_INDEX);
+    hold(KEY_PLAY);
+}
+
+static void holding_play_on_a_folder_adds_it_to_playlists(void)
+{
+    start_app_with_library();
+    open_folders_and_hold_the_first();
+    CHECK(title_is("Folders"));
+    CHECK(toast_is("Added to Playlists"));
+    tap(KEY_BACK);
+    move_down(MUSIC_PLAYLISTS_INDEX - MUSIC_FOLDERS_INDEX);
+    tap(KEY_PLAY);
+    CHECK(title_is("Playlists"));
+    tap(KEY_PLAY);
+    CHECK(title_is("AC DC"));
+    tap(KEY_BACK);
+    move_down(1);
+    tap(KEY_PLAY);
+    CHECK(title_is("Road Trip"));
+}
+
+static void holding_play_on_a_folder_in_playlists_removes_it(void)
+{
+    start_app_with_library();
+    open_folders_and_hold_the_first();
+    tap(KEY_BACK);
+    move_down(MUSIC_PLAYLISTS_INDEX - MUSIC_FOLDERS_INDEX);
+    tap(KEY_PLAY);
+    hold(KEY_PLAY);
+    CHECK(toast_is("Removed from Playlists"));
+    tap(KEY_PLAY);
+    CHECK(title_is("Road Trip"));
+}
+
+static void folders_in_playlists_survive_a_restart(void)
+{
+    start_app_with_library();
+    open_folders_and_hold_the_first();
+    restart_app();
+    open_music_entry(MUSIC_PLAYLISTS_INDEX);
+    tap(KEY_PLAY);
+    CHECK(title_is("AC DC"));
+}
+
 static void playlists_open_from_the_music_menu(void)
 {
     start_app_with_library();
@@ -2060,6 +2107,22 @@ static void folders_stay_lists_by_default(void)
     start_app_with_library();
     open_music_entry(MUSIC_FOLDERS_INDEX);
     CHECK(title_is("Folders"));
+}
+
+static void holding_play_in_folder_cover_flow_adds_the_folder_to_playlists(void)
+{
+    start_with_folder_flows();
+    open_music_entry(MUSIC_FOLDERS_INDEX);
+    hold(KEY_PLAY);
+    CHECK(title_is("Cover Flow"));
+    CHECK(toast_is("Added to Playlists"));
+    tap(KEY_BACK);
+    move_down(MUSIC_PLAYLISTS_INDEX - MUSIC_FOLDERS_INDEX);
+    tap(KEY_PLAY);
+    tap(KEY_PLAY);
+    CHECK(title_is("Cover Flow"));
+    tap(KEY_PLAY);
+    CHECK(title_is("Back In Black"));
 }
 
 static void playlists_open_as_cover_flow_of_their_albums(void)
@@ -4375,6 +4438,9 @@ int main(void)
         TEST_CASE(favorites_survive_a_restart),
         TEST_CASE(a_toast_disappears_after_a_while),
         TEST_CASE(playlists_open_from_the_music_menu),
+        TEST_CASE(holding_play_on_a_folder_adds_it_to_playlists),
+        TEST_CASE(holding_play_on_a_folder_in_playlists_removes_it),
+        TEST_CASE(folders_in_playlists_survive_a_restart),
         TEST_CASE(the_start_screen_setting_opens_albums),
         TEST_CASE(the_start_screen_setting_opens_now_playing),
         TEST_CASE(the_header_shows_the_play_state_and_battery),
@@ -4388,6 +4454,7 @@ int main(void)
         TEST_CASE(folders_open_as_cover_flow_of_their_subfolders),
         TEST_CASE(folders_stay_lists_by_default),
         TEST_CASE(playlists_open_as_cover_flow_of_their_albums),
+        TEST_CASE(holding_play_in_folder_cover_flow_adds_the_folder_to_playlists),
         TEST_CASE(a_playlist_flow_starts_at_the_playing_album),
         TEST_CASE(a_playlist_flow_joins_neighbouring_tracks_of_one_album),
         TEST_CASE(stopping_the_app_saves_the_session),

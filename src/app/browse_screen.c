@@ -110,12 +110,19 @@ static bool rows_current(const BrowseScreen *browse)
 
 static uint32_t source_position(const BrowseScreen *browse, int index)
 {
-    return browse->favorites_only ? browse->pool->favorite_albums[index] : (uint32_t)index;
+    return browse->favorites_only ? browse->pool->favorite_items[index] : (uint32_t)index;
 }
 
 static bool item_at(const BrowseScreen *browse, int index, BrowseItem *item)
 {
     index -= browse->extra;
+    if (index >= 0 && index < browse->pinned) {
+        *item = (BrowseItem){.kind = BROWSE_ITEM_FOLDER,
+                             .group = LIBRARY_ARTISTS,
+                             .index = browse->pool->favorite_items[index]};
+        return true;
+    }
+    index -= browse->pinned;
     return index >= 0 && browse_item(browse->pool->config.library, browse->query,
                                      source_position(browse, index), item);
 }
@@ -123,8 +130,13 @@ static bool item_at(const BrowseScreen *browse, int index, BrowseItem *item)
 static bool is_favorite(const BrowseScreen *browse, BrowseItem item)
 {
     const FavoritesStore *favorites = browse->pool->config.favorites;
-    return item.kind == BROWSE_ITEM_ALBUM && favorites != NULL &&
-           favorites_store_contains_album(favorites, item.index);
+    if (favorites == NULL) {
+        return false;
+    }
+    if (item.kind == BROWSE_ITEM_FOLDER) {
+        return favorites_store_contains_folder(favorites, item.index);
+    }
+    return item.kind == BROWSE_ITEM_ALBUM && favorites_store_contains_album(favorites, item.index);
 }
 
 static void mark_favorite(char *detail)
@@ -468,24 +480,45 @@ static void keep_audio_fed(void *context)
     hal_audio_service();
 }
 
-static void refresh_favorites(BrowsePool *pool)
+static void refresh_favorites(BrowsePool *pool, bool folders)
 {
     const FavoritesStore *store = pool->config.favorites;
-    if (pool->favorites_collected && pool->favorites_revision == store->revision) {
+    if (pool->favorites_collected && pool->favorites_revision == store->revision &&
+        pool->favorite_folders == folders) {
         return;
     }
-    FavoritesCollector collector = {.albums = pool->favorite_albums,
+    FavoritesCollector collector = {.albums = pool->favorite_items,
                                     .capacity = FAVORITES_CAPACITY,
-                                    .between_albums = keep_audio_fed};
+                                    .between_albums = keep_audio_fed,
+                                    .folders = folders};
     pool->favorite_count = favorites_collect(&store->favorites, pool->config.library, collector);
     pool->favorites_revision = store->revision;
     pool->favorites_collected = true;
+    pool->favorite_folders = folders;
+}
+
+static bool shows_pins(const BrowseScreen *browse)
+{
+    return browse->query.kind == BROWSE_PLAYLISTS && browse->pool->config.favorites != NULL;
+}
+
+static void take_pins(BrowseScreen *browse)
+{
+    refresh_favorites(browse->pool, true);
+    browse->count += (uint32_t)(browse->pool->favorite_count - browse->pinned);
+    browse->pinned = browse->pool->favorite_count;
 }
 
 static void collect_favorites(BrowseScreen *browse)
 {
-    refresh_favorites(browse->pool);
-    browse->count = browse->pool->favorite_count;
+    if (shows_pins(browse)) {
+        take_pins(browse);
+    } else if (browse->favorites_only) {
+        refresh_favorites(browse->pool, false);
+        browse->count = browse->pool->favorite_count;
+    } else {
+        return;
+    }
     list_view_select(&browse->list, browse->list.selected, browse->now_ms);
 }
 
@@ -495,17 +528,17 @@ static ScreenAction toggle_favorite(void *context, int index)
     BrowsePoolConfig *config = &browse->pool->config;
     BrowseItem item;
     if (config->favorites == NULL || !item_at(browse, index, &item) ||
-        item.kind != BROWSE_ITEM_ALBUM) {
+        (item.kind != BROWSE_ITEM_ALBUM && item.kind != BROWSE_ITEM_FOLDER)) {
         return screen_action_none();
     }
-    FavoriteResult result = favorites_store_toggle_album(config->favorites, item.index);
+    FavoriteResult result = item.kind == BROWSE_ITEM_FOLDER
+                                ? favorites_store_toggle_folder(config->favorites, item.index)
+                                : favorites_store_toggle_album(config->favorites, item.index);
     if (config->toast != NULL) {
         toast_show(config->toast, favorites_store_message(result), browse->now_ms);
     }
     forget_rows(browse);
-    if (browse->favorites_only) {
-        collect_favorites(browse);
-    }
+    collect_favorites(browse);
     return screen_action_none();
 }
 
@@ -597,9 +630,7 @@ static void enter(void *context, uint32_t now_ms)
         forget_rows(browse);
     }
     browse->now_ms = now_ms;
-    if (browse->favorites_only) {
-        collect_favorites(browse);
-    }
+    collect_favorites(browse);
     list_view_restart_marquee(&browse->list, now_ms);
     refresh_rows(browse);
 }
@@ -675,6 +706,10 @@ static Screen *open_level(BrowsePool *pool, int level, BrowseQuery query, Spoken
     browse->in_flow = false;
     browse->count = browse_count(pool->config.library, query);
     browse->extra = 0;
+    browse->pinned = 0;
+    if (shows_pins(browse)) {
+        take_pins(browse);
+    }
     if (browse->count > 0 && pool->config.player != NULL) {
         bool group = query.kind == BROWSE_GROUP_ALBUMS && query.group != LIBRARY_PLAYLISTS;
         bool songs = query.kind == BROWSE_ALL_SONGS || query.kind == BROWSE_PLAYLIST_TRACKS;

@@ -120,6 +120,34 @@ static void albums_that_left_the_library_are_not_collected(void)
     CHECK_EQUAL(0, favorites_collect_albums(list, library, albums, FIXTURE_ALBUMS));
 }
 
+static void pinned_folders_are_collected_in_folder_order(void)
+{
+    Library *library = fixture_library_open(&fixture);
+    Favorites *list = empty_favorites();
+    favorites_toggle(list, library_album_key(library, 2));
+    favorites_toggle(list, library_folder_key(library, 4));
+    favorites_toggle(list, library_folder_key(library, 2));
+    uint16_t folders[FIXTURE_FOLDERS];
+    FavoritesCollector collector = {
+        .albums = folders, .capacity = FIXTURE_FOLDERS, .folders = true};
+    CHECK_EQUAL(2, favorites_collect(list, library, collector));
+    CHECK_EQUAL(2, folders[0]);
+    CHECK_EQUAL(4, folders[1]);
+}
+
+static void every_folder_has_its_own_key(void)
+{
+    Library *library = fixture_library_open(&fixture);
+    uint32_t keys[FIXTURE_FOLDERS];
+    for (uint32_t folder = 1; folder < FIXTURE_FOLDERS; folder++) {
+        keys[folder] = library_folder_key(library, folder);
+        CHECK_EQUAL(LIBRARY_FOLDER_KEY_TAG, keys[folder] & 0xFFu);
+        for (uint32_t other = 1; other < folder; other++) {
+            CHECK(keys[other] != keys[folder]);
+        }
+    }
+}
+
 int main(void)
 {
     static const TestCase cases[] = {
@@ -132,6 +160,8 @@ int main(void)
         TEST_CASE(favorite_albums_are_collected_in_album_order),
         TEST_CASE(collecting_stops_at_the_capacity),
         TEST_CASE(albums_that_left_the_library_are_not_collected),
+        TEST_CASE(pinned_folders_are_collected_in_folder_order),
+        TEST_CASE(every_folder_has_its_own_key),
     };
     return test_run_all(cases, TEST_CASE_COUNT(cases));
 }

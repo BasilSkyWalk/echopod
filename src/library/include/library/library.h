@@ -23,7 +23,8 @@ enum {
     LIBRARY_SECTION_COUNT = LIBRARY_STRINGS + 1,
     LIBRARY_VERSION = 3,
     LIBRARY_HEADER_SIZE = 128,
-    LIBRARY_NONE = 0xFFFF
+    LIBRARY_NONE = 0xFFFF,
+    LIBRARY_FOLDER_KEY_TAG = 0xF0
 };
 
 typedef enum LibraryStatus {
@@ -97,3 +98,4 @@ bool library_read_index(const Library *library, LibrarySection section, uint32_t
 bool library_read_string(const Library *library, uint32_t offset, char *buffer, size_t capacity);
 uint32_t library_fingerprint(const Library *library);
 uint32_t library_album_key(const Library *library, uint32_t album_index);
+uint32_t library_folder_key(const Library *library, uint32_t folder_index);

@@ -49,6 +49,7 @@ typedef struct BrowseScreen {
     uint32_t count;
     bool favorites_only;
     int extra;
+    int pinned;
     SpokenKind shelf;
     bool shelf_root;
     bool in_flow;
@@ -84,9 +85,10 @@ struct BrowsePool {
     BrowseRows rows[BROWSE_ROW_CACHES];
     uint32_t row_uses;
     BrowseScreen screens[BROWSE_DEPTH];
-    uint16_t favorite_albums[FAVORITES_CAPACITY];
+    uint16_t favorite_items[FAVORITES_CAPACITY];
     uint16_t favorite_count;
     bool favorites_collected;
+    bool favorite_folders;
     uint32_t favorites_revision;
     SongActions song_actions;
 };

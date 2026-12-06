@@ -41,7 +41,7 @@ If "Updating" flashes for under a second and FiiO's firmware comes back, the ins
 - Put music on a microSD card formatted FAT32 or exFAT, in any folder layout.
 - EchoPod plays FLAC, ALAC (Apple Lossless `.m4a`), AAC (`.m4a`), Opus (`.opus`), Ogg Vorbis (`.ogg`), QOA (`.qoa`), MP3 and WAV, up to 192 kHz. HE-AAC plays without its high band, so it sounds duller than AAC-LC, and HE-AAC v2 plays in mono. It lists the other formats FiiO lists, and says when it can't play one.
 - Album covers come from art inside one of each album's first four tracks (Ogg and Opus pictures included), or from a `cover`, `folder`, `front` or `albumart` JPEG or PNG next to the tracks.
-- `.m3u` and `.m3u8` playlists anywhere on the card appear under Music → Playlists.
+- `.m3u` and `.m3u8` playlists anywhere on the card appear under Music → Playlists. A folder can go there too: hold ▶ on it under Music → Folders (or on its tile when Folders is a Cover Flow) and it appears at the top of Playlists, where it opens as it does under Folders. Hold ▶ on it again, in Playlists or under Folders, to take it out. A folder in Playlists has a ★ under Folders. It stays through a rescan as long as it keeps its name and its place on the card. Folders in Playlists and favorite albums share room for 256.
 - Libraries of many thousands of tracks work; `docs/known-issues.md` lists the sizes tested so far.
 - EchoPod keeps its own files in a hidden `/.echo` folder on the card, about 110 MB of them. Don't delete it unless you want the library rebuilt.
 - A card is needed: the library, your settings, favorites and resume points are all saved there. Without one, Home shows "No microSD card" and a changed setting isn't kept ("Insert a microSD card to save settings"). Put a card in and restart the player.
@@ -166,7 +166,7 @@ The computer picks each album's cover the way the player does: the picture insid
 | Button | In lists | On Now Playing |
 |---|---|---|
 | Volume up / down | Next / previous item; hold to scroll faster | Volume; hold Vol+ for the next track, Vol− for the previous one (in audiobooks and podcasts: 30 s forward, 15 s back) |
-| Play | Select; a song plays the list from that song. Hold on an album for Favorites, hold on a song for Play Next / Add to Up Next | Play / pause; hold to seek |
+| Play | Select; a song plays the list from that song. Hold on an album for Favorites, hold on a folder to add it to Playlists, hold on a song for Play Next / Add to Up Next | Play / pause; hold to seek |
 | Menu | Hold for Settings | Opens Up Next; hold for the Equalizer (or, with Settings → Buttons → Menu button → Next track: next track; hold for Up Next) |
 | Back | Back; hold to go home | Back; hold to go home |
 | Power | Screen off or on; hold 2 s to turn off | Same |

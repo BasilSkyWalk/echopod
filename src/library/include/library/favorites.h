@@ -16,6 +16,7 @@ typedef struct FavoritesCollector {
     uint16_t capacity;
     void (*between_albums)(void *context);
     void *context;
+    bool folders;
 } FavoritesCollector;
 
 typedef struct Favorites {

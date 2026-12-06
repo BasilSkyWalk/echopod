@@ -2,10 +2,11 @@
 
 ## 0.16.0
 
-Ogg Vorbis, equalizer preset files on the player, shuffle and repeat marks in the status bar, albums that stay gapless when the screen goes off, and fixes. This is the recommended release for both the 8 GB and the 512 MB Echo Mini. Tested on one Echo Mini 8 GB.
+Ogg Vorbis, folders in Playlists, equalizer preset files on the player, shuffle and repeat marks in the status bar, albums that stay gapless when the screen goes off, and fixes. This is the recommended release for both the 8 GB and the 512 MB Echo Mini. Tested on one Echo Mini 8 GB.
 
 ### Added
 
+- **Folders in Playlists.** Hold ▶ on a folder under Music → Folders, or on its tile when Folders is a Cover Flow, and it appears at the top of Music → Playlists, where it opens as it does under Folders. Hold ▶ on it again, in Playlists or under Folders, to take it out; a folder in Playlists has a ★ under Folders. It stays through a rescan as long as it keeps its name and its place on the card.
 - **Ogg Vorbis** (`.ogg`) plays (by samanz, pull request 159). Like AAC and Opus it runs the second processor at 200 MHz. Vorbis files were already in the library, so no rescan is needed.
 - **Equalizer preset files play on the player** (by samanz, pull request 158). Equalizer APO `.txt` files in a folder called `EQ` at the top of the card (for example an AutoEQ `ParametricEQ.txt`) now appear in the Equalizer list after Custom. They were hidden before because they crackled at high sample rates; above 48 kHz the two processors now share the work, and a 96 kHz FLAC with a ten-filter preset plays cleanly.
 - **Shuffle and repeat icons** (Settings → Display, Off by default; by micdudk, pull request 94). A shuffle mark and a repeat mark show in the status bar after the Bluetooth mark while Shuffle or Repeat is on; Repeat one has a 1 inside its loop.
@@ -22,6 +23,7 @@ Ogg Vorbis, equalizer preset files on the player, shuffle and repeat marks in th
 - **The new features were tested on an 8 GB player only.**
 - **With the screen off, an album that started with the screen on** plays at the higher speed until a song from another folder, a skip or a seek, which may cost a little battery. With the screen on, an album that started with the screen off keeps the lower speed until then, so menus can feel a little slower.
 - **Ogg Vorbis** runs the second processor at 200 MHz, like AAC and Opus, which may cost some battery (not measured yet).
+- **Folders in Playlists and favorite albums share room for 256.** A folder that's renamed or moved drops out of Playlists; add it again.
 - The limits listed under 0.15.0 still apply, including Bluetooth headphones that connect but stay silent (issue 127).
 
 ### When you update
