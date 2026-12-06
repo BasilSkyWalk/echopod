@@ -1,0 +1,49 @@
+const BACK = #101114
+const TEXT = #ffffff
+const SOFT = #ffffff
+const FAINT = #ffffff
+const TRACK = #303138
+const ACCENT = #2260d0
+
+mesh(BACK)
+
+if width > height {
+    let text_x = 10
+    let text_width = 300
+    if has_cover {
+        text_x = 134
+        text_width = 176
+        cover(10, y + 6, 112)
+        if badge != none {
+            rect(46, y + 42, 40, 40, BACK)
+            icon(badge, 57, y + 53, 18, 18, TEXT)
+        }
+    }
+    line(song, title, text_x, y + 4, text_width, 22, left, TEXT)
+    line(artist, body, text_x, y + 26, text_width, 22, left, SOFT)
+    line(album, body, text_x, y + 46, text_width, 22, left, FAINT)
+    format(small, text_x, y + 73, text_width, 16, left, SOFT)
+    text(detail, small, text_x, y + 92, text_width, 16, left, FAINT)
+    text(modes, small, text_x, y + 107, text_width, 16, left, FAINT)
+    bar(10, y + 124, 300, 3, TRACK, TEXT, ACCENT)
+    times(small, 10, y + 129, 300, 16, SOFT, SOFT)
+} else {
+    let text_y = y + 134
+    if !has_cover {
+        text_y = y + 73
+    } else {
+        cover(29, y + 12, 112)
+        if badge != none {
+            rect(65, y + 48, 40, 40, BACK)
+            icon(badge, 76, y + 59, 18, 18, TEXT)
+        }
+    }
+    line(song, title, 10, text_y, 150, 22, center, TEXT)
+    line(artist, body, 10, text_y + 22, 150, 22, center, SOFT)
+    line(album, body, 10, text_y + 42, 150, 22, center, FAINT)
+    format(small, 10, text_y + 70, 150, 16, center, SOFT)
+    text(detail, small, 10, y + 219, 150, 16, center, FAINT)
+    text(modes, small, 10, y + 235, 150, 16, center, FAINT)
+    bar(10, y + 254, 150, 3, TRACK, TEXT, ACCENT)
+    times(small, 10, y + 262, 150, 16, SOFT, SOFT)
+}
