@@ -49,6 +49,21 @@ static void the_sine_rises_then_falls(void)
     }
 }
 
+static void tracks_in_one_folder_share_it(void)
+{
+    CHECK(audio_same_folder("/Music/Album/01.flac", "/Music/Album/02.flac"));
+    CHECK(audio_same_folder("/Music/Album/01.flac", "/Music/Album/01.flac"));
+    CHECK(audio_same_folder("/a.flac", "/b.mp3"));
+}
+
+static void tracks_in_other_folders_do_not(void)
+{
+    CHECK(!audio_same_folder("/Music/A/01.flac", "/Music/AB/01.flac"));
+    CHECK(!audio_same_folder("/Music/A/01.flac", "/Music/A/Disc 2/01.flac"));
+    CHECK(!audio_same_folder("/Music/A/Disc 2/01.flac", "/Music/A/01.flac"));
+    CHECK(!audio_same_folder("/Music/A/01.flac", "/Music/B/01.flac"));
+}
+
 int main(void)
 {
     static const TestCase cases[] = {
@@ -58,6 +73,8 @@ int main(void)
         TEST_CASE(the_i2s_clock_register_holds_the_divider),
         TEST_CASE(one_sine_period_starts_at_zero_and_peaks_at_a_quarter),
         TEST_CASE(the_sine_rises_then_falls),
+        TEST_CASE(tracks_in_one_folder_share_it),
+        TEST_CASE(tracks_in_other_folders_do_not),
     };
     return test_run_all(cases, TEST_CASE_COUNT(cases));
 }

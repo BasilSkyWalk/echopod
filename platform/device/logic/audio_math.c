@@ -83,3 +83,28 @@ void tone_fill(int16_t *samples, int count, int16_t amplitude)
         x = next_x;
     }
 }
+
+static int folder_length(const char *path)
+{
+    int length = 0;
+    for (int index = 0; path[index] != '\0'; index++) {
+        if (path[index] == '/') {
+            length = index;
+        }
+    }
+    return length;
+}
+
+bool audio_same_folder(const char *path, const char *other)
+{
+    int length = folder_length(path);
+    if (length != folder_length(other)) {
+        return false;
+    }
+    for (int index = 0; index < length; index++) {
+        if (path[index] != other[index]) {
+            return false;
+        }
+    }
+    return true;
+}
