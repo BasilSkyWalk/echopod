@@ -351,7 +351,7 @@ target_link_options(echo_usb_overlay PRIVATE
     -Wl,-Map=${CMAKE_CURRENT_BINARY_DIR}/echo_usb_overlay.map
 )
 
-set(ECHO_FIRMWARE_VERSION "0.15.0" CACHE STRING "major.minor.patch written to the image header")
+set(ECHO_FIRMWARE_VERSION "0.16.0" CACHE STRING "major.minor.patch written to the image header")
 find_package(Python3 REQUIRED COMPONENTS Interpreter)
 set(ECHO_GLYPH_FACE_ARGUMENTS "")
 foreach(face_file ${ECHO_GLYPH_FACE_FILES} ${ECHO_LANGUAGE_PACK_FILES} ${ECHO_BUILTIN_THEME_FILES})
