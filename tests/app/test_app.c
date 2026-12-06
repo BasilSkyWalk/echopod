@@ -1915,6 +1915,11 @@ static void holding_play_on_a_folder_adds_it_to_playlists(void)
     CHECK(title_is("Playlists"));
     tap(KEY_PLAY);
     CHECK(title_is("AC DC"));
+    tap(KEY_PLAY);
+    CHECK(title_is("Now Playing"));
+    CHECK(playing_path_is(HELLS_BELLS_PATH));
+    CHECK_EQUAL(3, app_player_status().place.total);
+    tap(KEY_BACK);
     tap(KEY_BACK);
     move_down(1);
     tap(KEY_PLAY);
@@ -2120,9 +2125,9 @@ static void holding_play_in_folder_cover_flow_adds_the_folder_to_playlists(void)
     move_down(MUSIC_PLAYLISTS_INDEX - MUSIC_FOLDERS_INDEX);
     tap(KEY_PLAY);
     tap(KEY_PLAY);
-    CHECK(title_is("Cover Flow"));
+    CHECK(title_is("AC DC"));
     tap(KEY_PLAY);
-    CHECK(title_is("Back In Black"));
+    CHECK(playing_path_is(HELLS_BELLS_PATH));
 }
 
 static void playlists_open_as_cover_flow_of_their_albums(void)

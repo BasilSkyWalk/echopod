@@ -395,7 +395,7 @@ static bool opens_flow(const BrowseScreen *browse, BrowseItem item)
         return config->options[playlist ? OPTION_FOLDER_VIEW : OPTION_ARTIST_VIEW] != 0;
     }
     return item.kind == BROWSE_ITEM_FOLDER && browse->shelf == SPOKEN_NONE &&
-           config->options[OPTION_FOLDER_VIEW] != 0;
+           browse->query.kind != BROWSE_PLAYLISTS && config->options[OPTION_FOLDER_VIEW] != 0;
 }
 
 static ScreenAction open_child(BrowseScreen *browse, BrowseItem item)
@@ -712,7 +712,8 @@ static Screen *open_level(BrowsePool *pool, int level, BrowseQuery query, Spoken
     }
     if (browse->count > 0 && pool->config.player != NULL) {
         bool group = query.kind == BROWSE_GROUP_ALBUMS && query.group != LIBRARY_PLAYLISTS;
-        bool songs = query.kind == BROWSE_ALL_SONGS || query.kind == BROWSE_PLAYLIST_TRACKS;
+        bool songs = query.kind == BROWSE_ALL_SONGS || query.kind == BROWSE_PLAYLIST_TRACKS ||
+                     query.kind == BROWSE_FOLDER_TRACKS;
         bool folder = query.kind == BROWSE_FOLDER && shelf == SPOKEN_NONE &&
                       folder_shows_shuffle(&pool->config, query);
         browse->extra = group ? 2 : (songs || folder) ? 1 : 0;

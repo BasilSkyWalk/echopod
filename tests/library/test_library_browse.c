@@ -210,6 +210,25 @@ static void folder_tracks_join_the_folder_and_its_subfolders(void)
     CHECK(title_is(library, tracks, "AC DC"));
 }
 
+static void folder_tracks_reach_every_depth(void)
+{
+    Library *library = open_fixture();
+    BrowseQuery tracks = browse_folder_tracks(browse_root_query(BROWSE_FOLDER));
+    CHECK_EQUAL(FIXTURE_TRACKS, browse_count(library, tracks));
+    CHECK_EQUAL(HELLS_BELLS, item_at(library, tracks, 0).index);
+    BrowseItem past;
+    CHECK(!browse_item(library, tracks, FIXTURE_TRACKS, &past));
+}
+
+static void a_folder_in_playlists_opens_as_its_songs(void)
+{
+    Library *library = open_fixture();
+    BrowseItem acdc = item_at(library, browse_root_query(BROWSE_FOLDER), 0);
+    BrowseQuery songs = child_of(browse_root_query(BROWSE_PLAYLISTS), acdc);
+    CHECK_EQUAL(BROWSE_FOLDER_TRACKS, songs.kind);
+    CHECK(label_is(library, songs, item_at(library, songs, 0), "Hells Bells"));
+}
+
 static void views_have_titles(void)
 {
     Library *library = open_fixture();
@@ -301,6 +320,8 @@ int main(void)
         TEST_CASE(album_artists_and_genres_open_their_albums),
         TEST_CASE(folders_list_subfolders_before_tracks),
         TEST_CASE(folder_tracks_join_the_folder_and_its_subfolders),
+        TEST_CASE(folder_tracks_reach_every_depth),
+        TEST_CASE(a_folder_in_playlists_opens_as_its_songs),
         TEST_CASE(tracks_open_nothing),
         TEST_CASE(positions_past_the_end_are_refused),
         TEST_CASE(items_show_names_years_and_durations),

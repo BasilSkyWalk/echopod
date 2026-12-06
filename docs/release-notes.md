@@ -6,10 +6,14 @@ Ogg Vorbis, folders in Playlists, equalizer preset files on the player, shuffle 
 
 ### Added
 
-- **Folders in Playlists.** Hold ▶ on a folder under Music → Folders, or on its tile when Folders is a Cover Flow, and it appears at the top of Music → Playlists, where it opens as it does under Folders. Hold ▶ on it again, in Playlists or under Folders, to take it out; a folder in Playlists has a ★ under Folders. It stays through a rescan as long as it keeps its name and its place on the card.
+- **Folders in Playlists.** Hold ▶ on a folder under Music → Folders, or on its tile when Folders is a Cover Flow, and it appears at the top of Music → Playlists. There it opens as one list of its songs, like a playlist: an artist folder lists every song of its albums, disc folders included, with Shuffle all at the top. Hold ▶ on it again, in Playlists or under Folders, to take it out; a folder in Playlists has a ★ under Folders. It stays through a rescan as long as it keeps its name and its place on the card.
 - **Ogg Vorbis** (`.ogg`) plays (by samanz, pull request 159). Like AAC and Opus it runs the second processor at 200 MHz. Vorbis files were already in the library, so no rescan is needed.
 - **Equalizer preset files play on the player** (by samanz, pull request 158). Equalizer APO `.txt` files in a folder called `EQ` at the top of the card (for example an AutoEQ `ParametricEQ.txt`) now appear in the Equalizer list after Custom. They were hidden before because they crackled at high sample rates; above 48 kHz the two processors now share the work, and a 96 kHz FLAC with a ten-filter preset plays cleanly.
 - **Shuffle and repeat icons** (Settings → Display, Off by default; by micdudk, pull request 94). A shuffle mark and a repeat mark show in the status bar after the Bluetooth mark while Shuffle or Repeat is on; Repeat one has a 1 inside its loop.
+
+### Changed
+
+- **Shuffle all in a folder plays everything inside it.** It used to leave out songs more than one folder down, so an artist folder whose albums are split into CD1 and CD2 folders had no Shuffle all.
 
 ### Fixed
 

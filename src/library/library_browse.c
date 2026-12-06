@@ -168,20 +168,18 @@ static uint32_t folder_item_count(const Library *library, uint32_t subject)
     return (uint32_t)folder.subfolder_count + folder.track_count;
 }
 
+static bool read_in_tree(const Library *library, uint32_t top, uint32_t index,
+                         LibraryFolder *folder)
+{
+    return library_read_folder(library, index, folder) && (index == top || folder->parent >= top);
+}
+
 static uint32_t folder_nested_track_count(const Library *library, uint32_t subject)
 {
     LibraryFolder folder;
-    if (!library_read_folder(library, subject, &folder)) {
-        return 0;
-    }
-    uint32_t count = folder.track_count;
-    for (uint32_t link = 0; link < folder.subfolder_count; link++) {
-        uint16_t child = 0;
-        LibraryFolder nested;
-        if (library_read_index(library, LIBRARY_LINKS, folder.first_link + link, &child) &&
-            library_read_folder(library, child, &nested)) {
-            count += nested.track_count;
-        }
+    uint32_t count = 0;
+    for (uint32_t index = subject; read_in_tree(library, subject, index, &folder); index++) {
+        count += folder.track_count;
     }
     return count;
 }
@@ -296,27 +294,12 @@ static bool folder_track_item(const Library *library, uint32_t subject, uint32_t
                               BrowseItem *item)
 {
     LibraryFolder folder;
-    if (!library_read_folder(library, subject, &folder)) {
-        return false;
-    }
-    if (position < folder.track_count) {
-        return linked_item(library, folder.first_link + folder.subfolder_count + position,
-                           BROWSE_ITEM_TRACK, item);
-    }
-    uint32_t seen = folder.track_count;
-    for (uint32_t link = 0; link < folder.subfolder_count; link++) {
-        uint16_t child = 0;
-        LibraryFolder nested;
-        if (!library_read_index(library, LIBRARY_LINKS, folder.first_link + link, &child) ||
-            !library_read_folder(library, child, &nested)) {
-            continue;
-        }
-        if (position < seen + nested.track_count) {
-            return linked_item(library,
-                               nested.first_link + nested.subfolder_count + (position - seen),
+    for (uint32_t index = subject; read_in_tree(library, subject, index, &folder); index++) {
+        if (position < folder.track_count) {
+            return linked_item(library, folder.first_link + folder.subfolder_count + position,
                                BROWSE_ITEM_TRACK, item);
         }
-        seen += nested.track_count;
+        position -= folder.track_count;
     }
     return false;
 }
@@ -372,7 +355,8 @@ bool browse_child(BrowseQuery parent, BrowseItem item, BrowseQuery *child)
         *child = query_of(BROWSE_ALBUM_TRACKS, LIBRARY_ARTISTS, item.index, artist_filter(parent));
         return true;
     case BROWSE_ITEM_FOLDER:
-        *child = query_of(BROWSE_FOLDER, LIBRARY_ARTISTS, item.index, LIBRARY_NONE);
+        *child = query_of(parent.kind == BROWSE_PLAYLISTS ? BROWSE_FOLDER_TRACKS : BROWSE_FOLDER,
+                          LIBRARY_ARTISTS, item.index, LIBRARY_NONE);
         return true;
     case BROWSE_ITEM_TRACK:
         return false;
@@ -430,7 +414,7 @@ static bool album_text(const Library *library, BrowseItem item, BrowseText text)
 static bool track_label(const Library *library, BrowseQuery query, LibraryTrack track,
                         BrowseText text)
 {
-    if (query.kind != BROWSE_FOLDER && query.kind != BROWSE_FOLDER_TRACKS) {
+    if (query.kind != BROWSE_FOLDER) {
         return library_read_string(library, track.title, text.label, text.label_capacity);
     }
     char path[PATH_CAPACITY];
