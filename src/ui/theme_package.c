@@ -1,6 +1,7 @@
 #include "ui/theme_package.h"
 
 #include "core/hash.h"
+#include "core/resident.h"
 
 enum {
     VERSION_FIELD = 4,
@@ -31,17 +32,17 @@ static const uint8_t ICON_LIMITS[THEME_ICON_COUNT][2] = {
 #undef THEME_ICON
 };
 
-static uint32_t u16_at(const uint8_t *bytes, uint32_t offset)
+ECHO_STARTUP_HELPER static uint32_t u16_at(const uint8_t *bytes, uint32_t offset)
 {
     return (uint32_t)bytes[offset] | (uint32_t)bytes[offset + 1] << 8;
 }
 
-static uint32_t u32_at(const uint8_t *bytes, uint32_t offset)
+ECHO_STARTUP_HELPER static uint32_t u32_at(const uint8_t *bytes, uint32_t offset)
 {
     return u16_at(bytes, offset) | u16_at(bytes, offset + 2) << 16;
 }
 
-static uint32_t checked_size(const uint8_t *bytes, uint32_t size)
+ECHO_STARTUP_HELPER static uint32_t checked_size(const uint8_t *bytes, uint32_t size)
 {
     if (size < THEME_PACKAGE_HEADER_BYTES) {
         return 0;
@@ -61,7 +62,7 @@ static uint32_t checked_size(const uint8_t *bytes, uint32_t size)
     return sound ? held : 0;
 }
 
-static bool wallpaper_fits(const uint8_t *entry, uint32_t held)
+ECHO_STARTUP_HELPER static bool wallpaper_fits(const uint8_t *entry, uint32_t held)
 {
     bool portrait = entry[0] == THEME_WALLPAPER_PORTRAIT;
     uint32_t width = u16_at(entry, 2);
@@ -72,7 +73,7 @@ static bool wallpaper_fits(const uint8_t *entry, uint32_t held)
            height >= 1 && height <= tallest && u32_at(entry, 8) >= held;
 }
 
-static bool font_fits(const uint8_t *entry, uint32_t held)
+ECHO_STARTUP_HELPER static bool font_fits(const uint8_t *entry, uint32_t held)
 {
     uint32_t font = (uint32_t)entry[0] - THEME_ASSET_FIRST_FONT;
     uint32_t glyphs = u16_at(entry, 2);
@@ -81,7 +82,7 @@ static bool font_fits(const uint8_t *entry, uint32_t held)
            (uint32_t)entry[1] + entry[6] <= FONT_LIMITS[font] && u32_at(entry, 8) >= held;
 }
 
-static int scene_of_kind(uint8_t kind)
+ECHO_STARTUP_HELPER static int scene_of_kind(uint8_t kind)
 {
     switch (kind) {
     case THEME_ASSET_SCENE:
@@ -95,7 +96,7 @@ static int scene_of_kind(uint8_t kind)
     }
 }
 
-static bool scene_fits(const uint8_t *entry, uint32_t held)
+ECHO_STARTUP_HELPER static bool scene_fits(const uint8_t *entry, uint32_t held)
 {
     uint32_t chrome = (entry[1] & THEME_SCENE_CHROME) != 0 ? THEME_SCENE_CHROME_BYTES : 0;
     uint32_t bytes = chrome + u16_at(entry, 2) + u16_at(entry, 4);
@@ -103,7 +104,8 @@ static bool scene_fits(const uint8_t *entry, uint32_t held)
            bytes <= THEME_SCENE_MOST_BYTES && u32_at(entry, 8) >= held;
 }
 
-static void take_asset(const uint8_t *entry, uint32_t held, ThemePackage *package)
+ECHO_STARTUP_HELPER static void take_asset(const uint8_t *entry, uint32_t held,
+                                           ThemePackage *package)
 {
     if (scene_fits(entry, held)) {
         ThemePackageScene *slot = &package->scenes[scene_of_kind(entry[0])];
@@ -122,7 +124,8 @@ static void take_asset(const uint8_t *entry, uint32_t held, ThemePackage *packag
     }
 }
 
-static void take_assets(const uint8_t *table, uint32_t count, uint32_t held, ThemePackage *package)
+ECHO_STARTUP_HELPER static void take_assets(const uint8_t *table, uint32_t count, uint32_t held,
+                                            ThemePackage *package)
 {
     for (uint32_t kind = 0; kind < THEME_WALLPAPER_COUNT; kind++) {
         package->wallpapers[kind] = (ThemePackageWallpaper){0};
@@ -138,7 +141,7 @@ static void take_assets(const uint8_t *table, uint32_t count, uint32_t held, The
     }
 }
 
-static bool box_usable(const BoxStyle *box)
+ECHO_STARTUP_HELPER static bool box_usable(const BoxStyle *box)
 {
     return box->fill_top < THEME_COLOR_COUNT && box->fill_bottom < THEME_COLOR_COUNT &&
            box->border < THEME_COLOR_COUNT && box->shine < THEME_COLOR_COUNT &&
@@ -146,7 +149,8 @@ static bool box_usable(const BoxStyle *box)
            box->see_through <= COLOR_ALPHA_OPAQUE;
 }
 
-static void take_colors(const uint8_t *bytes, uint32_t count, ThemeColors *colors)
+ECHO_STARTUP_HELPER static void take_colors(const uint8_t *bytes, uint32_t count,
+                                            ThemeColors *colors)
 {
     Color *table = (Color *)colors;
     uint32_t known = count < THEME_COLOR_COUNT ? count : THEME_COLOR_COUNT;
@@ -155,7 +159,7 @@ static void take_colors(const uint8_t *bytes, uint32_t count, ThemeColors *color
     }
 }
 
-static void take_box(const uint8_t *bytes, uint32_t box_bytes, BoxStyle *box)
+ECHO_STARTUP_HELPER static void take_box(const uint8_t *bytes, uint32_t box_bytes, BoxStyle *box)
 {
     BoxStyle taken = *box;
     uint8_t *fields = (uint8_t *)&taken;
@@ -168,7 +172,8 @@ static void take_box(const uint8_t *bytes, uint32_t box_bytes, BoxStyle *box)
     }
 }
 
-static void take_boxes(const uint8_t *bytes, uint32_t count, uint32_t box_bytes, ThemeBoxes *boxes)
+ECHO_STARTUP_HELPER static void take_boxes(const uint8_t *bytes, uint32_t count, uint32_t box_bytes,
+                                           ThemeBoxes *boxes)
 {
     BoxStyle *table = (BoxStyle *)boxes;
     uint32_t known = count < THEME_BOX_COUNT ? count : THEME_BOX_COUNT;
@@ -177,7 +182,7 @@ static void take_boxes(const uint8_t *bytes, uint32_t count, uint32_t box_bytes,
     }
 }
 
-static void take_spacing(const uint8_t *bytes, uint32_t count, uint8_t *spacing)
+ECHO_STARTUP_HELPER static void take_spacing(const uint8_t *bytes, uint32_t count, uint8_t *spacing)
 {
     for (uint32_t index = 0; index < THEME_SPACING_COUNT; index++) {
         uint32_t stored = index < count ? bytes[index] : THEME_PACKAGE_SPACING_UNSET;
@@ -186,7 +191,7 @@ static void take_spacing(const uint8_t *bytes, uint32_t count, uint8_t *spacing)
     }
 }
 
-static bool icon_fits(const uint8_t *entry, uint32_t id, uint32_t room)
+ECHO_STARTUP_HELPER static bool icon_fits(const uint8_t *entry, uint32_t id, uint32_t room)
 {
     uint32_t width = entry[0];
     uint32_t height = entry[1];
@@ -195,8 +200,8 @@ static bool icon_fits(const uint8_t *entry, uint32_t id, uint32_t room)
            offset <= room && (width + 1) / 2 * height <= room - offset;
 }
 
-static void take_icons(const uint8_t *bytes, uint32_t size, uint32_t table_at,
-                       ThemePackageIcon *icons)
+ECHO_STARTUP_HELPER static void take_icons(const uint8_t *bytes, uint32_t size, uint32_t table_at,
+                                           ThemePackageIcon *icons)
 {
     uint32_t count = bytes[THEME_PACKAGE_ICONS_FIELD];
     uint32_t data_at = table_at + count * THEME_PACKAGE_ICON_ENTRY_BYTES;
@@ -210,7 +215,7 @@ static void take_icons(const uint8_t *bytes, uint32_t size, uint32_t table_at,
     }
 }
 
-static bool box_sound(ThemeLayoutBox box, uint32_t id)
+ECHO_STARTUP_HELPER static bool box_sound(ThemeLayoutBox box, uint32_t id)
 {
     int reach = THEME_LAYOUT_REACH;
     int widest = id == THEME_LAYOUT_COVER ? THEME_LAYOUT_MOST_COVER : THEME_LAYOUT_REACH;
@@ -218,7 +223,8 @@ static bool box_sound(ThemeLayoutBox box, uint32_t id)
            box.y <= reach && box.width <= widest;
 }
 
-static void take_layout(const uint8_t *bytes, uint32_t count, ThemeLayout *layout)
+ECHO_STARTUP_HELPER static void take_layout(const uint8_t *bytes, uint32_t count,
+                                            ThemeLayout *layout)
 {
     for (uint32_t id = 0; id < THEME_LAYOUT_COUNT; id++) {
         const uint8_t *field = bytes + id * THEME_PACKAGE_LAYOUT_BOX_BYTES;
@@ -231,7 +237,8 @@ static void take_layout(const uint8_t *bytes, uint32_t count, ThemeLayout *layou
     }
 }
 
-static void take_accents(const uint8_t *bytes, uint32_t count, ThemePackage *package)
+ECHO_STARTUP_HELPER static void take_accents(const uint8_t *bytes, uint32_t count,
+                                             ThemePackage *package)
 {
     uint32_t known = count < THEME_PACKAGE_MOST_ACCENTS ? count : THEME_PACKAGE_MOST_ACCENTS;
     for (uint32_t index = 0; index < known; index++) {
@@ -242,7 +249,7 @@ static void take_accents(const uint8_t *bytes, uint32_t count, ThemePackage *pac
     package->accent_count = (uint8_t)known;
 }
 
-static void take_name(const uint8_t *bytes, char *name)
+ECHO_STARTUP_HELPER static void take_name(const uint8_t *bytes, char *name)
 {
     for (uint32_t index = 0; index + 1 < THEME_PACKAGE_NAME_BYTES; index++) {
         name[index] = (char)bytes[index];
@@ -250,7 +257,8 @@ static void take_name(const uint8_t *bytes, char *name)
     name[THEME_PACKAGE_NAME_BYTES - 1] = '\0';
 }
 
-bool theme_package_decode(const uint8_t *bytes, uint32_t size, ThemePackage *package)
+ECHO_STARTUP_CODE bool theme_package_decode(const uint8_t *bytes, uint32_t size,
+                                            ThemePackage *package)
 {
     size = checked_size(bytes, size);
     if (size == 0) {

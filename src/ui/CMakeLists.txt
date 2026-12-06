@@ -28,4 +28,5 @@ target_link_libraries(echo_ui
 )
 if(CMAKE_CROSSCOMPILING)
     set_source_files_properties(theme.c PROPERTIES COMPILE_DEFINITIONS ECHO_RESIDENT_TABLES)
+    set_source_files_properties(theme_package.c PROPERTIES COMPILE_DEFINITIONS ECHO_STARTUP_SECTIONS)
 endif()

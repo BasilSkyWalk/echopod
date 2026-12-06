@@ -4096,12 +4096,12 @@ static void the_theme_file_record_is_one_of_the_player_files(void)
 static void the_app_starts_through_its_loaded_start_up_code(void)
 {
     start_app_with_library();
-    CHECK_EQUAL(1, fake_hal_startup_loads());
-    CHECK_EQUAL(1, fake_hal_startup_releases());
-    CHECK(title_is("EchoPod"));
-    restart_app();
     CHECK_EQUAL(2, fake_hal_startup_loads());
     CHECK_EQUAL(2, fake_hal_startup_releases());
+    CHECK(title_is("EchoPod"));
+    restart_app();
+    CHECK_EQUAL(4, fake_hal_startup_loads());
+    CHECK_EQUAL(4, fake_hal_startup_releases());
 }
 
 static void start_without_start_up_code(void)

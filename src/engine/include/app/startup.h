@@ -9,12 +9,14 @@ enum {
 
 struct EqualizerCurve;
 struct EqualizerTextError;
+struct ThemePackage;
 
 typedef struct AppStartup {
     uint32_t magic;
     void (*start)(void);
     bool (*read_equalizer)(const char *name, struct EqualizerCurve *curve,
                            struct EqualizerTextError *error);
+    bool (*decode_theme)(const uint8_t *bytes, uint32_t size, struct ThemePackage *package);
 } AppStartup;
 
 extern const AppStartup APP_STARTUP;

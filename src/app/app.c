@@ -1098,8 +1098,10 @@ ECHO_STARTUP_CODE static void start_up(void)
     }
 }
 
-ECHO_STARTUP_ENTRY const AppStartup APP_STARTUP = {
-    .magic = APP_STARTUP_MAGIC, .start = start_up, .read_equalizer = equalizer_store_read_file};
+ECHO_STARTUP_ENTRY const AppStartup APP_STARTUP = {.magic = APP_STARTUP_MAGIC,
+                                                   .start = start_up,
+                                                   .read_equalizer = equalizer_store_read_file,
+                                                   .decode_theme = theme_package_decode};
 
 const AppStartup *app_startup_borrow(void)
 {

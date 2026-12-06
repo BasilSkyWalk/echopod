@@ -2,6 +2,7 @@
 
 #include <stddef.h>
 
+#include "app/startup.h"
 #include "core/hash.h"
 #include "core/string_builder.h"
 #include "default_theme.h"
@@ -99,8 +100,14 @@ static size_t stem_length(const char *file)
 
 static bool decode(ThemeMemory *block, uint32_t size)
 {
+    const AppStartup *startup = app_startup_borrow();
+    if (startup == NULL) {
+        return false;
+    }
     ThemePackage decoded = {.colors = DEFAULT_THEME_DARK_COLORS, .boxes = THEME_STANDARD_BOXES};
-    if (!theme_package_decode(block->file, size, &decoded)) {
+    bool read = startup->decode_theme(block->file, size, &decoded);
+    app_startup_return();
+    if (!read) {
         return false;
     }
     for (int id = 0; id < THEME_ICON_COUNT; id++) {
