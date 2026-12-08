@@ -1,0 +1,480 @@
+# Fonts: From a font with an open licence, like the SIL Open Font License
+name = "Typey-Writey-Dark"
+author = "user1312"
+description = "yep"
+selection = "selection"
+
+[colors]
+background = "#000000"
+text = "#deddda"
+text_secondary = "#9b9b99"
+text_tertiary = "#6f6f6d"
+selection_background = "#69626e"
+selection_top = "#807a84"
+selection_shine = "#9e99a1"
+selection_text = "#ffffff"
+header_background = "#121211"
+header_top = "#242323"
+header_text = "#deddda"
+divider = "#282827"
+scrollbar_thumb = "#deddda"
+danger = "#e5484d"
+success = "#30a46c"
+chevron = "#646362"
+
+[boxes.selection]
+fill = ["selection_top", "selection_background"]
+shine = "selection_shine"
+shine_height = 1
+ink = "selection_text"
+
+[boxes.selection_flat]
+fill = "selection_background"
+ink = "selection_text"
+
+[boxes.selection_outline]
+fill = "background"
+border = "selection_top"
+border_width = 1
+border_edges = "all"
+ink = "selection_top"
+inset = [6, 1]
+
+[boxes.header]
+fill = ["header_top", "header_background"]
+border = "divider"
+border_width = 1
+border_edges = ["bottom"]
+ink = "header_text"
+
+[boxes.toast]
+fill = "header_background"
+border = "divider"
+border_width = 1
+border_edges = "all"
+ink = "header_text"
+
+[boxes.section]
+fill = "header_background"
+border = "divider"
+border_width = 1
+border_edges = "all"
+ink = "header_text"
+
+[boxes.scrollbar_thumb]
+fill = "scrollbar_thumb"
+ink = "background"
+
+[boxes.progress_track]
+fill = "divider"
+ink = "background"
+
+[boxes.progress_fill]
+fill = "text"
+ink = "background"
+
+[boxes.progress_active]
+fill = "selection_background"
+ink = "background"
+
+[fonts.title]
+ascent = 15
+descent = 5
+glyphs = [
+    { char = " ", left = 0, top = 0, advance = 10, rows = [] },
+    { char = "!", left = 3, top = 12, advance = 10, rows = ["2fb", "2fb", "2fb", "2fb", "2fb", "2fb", "2fb", "186", "...", "143", "4fd", "4fd"] },
+    { char = "\"", left = 1, top = 13, advance = 10, rows = ["2fe.5fb", "2fe.4fb", "2fd.4fb", "1fd.3fa", ".ca.2c8"] },
+    { char = "#", left = 0, top = 12, advance = 10, rows = ["...bf.1fa.", "...ec.4f7.", "..2f9.7f4.", ".efffffff6", ".befbbfeb4", "..bf.1fa..", "..ec.4f7..", ".2f9.7f4..", "cfffffff8.", "8dfbbfeb6.", ".ce.2f9...", "1fb.5f6..."] },
+    { char = "$", left = 1, top = 14, advance = 10, rows = ["...85...", "...f9...", "..1fa...", ".7effc2.", "5feedfd.", "9f5c6cf3", "7f9c6231", "1dff91..", ".1affe4.", "...cbfe1", "8a1c69f5", "9f9d8cf3", "2effffb.", ".17fd5..", "...f9...", "...f9..."] },
+    { char = "%", left = 0, top = 12, advance = 10, rows = ["2cfc2.2fa.", "7f7f7.af2.", "7f2f73f8..", "7f3f7ae1..", "4fff7f6...", ".242bd....", "...4f511..", "...cc8ffa.", "..6f4db9f1", ".1db.da7f1", ".7f4.db9f1", "1eb..7ee9."] },
+    { char = "&", left = 1, top = 12, advance = 10, rows = [".6dfd6..", "2feaef3.", "4f9.9f4.", "1ef8fe1.", ".6fff6..", ".1ef8...", "1cefd145", "7f57f9fb", "bf1.dff5", "af4.5fe.", "4feaeff5", ".6dfb4fd"] },
+    { char = "'", left = 3, top = 13, advance = 10, rows = ["3fd", "3fc", "3fc", "2fb", "1c9"] },
+    { char = "(", left = 1, top = 13, advance = 10, rows = ["..29dd", ".3efea", ".df9..", "4fc...", "6f8...", "7f7...", "7f7...", "7f7...", "7f7...", "7f7...", "6f8...", "4fc...", ".df8..", ".3efea", "..29dd"] },
+    { char = ")", left = 2, top = 13, advance = 10, rows = ["4ec6...", "3cffa..", "..2df6.", "...3fc.", "....ef.", "....df1", "....df1", "....df1", "....df1", "....df1", "....ef.", "...3fc.", "..2df6.", "3cffb..", "4ec6..."] },
+    { char = "*", left = 0, top = 10, advance = 10, rows = ["...2fb...", "...1fa...", ".a83fa5b5", "1dffffff8", "..2bff71.", "..3fdfb..", ".1df39f8.", "..68.1b3."] },
+    { char = "+", left = 1, top = 10, advance = 10, rows = ["..1a6...", "..1fa...", "..1fa...", "589fd882", "affffff4", "..1fa...", "..1fa...", "..1fa..."] },
+    { char = ",", left = 3, top = 3, advance = 10, rows = ["143", "4fd", "4fd", ".3c", ".89", "4e2", "26."] },
+    { char = "-", left = 1, top = 7, advance = 10, rows = ["7bbbbbb2", "affffff4"] },
+    { char = ".", left = 3, top = 3, advance = 10, rows = ["143", "4fd", "4fd"] },
+    { char = "/", left = 1, top = 13, advance = 10, rows = [".....582", ".....ef1", "....4fa.", "....af5.", "...1ee..", "...5f9..", "...bf4..", "..1fd...", "..7f8...", "..cf2...", ".3fc....", ".8f6....", ".df1....", "4fa.....", "af5....."] },
+    { char = "0", left = 1, top = 12, advance = 10, rows = [".7dfeb3.", "7febcfe1", "bf4..af5", "cf2..8f6", "cf2418f6", "cf2e88f6", "cf2c68f6", "cf2..8f6", "cf2..8f6", "bf4..af5", "7febcfe1", ".7dfeb3."] },
+    { char = "1", left = 1, top = 12, advance = 10, rows = ["..3ef3", ".3eff3", "2edbf3", ".72af3", "...af3", "...af3", "...af3", "...af3", "...af3", "...af3", "...af3", "...af3"] },
+    { char = "2", left = 1, top = 12, advance = 10, rows = [".4cfea1.", "3ffcdfc.", "9f7..df3", "351..9f4", ".....df2", "....7fb.", "...5fe2.", "..4ff4..", ".2ef5...", "1df7....", "9ffbbbb3", "affffff4"] },
+    { char = "3", left = 1, top = 12, advance = 10, rows = ["bffffff1", "8bbbcff1", "...1cf4.", "..2df4..", "..cfb3..", "..efff8.", "..336ef3", ".....8f7", "451..7f7", "af6..bf5", "4ffcdfc.", ".5cfea2."] },
+    { char = "4", left = 1, top = 12, advance = 10, rows = ["....cf2.", "...5f9..", "...de1..", "..6f8...", "..de1...", ".7f7383.", "1ee15f7.", "8f6.5f7.", "cffffff4", "8bbbcfd3", "....5f7.", "....5f7."] },
+    { char = "5", left = 1, top = 12, advance = 10, rows = [".dffffe.", ".efbbba.", ".fe.....", "1fd.....", "2fc.....", "3fffe91.", "3bbbdfc.", ".....cf4", ".....9f5", "6c6..cf3", "3ffcdfc.", ".5cfea1."] },
+    { char = "6", left = 1, top = 12, advance = 10, rows = ["...18a..", "..4efd..", ".3ff6...", ".cf5....", "3fc474..", "7fefff9.", "afa13ef2", "bf3..9f5", "bf3..9f5", "9f7.1df3", "3ffcdfc.", ".4cfea1."] },
+    { char = "7", left = 1, top = 12, advance = 10, rows = ["affffff4", "7bbbbef3", "....1fe.", "....5f9.", "....bf4.", "...1fe..", "...6f9..", "...bf4..", "..1fd...", "..6f8...", "..cf3...", ".2fd...."] },
+    { char = "8", left = 1, top = 12, advance = 10, rows = [".3cfe91.", "2efcdfa.", "6f9.1ef.", "7f7..df1", "3fc14fc.", ".7fffe3.", "1cfcef8.", "8f7.1df2", "bf3..9f5", "af6..cf4", "4ffcdfc.", ".5cfea2."] },
+    { char = "9", left = 1, top = 12, advance = 10, rows = [".4cfe91.", "3ffcdfb.", "9f7.1df3", "bf3..9f5", "bf3..9f5", "9fb13ef4", "2ffffff1", ".3aa6fd.", "....af7.", "...9fd1.", ".4efd2..", ".4e91..."] },
+    { char = ":", left = 3, top = 9, advance = 10, rows = ["4fd", "4fd", "143", "...", "...", "...", "143", "4fd", "4fd"] },
+    { char = ";", left = 3, top = 9, advance = 10, rows = ["4fd", "4fd", "143", "...", "...", "...", "143", "4fd", "4fd", ".3c", ".89", "4e2", "26."] },
+    { char = "<", left = 1, top = 11, advance = 10, rows = [".....2b2", "....7ef5", "..2cfc3.", ".7fe7...", "9fb2....", "af5.....", "3dfa1...", "..8fe6..", "...3dfb2", ".....8f6", "......2."] },
+    { char = "=", left = 1, top = 8, advance = 10, rows = ["affffff4", "58888882", "........", "69999992", "affffff4"] },
+    { char = ">", left = 1, top = 11, advance = 10, rows = ["78......", "bfc3....", ".6ef8...", "..2bfd3.", "....5ef3", "....1af4", "...4df91", ".1afd4..", "5ef91...", "cd4.....", "21......"] },
+    { char = "?", left = 1, top = 12, advance = 10, rows = [".4cfe91.", "2efcdfb.", "8f8.1df2", "582..9f5", ".....9f5", "....3ef2", "..2fff8.", "..2fd5..", "..2b8...", "..143...", "..4fd...", "..4fd..."] },
+    { char = "@", left = 0, top = 13, advance = 10, rows = [".2aeffd7.", "1ed8669fa", "6f2....8f", "6f.....7f", "6f.8ed37f", "6f1f9da7f", "6f2f6ca7f", "6f2f6ca7f", "6f2f6ca7f", "6f2f7cb9f", "6f.cffff8", "6f..3442.", "5f71.....", ".bffffff3", "..5abbbb2"] },
+    { char = "A", left = 0, top = 12, advance = 10, rows = ["...6ff...", "...aff4..", "...def7..", "..2f9eb..", "..6f5be..", "..9f28f3.", "..de.5f7.", ".1febcfa.", ".5fffffe.", ".9f4..bf2", ".cf1..8f6", "1fe...5fa"] },
+    { char = "B", left = 1, top = 12, advance = 10, rows = ["afffe8..", "afcbef8.", "af4.2fe.", "af4..ef.", "af4.5fc.", "affffe3.", "afcbdfb.", "af4..bf5", "af4..7f7", "af4..bf5", "afcbdfd1", "afffea2."] },
+    { char = "C", left = 1, top = 12, advance = 10, rows = [".7dfeb5.", "7febcff3", "bf4..7f4", "cf2..251", "cf2.....", "cf2.....", "cf2.....", "cf2.....", "cf2..251", "bf3..7f4", "7febcff3", ".7dfeb4."] },
+    { char = "D", left = 1, top = 12, advance = 10, rows = ["affffd5.", "afcbbff1", "af4..9f5", "af4..8f6", "af4..8f6", "af4..8f6", "af4..8f6", "af4..8f6", "af4..8f6", "af4..9f5", "afcbbff1", "affffd5."] },
+    { char = "E", left = 1, top = 12, advance = 10, rows = ["8ffffff4", "8fcbbbb3", "8f6.....", "8f6.....", "8f6.....", "8fffff3.", "8fcbbb2.", "8f6.....", "8f6.....", "8f6.....", "8fcbbbb3", "8ffffff4"] },
+    { char = "F", left = 2, top = 12, advance = 10, rows = ["efffff4", "efbbbb3", "ee.....", "ee.....", "ee.....", "effff3.", "efbbb2.", "ee.....", "ee.....", "ee.....", "ee.....", "ee....."] },
+    { char = "G", left = 1, top = 12, advance = 10, rows = [".7dfeb5.", "7febcff3", "bf4..7f4", "cf2..251", "cf2.....", "cf22bbb3", "cf23fff4", "cf2..af4", "cf2..af4", "bf3..af4", "7febcff3", ".7dfeb4."] },
+    { char = "H", left = 1, top = 12, advance = 10, rows = ["af4..af4", "af4..af4", "af4..af4", "af4..af4", "af4..af4", "affffff4", "afcbbef4", "af4..af4", "af4..af4", "af4..af4", "af4..af4", "af4..af4"] },
+    { char = "I", left = 1, top = 12, advance = 10, rows = ["6ffffff", "5bbfebb", "..2fb..", "..2fb..", "..2fb..", "..2fb..", "..2fb..", "..2fb..", "..2fb..", "..2fb..", "5bbfebb", "6ffffff"] },
+    { char = "J", left = 1, top = 12, advance = 10, rows = ["....3fb", "....3fb", "....3fb", "....3fb", "....3fb", "....3fb", "....3fb", "....3fb", "65..3fb", "ef2.4fa", "8febef6", ".8efd7."] },
+    { char = "K", left = 1, top = 12, advance = 10, rows = ["5f8..df4", "5f8.7fa.", "5f81ee2.", "5f89f7..", "5fbfc...", "5fff4...", "5fff4...", "5fbfc...", "5f89f7..", "5f81ee2.", "5f8.7fa.", "5f8..df4"] },
+    { char = "L", left = 2, top = 12, advance = 10, rows = ["ee.....", "ee.....", "ee.....", "ee.....", "ee.....", "ee.....", "ee.....", "ee.....", "ee.....", "ee.....", "efbbbb4", "efffff5"] },
+    { char = "M", left = 0, top = 12, advance = 10, rows = ["2ff2..8fb", "2ff6..cfb", "2ffb.2ffb", "2fcf16edb", "2f8f5badb", "2f8baf5eb", "2f97ff1fb", "2fa2fb1fb", "2fa.531fb", "2fa...1fb", "2fa...1fb", "2fa...1fb"] },
+    { char = "N", left = 1, top = 12, advance = 10, rows = ["af8..af4", "afd..af4", "aff4.af4", "afea.af4", "afae1af4", "af5f6af4", "af4cb9f4", "af46faf4", "af41fef4", "af4.aff4", "af4.5ff4", "af4..ef4"] },
+    { char = "O", left = 1, top = 12, advance = 10, rows = [".7dfeb3.", "7febcfe1", "bf4..af5", "cf2..8f6", "cf2..8f6", "cf2..8f6", "cf2..8f6", "cf2..8f6", "cf2..8f6", "bf3..9f5", "7febcfe1", ".7dfeb3."] },
+    { char = "P", left = 1, top = 12, advance = 10, rows = ["4fffeb2.", "4fdbcfd1", "4f9..bf5", "4f9..7f7", "4f9..7f7", "4f9.2df4", "4fffffb.", "4fdba7..", "4f9.....", "4f9.....", "4f9.....", "4f9....."] },
+    { char = "Q", left = 1, top = 12, advance = 10, rows = [".7dfeb3.", "7febcfe1", "bf4..af5", "cf2..8f6", "cf2..8f6", "cf2..8f6", "cf2..8f6", "cf3a98f6", "cf26fdf6", "bf3.bff5", "7febdff2", ".7dfecf6", "......67"] },
+    { char = "R", left = 1, top = 12, advance = 10, rows = ["afffea1.", "afcbdfc.", "af4..cf3", "af4..8f5", "af4..9f5", "af4.2ef2", "afffffa.", "afcbdf4.", "af4..de.", "af4..af3", "af4..af3", "af4..9f5"] },
+    { char = "S", left = 1, top = 12, advance = 10, rows = [".4cfea1.", "3ffcdfc.", "8f7..df2", "9f5..351", "5fd3....", ".9ffa3..", "..5cff5.", "....5fe1", "451..9f5", "bf6..bf4", "5ffbdfd.", ".5cfea2."] },
+    { char = "T", left = 1, top = 12, advance = 10, rows = ["bffffff5", "8bbfebb4", "..2fb...", "..2fb...", "..2fb...", "..2fb...", "..2fb...", "..2fb...", "..2fb...", "..2fb...", "..2fb...", "..2fb..."] },
+    { char = "U", left = 1, top = 12, advance = 10, rows = ["af4..af4", "af4..af4", "af4..af4", "af4..af4", "af4..af4", "af4..af4", "af4..af4", "af4..af4", "af4..af4", "9f6..cf3", "5ffbdfd.", ".6dfeb2."] },
+    { char = "V", left = 0, top = 12, advance = 10, rows = ["1fe...5fa", ".cf2..8f6", ".9f5..bf2", ".5f8..ee.", ".1fb.2fa.", "..de.6f7.", "..9f39f3.", "..6f6ce..", "..2f9fb..", "...def7..", "...aff4..", "...6ff1.."] },
+    { char = "W", left = 0, top = 12, advance = 10, rows = ["5f51fa.ce", "3f72fb.dc", "1f84fd.ea", ".e96ef1f8", ".cb8bf3f6", ".ac98e7f4", ".8eb7daf2", ".6fd5bdf.", ".4ff39fd.", ".2ff17fb.", "..ff.6f9.", "..dd.4f7."] },
+    { char = "X", left = 1, top = 12, advance = 10, rows = ["bf5..bf5", "4fc.3fd.", ".cf39f6.", ".5faed..", "..cff7..", "..5fe1..", "..5fe1..", "..cff7..", ".5faed..", ".cf39f6.", "4fc.3fd.", "bf5..bf5"] },
+    { char = "Y", left = 1, top = 12, advance = 10, rows = ["df3..9f7", "7f9..ef1", "1fe.5fa.", ".9f5bf3.", ".3fcfc..", "..cff6..", "..6fe1..", "..2fb...", "..2fb...", "..2fb...", "..2fb...", "..2fb..."] },
+    { char = "Z", left = 1, top = 12, advance = 10, rows = ["affffff4", "7bbbbff3", "....6fc.", "...1df4.", "...7fb..", "..1ef3..", "..9f9...", ".2fe2...", ".af8....", "3fe1....", "9fdbbbb3", "affffff4"] },
+    { char = "[", left = 2, top = 13, advance = 10, rows = ["7bbbb6", "affff8", "af4...", "af4...", "af4...", "af4...", "af4...", "af4...", "af4...", "af4...", "af4...", "af4...", "af4...", "afcbb6", "affff8"] },
+    { char = "\\", left = 1, top = 13, advance = 10, rows = ["582.....", "7f8.....", "1fd.....", ".bf4....", ".5f9....", ".1ee....", "..af5...", "..4fa...", "...df1..", "...8f6..", "...3fc..", "....cf2.", "....7f8.", "....2fd.", ".....bf4"] },
+    { char = "]", left = 2, top = 13, advance = 10, rows = ["abbbb3", "effff4", "...af4", "...af4", "...af4", "...af4", "...af4", "...af4", "...af4", "...af4", "...af4", "...af4", "...af4", "abbef4", "effff4"] },
+    { char = "^", left = 0, top = 14, advance = 10, rows = ["...7fe1..", "..1eff9..", "..8f8ef2.", ".1ee17fa.", ".9f8.1ef3", "2fe1..7fa", ".46...181"] },
+    { char = "_", left = 1, top = 0, advance = 10, rows = ["7bbbbbb3", "affffff4"] },
+    { char = "`", left = 1, top = 15, advance = 10, rows = [".47...", "2ff3..", ".7fc..", "..bf7.", "..2ee2", "...5fa", "....61"] },
+    { char = "a", left = 1, top = 9, advance = 10, rows = [".7dffc4.", "6febbff1", "693..af3", ".17aadf4", "2efffff4", "9f81.9f4", "bf3..af4", "8febcff4", "1aee9af4"] },
+    { char = "b", left = 1, top = 13, advance = 10, rows = ["af4.....", "af4.....", "af4.....", "af4.....", "af6bfd5.", "afebcff2", "af6..af5", "af4..8f6", "af4..8f6", "af4..8f6", "af6..af5", "afebcff2", "af6cfd5."] },
+    { char = "c", left = 1, top = 9, advance = 10, rows = [".7dfeb4.", "7febcff3", "bf4..7f4", "cf2..251", "cf2.....", "cf2..251", "bf4..7f4", "7febcff3", ".7dfeb4."] },
+    { char = "d", left = 1, top = 13, advance = 10, rows = [".....af4", ".....af4", ".....af4", ".....af4", "1aee8af4", "8febcef4", "bf4..cf4", "cf2..af4", "cf2..af4", "cf2..af4", "bf4..cf4", "8febcef4", "1aee8af4"] },
+    { char = "e", left = 1, top = 9, advance = 10, rows = [".7dfeb4.", "7febcfe2", "bf3..9f5", "cfbbbdf6", "cffffff6", "cf2.....", "bf4..ad4", "7febcfe1", ".7dfeb2."] },
+    { char = "f", left = 1, top = 13, advance = 10, rows = ["...6dff9", "..2ffbb6", "..7f7...", "..8f6...", "fffffff9", "abdfcbb6", "..8f6...", "..8f6...", "..8f6...", "..8f6...", "..8f6...", "..8f6...", "..8f6..."] },
+    { char = "g", left = 1, top = 9, advance = 10, rows = ["1aee8af4", "8febcef4", "bf4..cf4", "cf2..af4", "cf2..af4", "cf2..af4", "bf4..cf4", "8febcef4", "1aee8af4", ".....af4", "6a4..cf3", "5febdfd.", ".6dfea2."] },
+    { char = "h", left = 1, top = 13, advance = 10, rows = ["af4.....", "af4.....", "af4.....", "af4.....", "af6cfd4.", "afebdfe1", "af6..cf3", "af4..af4", "af4..af4", "af4..af4", "af4..af4", "af4..af4", "af4..af4"] },
+    { char = "i", left = 1, top = 13, advance = 10, rows = ["..2ff..", "..2ff..", "..144..", ".......", "2fffd..", "2bbfd..", "...fd..", "...fd..", "...fd..", "...fd..", "...fd..", "5bbffbb", "6ffffff"] },
+    { char = "j", left = 1, top = 13, advance = 10, rows = ["...6fb", "...6fb", "...143", "......", ".6fffb", ".4bbfb", "...2fb", "...2fb", "...2fb", "...2fb", "...2fb", "...2fb", "...2fb", "...2fb", "...4fa", "4bbef6", "6ffe8."] },
+    { char = "k", left = 1, top = 13, advance = 10, rows = ["5f8.....", "5f8.....", "5f8.....", "5f8.....", "5f8.3fe3", "5f81df5.", "5f8bf8..", "5fefb...", "5fff2...", "5fefb...", "5f8bf8..", "5f81df5.", "5f8.3fe3"] },
+    { char = "l", left = 1, top = 13, advance = 10, rows = ["2fffd..", "2bbfd..", "...fd..", "...fd..", "...fd..", "...fd..", "...fd..", "...fd..", "...fd..", "...fd..", "...fd..", "5bbffbb", "6ffffff"] },
+    { char = "m", left = 0, top = 9, advance = 10, rows = ["2fced6dd3", "2fc7fd7fa", "2f8.f9.eb", "2f8.f9.eb", "2f8.f9.eb", "2f8.f9.eb", "2f8.f9.eb", "2f8.f9.eb", "2f8.f9.eb"] },
+    { char = "n", left = 1, top = 9, advance = 10, rows = ["af7cfd4.", "afeabfe1", "af5..bf3", "af4..af4", "af4..af4", "af4..af4", "af4..af4", "af4..af4", "af4..af4"] },
+    { char = "o", left = 1, top = 9, advance = 10, rows = [".7dfeb3.", "7febcfe1", "bf4..af5", "cf2..8f6", "cf2..8f6", "cf2..8f6", "bf4..af5", "7febcfe1", ".7dfeb3."] },
+    { char = "p", left = 1, top = 9, advance = 10, rows = ["af7cfd5.", "afe9aff2", "af5..9f5", "af4..8f6", "af4..8f6", "af4..8f6", "af6..af5", "afebcff2", "af6cfd5.", "af4.....", "af4.....", "af4.....", "af4....."] },
+    { char = "q", left = 1, top = 9, advance = 10, rows = ["1aee8af4", "8febcef4", "bf4..cf4", "cf2..af4", "cf2..af4", "cf2..af4", "bf4..cf4", "8febcef4", "1aee8af4", ".....af4", ".....af4", ".....af4", ".....af4"] },
+    { char = "r", left = 2, top = 9, advance = 10, rows = ["9f43be4", "9f8feb3", "9fe5...", "9f7....", "9f4....", "9f4....", "9f4....", "9f4....", "9f4...."] },
+    { char = "s", left = 1, top = 9, advance = 10, rows = [".5cfea2.", "4ffbcfd.", "7f7..781", "4fe73...", ".6effc3.", "...49fe1", "582..bf3", "6febcfe1", ".6dfeb3."] },
+    { char = "t", left = 0, top = 12, advance = 10, rows = ["...ee....", "...ee....", "...ee....", "6fffffff9", "4bbffbbb6", "...ee....", "...ee....", "...ee....", "...ee....", "...df1...", "...9fdbb6", "...1afff9"] },
+    { char = "u", left = 1, top = 9, advance = 10, rows = ["af4..af4", "af4..af4", "af4..af4", "af4..af4", "af4..af4", "af4..af4", "9f6..cf4", "6ffbdef4", ".9ee8af4"] },
+    { char = "v", left = 0, top = 9, advance = 10, rows = ["1fe...6f9", ".af4..af4", ".6f8..ee.", ".1fd.4fa.", "..bf28f5.", "..6f6ce1.", "..1fcfa..", "...cff6..", "...7ff1.."] },
+    { char = "w", left = 0, top = 9, advance = 10, rows = ["4f61fa.cd", "2f73fc.eb", ".e96fe.f8", ".bb8bf4f5", ".9da7d8f3", ".6fd5bcf.", ".3ff39fc.", ".1ff16fa.", "..dd.4f7."] },
+    { char = "x", left = 1, top = 9, advance = 10, rows = ["9fa.1ef3", "1ef28f9.", ".6fbfe1.", "..bff6..", "..5fe...", "..bff6..", ".6fbfe1.", "1ef28f9.", "9fa.1ef3"] },
+    { char = "y", left = 1, top = 9, advance = 10, rows = ["bf3..9f5", "7f7..df1", "2fb.2fb.", ".ce.5f7.", ".8f49f2.", ".3f8dd..", "..ddf8..", "..9ff3..", "..4fe...", "..5f9...", "..af5...", "..ee1...", ".4fb...."] },
+    { char = "z", left = 1, top = 9, advance = 10, rows = ["affffff4", "7bbbbff3", "....8f8.", "...6fa..", "..4fc1..", ".2ed1...", "1de2....", "9fdbbbb3", "affffff4"] },
+    { char = "{", left = 1, top = 13, advance = 10, rows = ["..4cff8", ".1ffcb6", ".5fa...", ".4fd...", "..cf7..", "..3fc..", ".17fa..", "4ffd2..", "3bef5..", "..3fb..", "..7fa..", ".2fe2..", ".5fa...", ".2ffbb6", "..5cff8"] },
+    { char = "|", left = 3, top = 13, advance = 10, rows = ["1a7", "2fb", "2fb", "2fb", "2fb", "2fb", "2fb", "2fb", "2fb", "2fb", "2fb", "2fb", "2fb", "2fb", "2fb"] },
+    { char = "}", left = 2, top = 13, advance = 10, rows = ["efe91.", "bbdfa.", "..1fe.", "..4fd.", "..df6.", ".3fc..", ".1fe3.", "..6ffe", "..afda", ".2fc..", ".1fe2.", "..7fb.", "..1fe.", "abdfb.", "efea2."] },
+    { char = "~", left = 0, top = 8, advance = 10, rows = ["..272..31", ".1efd..ce", ".8fcf62fa", ".de1ec8f5", "3f9.9ffd.", "3a4.1ce4."] },
+    { char = "–", left = 0, top = 7, advance = 10, rows = ["3bbbbbbba", "5fffffffe"] },
+    { char = "—", left = 0, top = 7, advance = 10, rows = ["bbbbbbbbb6", "fffffffff9"] },
+    { char = "‘", left = 3, top = 13, advance = 10, rows = [".3a", ".b4", ".d.", "1f9", "1fb"] },
+    { char = "’", left = 3, top = 13, advance = 10, rows = ["1fb", "1eb", ".49", ".b5", "2a."] },
+    { char = "“", left = 1, top = 13, advance = 10, rows = [".58..1b", ".d2..87", "3a...d1", "4e7..eb", "4f8..ed"] },
+    { char = "”", left = 1, top = 13, advance = 10, rows = ["4f8..ed", "3e8..dd", ".67..2c", ".c2..87", "49..1b1"] },
+    { char = "•", left = 2, top = 9, advance = 10, rows = ["2bfe7.", "bffff5", "fffff9", "fffff9", "cffff6", "3cff9.", "..1..."] },
+    { char = "…", left = 0, top = 2, advance = 10, rows = ["193.95.77", "2f5.e8.bb"] },
+    { char = "›", left = 2, top = 10, advance = 10, rows = ["192..", "1dd1.", ".3fa.", "..7f7", "..3fc", ".1de2", ".9f4.", "2e7..", ".1..."] },
+    { char = "€", left = 0, top = 12, advance = 10, rows = ["..8dfe91.", ".8febdfc.", ".bf3..cf3", "1cf31.231", "9ffff....", "2cf64....", "1cf31....", "9ffff....", "2cf64..1.", ".bf3..cf3", ".8febdfd.", "..8dfea2."] },
+    { char = "™", left = 0, top = 14, advance = 10, rows = [".111.1..1", "3cfc5e55e", "..e1.daad", "..e1.dbbd", "..e1.e33e", "..d1.d..d"] },
+    { char = "★", left = 0, top = 10, advance = 10, rows = ["....3....", "....93...", "....e8...", "19ccfecc5", "..8fffe4.", "...eff8..", "..4f7bd..", "..63..72."] },
+    { char = "✓", left = 0, top = 11, advance = 10, rows = ["........1.", ".......1c1", ".......96.", "......3b..", "......c3..", "32...59...", "3c1..c2...", ".5a.4a....", "..a4a3....", "..2dd.....", "...76....."] },
+]
+
+[fonts.body]
+ascent = 15
+descent = 5
+glyphs = [
+    { char = " ", left = 0, top = 0, advance = 10, rows = [] },
+    { char = "!", left = 3, top = 12, advance = 10, rows = [".d7", ".d7", ".d7", ".d7", ".d7", ".d7", ".d7", ".84", "...", "...", "2fb", "2fb"] },
+    { char = "\"", left = 2, top = 13, advance = 10, rows = ["d9..f7", "d9..f6", "c9..f6", "c8..e6", "96..b4"] },
+    { char = "#", left = 0, top = 12, advance = 10, rows = ["...7c..f4.", "...a9.3f1.", "...d6.6d..", ".cfffffff3", ".37f44d941", "..7c..f4..", "..aa.3f1..", "..c7.6e...", "9fffffff6.", "26f43d931.", ".7c..f4...", ".a9.3f1..."] },
+    { char = "$", left = 1, top = 14, advance = 10, rows = ["...63...", "...c6...", "..1d7...", ".8fffd3.", "6f6c7bd.", "9b.b52f3", "7e2b5...", "1cee6...", "..6efc2.", "...b8cd.", "64.b51f5", "ac.b53f4", "3edeceb.", ".28ec6..", "...c6...", "...c6..."] },
+    { char = "%", left = 0, top = 12, advance = 10, rows = ["2cfc2..b9.", "6c2b7.5e1.", "7b.a8.d7..", "7b.a87d...", "7b.a8e5...", "2dedbb....", "...2f9ee8.", "...b9d65f1", "..5e1d42f1", "..d7.d42f1", ".7d1.d52f1", "1e5..6ee8."] },
+    { char = "&", left = 1, top = 12, advance = 10, rows = [".7dfd5..", "3f739e..", "3f1.4f1.", ".d91cb..", ".4fdd2..", ".2ef3...", "1d9ca.12", "8c.3f59c", "b8..8de5", "aa..1de.", "4f847ef3", ".6dfc4ac"] },
+    { char = "'", left = 4, top = 13, advance = 10, rows = ["e8", "e8", "e7", "d7", "a5"] },
+    { char = "(", left = 1, top = 13, advance = 10, rows = ["..18df1", ".2de74.", ".bd1...", "2f5....", "5f1....", "5f.....", "5f.....", "5f.....", "5f.....", "5f.....", "5f.....", "2f4....", ".cb....", ".3fc41.", "..3bff1", "....13."] },
+    { char = ")", left = 2, top = 13, advance = 10, rows = ["7eb5..", "25af9.", "...5f5", "....bb", "....7d", "....6e", "....6e", "....6e", "....6e", "....6e", "....7e", "....ab", "...3f6", ".27eb.", "7fe8..", "12...."] },
+    { char = "*", left = 1, top = 10, advance = 10, rows = ["...d7...", "...c6...", "85.c6174", "9eeedfc5", "..6fd2..", "..c9d7..", ".9d14f3.", ".64..82."] },
+    { char = "+", left = 1, top = 10, advance = 10, rows = ["...84...", "...d7...", "...d7...", "...d7...", "affffff4", "233d8331", "...d7...", "...d7..."] },
+    { char = ",", left = 3, top = 3, advance = 10, rows = ["143", "4fd", "4fd", ".3c", ".89", "3e2", "26."] },
+    { char = "-", left = 1, top = 7, advance = 10, rows = [".111111.", "affffff4", "23333331"] },
+    { char = ".", left = 3, top = 3, advance = 10, rows = ["143", "4fd", "4fd"] },
+    { char = "/", left = 1, top = 13, advance = 10, rows = [".....182", ".....7e.", ".....d9.", "....4f3.", "....ac..", "...1e6..", "...6e1..", "...c9...", "..3f3...", "..9c....", ".1e6....", ".6f1....", ".ca.....", "2f4.....", "8d......"] },
+    { char = "0", left = 1, top = 12, advance = 10, rows = [".7dfeb3.", "7f845be1", "b9...1f5", "c8....e6", "c8.1..e6", "c81ea.e6", "c81e9.e6", "c8....e6", "c8....e6", "b9...1f5", "7f745be1", ".7dfeb3."] },
+    { char = "1", left = 1, top = 12, advance = 10, rows = ["..2de", ".3ede", "1e86e", ".2.6e", "...6e", "...6e", "...6e", "...6e", "...6e", "...6e", "...6e", "...6e"] },
+    { char = "2", left = 1, top = 12, advance = 10, rows = [".5cfea1.", "4fa56dc.", "9c...3f3", "22...1f4", ".....5f1", "....2d9.", "...1cc1.", "...bd1..", "..ae2...", ".8f3....", "6f944441", "affffff4"] },
+    { char = "3", left = 1, top = 12, advance = 10, rows = ["bffffff1", "34444dc.", "....ad1.", "...9d2..", "..7e3...", "..effb2.", "..335ce1", ".....1e5", "11....d7", "ba...2f5", "5f946cd1", ".5cfea2."] },
+    { char = "4", left = 1, top = 12, advance = 10, rows = ["....7e1.", "...1e6..", "...9c...", "..3f4...", "..ba....", ".5f21b2.", "1d8.1f3.", "7e1.1f4.", "cffffff4", "23334f61", "....1f3.", "....1f3."] },
+    { char = "5", left = 1, top = 12, advance = 10, rows = [".dffffe.", ".e84443.", ".f4.....", "1f3.....", "3f3.....", "4fffea2.", "13335dd.", ".....2f4", "......f5", "69...3f3", "3fa56dc.", ".5cfea2."] },
+    { char = "6", left = 1, top = 12, advance = 10, rows = ["....48..", "..2bfb..", ".1dd3...", ".ad1....", "2f5.....", "6e7efc3.", "9f945dd.", "bb...3f4", "b9....f5", "9c...3f4", "3fa56dc.", ".4cfea2."] },
+    { char = "7", left = 1, top = 12, advance = 10, rows = ["affffff4", "244447f2", ".....ac.", "....1e6.", "....6f1.", "....ba..", "...2f4..", "...7e...", "...d8...", "..3f3...", "..9c....", "..e7...."] },
+    { char = "8", left = 1, top = 12, advance = 10, rows = [".4cfe91.", "2eb56ea.", "6e...6f.", "6e...5f.", "1e913d9.", ".4fffc..", "2da46d9.", "9c...4f2", "b9....f5", "ac...3f4", "4f956dc.", ".4cfea1."] },
+    { char = "9", left = 1, top = 12, advance = 10, rows = [".4cfea1.", "3fa56dc.", "9c...3f3", "b9....f5", "ab...2f5", "6f712bf3", ".affe9f1", "..231ab.", "....4f5.", "...3ea..", ".3afa1..", ".5a4...."] },
+    { char = ":", left = 3, top = 9, advance = 10, rows = ["4fd", "4fd", "143", "...", "...", "...", "143", "4fd", "4fd"] },
+    { char = ";", left = 3, top = 9, advance = 10, rows = ["4fd", "4fd", "143", "...", "...", "...", "143", "4fd", "4fd", ".3c", ".89", "3e2", "26."] },
+    { char = "<", left = 1, top = 11, advance = 10, rows = ["......82", "....3dd3", "..18f81.", ".4dd3...", "7f8.....", "ac2.....", "1ae7....", "..5ec2..", "...1af7.", ".....5e5", "......1."] },
+    { char = "=", left = 1, top = 9, advance = 10, rows = ["affffff4", "23333331", "........", "........", "affffff4", "23333331"] },
+    { char = ">", left = 1, top = 11, advance = 10, rows = ["64......", "7f91....", ".3cd4...", "...7fa1.", "....2be2", ".....5f3", "...2be6.", "..6eb2..", "2be6....", "bb2.....", "1......."] },
+    { char = "?", left = 1, top = 12, advance = 10, rows = [".4cfea1.", "3fa56dc.", "8d...3f3", "44....f5", ".....1f4", "....2ad.", "...dfd3.", "...d8...", "...b6...", "........", "..2fb...", "..2fb..."] },
+    { char = "@", left = 0, top = 13, advance = 10, rows = [".2aeffd7.", "1da4225d8", "4e.....5d", "5d.....4e", "5d.8ed34e", "5d.e5a84e", "5d.e3984e", "5d.e3984e", "5d.e3984e", "5d.e3984d", "5d.affff8", "4d..2221.", "1e82.....", ".4dfffff5", "...233331"] },
+    { char = "A", left = 1, top = 12, advance = 10, rows = ["..1fa...", "..5fe...", "..9bf3..", "..d7d7..", ".2f39b..", ".6e.6e..", ".ab.2f4.", ".e8..e8.", "3fffffb.", "7f3338f1", "ab...2f4", "e7....d8"] },
+    { char = "B", left = 1, top = 12, advance = 10, rows = ["afffe91.", "ab446e9.", "aa...6e.", "aa...6f.", "aa..3ca.", "affffd1.", "ab335cc.", "aa...1f5", "aa....d7", "aa...1f5", "ac445cd1", "afffea2."] },
+    { char = "C", left = 1, top = 12, advance = 10, rows = [".7dfeb5.", "7f7459f4", "b9....e4", "c8....31", "c8......", "c8......", "c8......", "c8......", "c8....31", "b9....e4", "7f7459f4", ".7dfeb5."] },
+    { char = "D", left = 1, top = 12, advance = 10, rows = ["affffd5.", "ab4449f1", "aa....f5", "aa....e6", "aa....e6", "aa....e6", "aa....e6", "aa....e6", "aa....e6", "aa....f5", "ac444af1", "affffd5."] },
+    { char = "E", left = 1, top = 12, advance = 10, rows = ["8ffffff4", "8d444441", "8c......", "8c......", "8c......", "8fffff3.", "8d33331.", "8c......", "8c......", "8c......", "8d444441", "8ffffff4"] },
+    { char = "F", left = 2, top = 12, advance = 10, rows = ["efffff4", "e844441", "e5.....", "e5.....", "e6.....", "effff3.", "e73331.", "e5.....", "e5.....", "e5.....", "e5.....", "e5....."] },
+    { char = "G", left = 1, top = 12, advance = 10, rows = [".7dfeb5.", "7f7458f4", "b9....e3", "c8......", "c8......", "c8.3fff4", "c8.134f4", "c8...1f4", "c8...1f4", "b9...1f4", "7f7459f4", ".7dfeb5."] },
+    { char = "H", left = 1, top = 12, advance = 10, rows = ["aa...1f4", "aa...1f4", "aa...1f4", "aa...1f4", "aa...2f4", "affffff4", "ab3334f4", "aa...1f4", "aa...1f4", "aa...1f4", "aa...1f4", "aa...1f4"] },
+    { char = "I", left = 1, top = 12, advance = 10, rows = ["6ffffff", "244d944", "...d7..", "...d7..", "...d7..", "...d7..", "...d7..", "...d7..", "...d7..", "...d7..", "244d944", "6ffffff"] },
+    { char = "J", left = 1, top = 12, advance = 10, rows = [".....8c", ".....8c", ".....8c", ".....8c", ".....8c", ".....8c", ".....8c", ".....8c", "31...8c", "e7...8c", "9e747e7", ".8efd8."] },
+    { char = "K", left = 1, top = 12, advance = 10, rows = ["5f...8e2", "5f..4f5.", "5f.1d9..", "5f.ad1..", "5f6f3...", "5fe7....", "5fe7....", "5f6f3...", "5f.ad1..", "5f.1d9..", "5f..4f5.", "5f...8e2"] },
+    { char = "L", left = 2, top = 12, advance = 10, rows = ["e5.....", "e5.....", "e5.....", "e5.....", "e5.....", "e5.....", "e5.....", "e5.....", "e5.....", "e5.....", "e844441", "efffff5"] },
+    { char = "M", left = 1, top = 12, advance = 10, rows = ["ed...4f8", "ef3..9f8", "ec8..ec8", "e8c.3da8", "e4e289a8", "e4a7d4a8", "e45de.b8", "e51fa.b8", "e5.52.b8", "e5....b8", "e5....b8", "e5....b8"] },
+    { char = "N", left = 1, top = 12, advance = 10, rows = ["af3..1f4", "af9..1f4", "ace1.1f4", "a9c6.1f4", "a96c.1f4", "aa1e31f4", "aa.991f4", "aa.3f1f4", "aa..c7f4", "aa..6de4", "aa..1ef4", "aa...9f4"] },
+    { char = "O", left = 1, top = 12, advance = 10, rows = [".7dfeb3.", "7f745be1", "b9...1f5", "c8....e6", "c8....e6", "c8....e6", "c8....e6", "c8....e6", "c8....e6", "b9...1f5", "7f745be1", ".7dfeb3."] },
+    { char = "P", left = 1, top = 12, advance = 10, rows = ["4ffffb3.", "4f444be1", "4f...1f5", "4f....d7", "4f....e6", "4f1.18f2", "4ffffe5.", "4f4331..", "4f......", "4f......", "4f......", "4f......"] },
+    { char = "Q", left = 1, top = 12, advance = 10, rows = [".7dfeb3.", "7f745be1", "b9...1f5", "c8....e6", "c8....e6", "c8....e6", "c8....e6", "c8.97.e6", "c8.3f3e6", "b9..9cf5", "7f746fe2", ".7dfebf3", "......56"] },
+    { char = "R", left = 1, top = 12, advance = 10, rows = ["afffeb2.", "ab445cd.", "aa...2f4", "aa....f5", "aa...1f4", "aa..1ae1", "affffe4.", "ab334c6.", "aa...4e1", "aa...2f3", "aa...1f4", "aa....e5"] },
+    { char = "S", left = 1, top = 12, advance = 10, rows = [".4cfea2.", "3fa56dc.", "9c...3f3", "9c....31", "3f7.....", ".6fd61..", "..28ed3.", "....1ae1", "22...1f4", "ba...2f4", "5f945cd.", ".6cfea2."] },
+    { char = "T", left = 1, top = 12, advance = 10, rows = ["bffffff5", "344d9441", "...d7...", "...d7...", "...d7...", "...d7...", "...d7...", "...d7...", "...d7...", "...d7...", "...d7...", "...d7..."] },
+    { char = "U", left = 1, top = 12, advance = 10, rows = ["aa...1f4", "aa...1f4", "aa...1f4", "aa...1f4", "aa...1f4", "aa...1f4", "aa...1f4", "aa...1f4", "aa...1f4", "9b...2f3", "5f845cd.", ".6dfeb2."] },
+    { char = "V", left = 1, top = 12, advance = 10, rows = ["e6....d8", "aa...1f4", "6e...5f1", "3f2..9b.", ".e6..c8.", ".aa.1f4.", ".6d.5e..", ".2f28b..", "..d6c7..", "..9af3..", "..5fe...", "..1fa..."] },
+    { char = "W", left = 0, top = 12, advance = 10, rows = ["2f1.d7.8b", ".f3.f9.99", ".d52eb.b7", ".b64bd.c5", ".9868e.e3", ".7976c2f1", ".5b94a5e.", ".3cb299c.", ".1ed17ca.", "..ed.5f8.", "..cc.3f6.", "..aa.1f4."] },
+    { char = "X", left = 1, top = 12, advance = 10, rows = ["ad...4f4", "2f5..bb.", ".ac.3f4.", ".2f4ab..", "..adf4..", "..2fb...", "..2fb...", "..adf4..", ".2f4ab..", ".ac.3f4.", "2f5..bb.", "ad...4f4"] },
+    { char = "Y", left = 1, top = 12, advance = 10, rows = ["bb...2f5", "5f2..8d.", ".d8..e7.", ".7e.5f1.", ".1e5c9..", "..9df3..", "..3fc...", "...d7...", "...d7...", "...d7...", "...d7...", "...d7..."] },
+    { char = "Z", left = 1, top = 12, advance = 10, rows = ["affffff4", "244449f2", "....1e8.", "....8e1.", "...2f6..", "...ac...", "..4f4...", "..ca....", ".6f2....", "1e9.....", "7f544441", "affffff4"] },
+    { char = "[", left = 2, top = 13, advance = 10, rows = ["8ffff8", "8d3332", "8c....", "8c....", "8c....", "8c....", "8c....", "8c....", "8c....", "8c....", "8c....", "8c....", "8c111.", "8ffff8", "233332"] },
+    { char = "\\", left = 1, top = 13, advance = 10, rows = ["56......", "5f1.....", ".e7.....", ".9d.....", ".3f3....", "..c9....", "..6e1...", "..1e6...", "...9c...", "...3f3..", "....c9..", "....7e1.", "....1f6.", ".....ac.", ".....4f2"] },
+    { char = "]", left = 2, top = 13, advance = 10, rows = ["effff2", "3335f2", "...3f2", "...3f2", "...3f2", "...3f2", "...3f2", "...3f2", "...3f2", "...3f2", "...3f2", "...3f2", "1113f2", "effff2", "33333."] },
+    { char = "^", left = 1, top = 13, advance = 10, rows = ["..3fc...", "..bcf5..", ".5f39d..", ".da.1e7.", "6f2..8e1", "d9...1e7", "11....3."] },
+    { char = "_", left = 1, top = 0, advance = 10, rows = ["affffff4", "23333331"] },
+    { char = "`", left = 2, top = 15, advance = 10, rows = ["33...", "db...", "4f5..", ".9d1.", ".1e8.", "..5f2", "...4."] },
+    { char = "a", left = 1, top = 9, advance = 10, rows = [".6dffc4.", "6f744af1", "77...1f3", ".....2f4", ".6cffff4", "6e7434f4", "b9...1f4", "9e645af4", "1aefc5f4"] },
+    { char = "b", left = 1, top = 13, advance = 10, rows = ["aa......", "aa......", "aa......", "aa......", "aa7dfc4.", "ae845bf2", "ab...1f5", "aa....e6", "aa....e6", "aa....e6", "ab...1f5", "ae845bf2", "aa7dfc4."] },
+    { char = "c", left = 1, top = 9, advance = 10, rows = [".7dfeb6.", "7f8459f4", "ba....e4", "c8....21", "c8......", "c8....21", "b9....e4", "7f7459f4", ".7dfeb5."] },
+    { char = "d", left = 1, top = 13, advance = 10, rows = [".....1f4", ".....1f4", ".....1f4", ".....1f4", ".8efc4f4", "7f745bf4", "b9...2f4", "c8...1f4", "c8...1f4", "c8...1f4", "b9...2f4", "7f745bf4", ".8efc4f4"] },
+    { char = "e", left = 1, top = 9, advance = 10, rows = [".7dfeb3.", "7f745be1", "b9...1f5", "c8....e6", "cffffff6", "ca333331", "b9....82", "7f744ae1", ".7dfeb3."] },
+    { char = "f", left = 1, top = 13, advance = 10, rows = ["...4dff9", "..1ea442", "..4f1...", "..4f....", "fffffff9", "447f4442", "..4f....", "..4f....", "..4f....", "..4f....", "..4f....", "..4f....", "..4f...."] },
+    { char = "g", left = 1, top = 9, advance = 10, rows = [".8efc4f4", "7f745bf4", "b9...2f4", "c8...1f4", "c8...1f4", "c8...1f4", "b9...2f4", "7f745bf4", ".8efc4f4", ".....1f4", "56...3f3", "6f745cd.", ".7dfea2."] },
+    { char = "h", left = 1, top = 13, advance = 10, rows = ["aa......", "aa......", "aa......", "aa......", "aa7efc3.", "ae845ce.", "ab...2f3", "aa...1f4", "aa...1f4", "aa...1f4", "aa...1f4", "aa...1f4", "aa...1f4"] },
+    { char = "i", left = 1, top = 13, advance = 10, rows = ["..1fd..", "..1fd..", ".......", ".......", "2fff9..", "144c9..", "...b9..", "...b9..", "...b9..", "...b9..", "...b9..", "244ca44", "6ffffff"] },
+    { char = "j", left = 1, top = 13, advance = 10, rows = ["...4f9", "...4f9", "......", "......", ".6fff7", ".244d7", "....d7", "....d7", "....d7", "....d7", "....d7", "....d7", "....d7", "....d7", "....e6", "2448f3", "6ffe6."] },
+    { char = "k", left = 1, top = 13, advance = 10, rows = ["5f......", "5f......", "5f......", "5f......", "5f..1cd1", "5f.1cd2.", "5f1bd2..", "5fbd2...", "5ff4....", "5fbd2...", "5f1bd2..", "5f.1cd2.", "5f..1cd1"] },
+    { char = "l", left = 1, top = 13, advance = 10, rows = ["2fff9..", "144c9..", "...b9..", "...b9..", "...b9..", "...b9..", "...b9..", "...b9..", "...b9..", "...b9..", "...b9..", "244ca44", "6ffffff"] },
+    { char = "m", left = 1, top = 9, advance = 10, rows = ["ebec7ec2", "e72e92c7", "e4.c6.a8", "e4.c6.a8", "e4.c6.a8", "e4.c6.a8", "e4.c6.a8", "e4.c6.a8", "e4.c6.a8"] },
+    { char = "n", left = 1, top = 9, advance = 10, rows = ["aa8efc3.", "ae623ae.", "ab...2f3", "aa...1f4", "aa...1f4", "aa...1f4", "aa...1f4", "aa...1f4", "aa...1f4"] },
+    { char = "o", left = 1, top = 9, advance = 10, rows = [".7dfeb3.", "7f845be1", "b9...1f5", "c8....e6", "c8....e6", "c8....e6", "b9...1f5", "7f745be1", ".7dfeb3."] },
+    { char = "p", left = 1, top = 9, advance = 10, rows = ["aa8dfc4.", "ae6239f2", "ab....f5", "aa....e6", "aa....e6", "aa....e6", "ab...1f5", "ae845bf2", "aa7dfc4.", "aa......", "aa......", "aa......", "aa......"] },
+    { char = "q", left = 1, top = 9, advance = 10, rows = [".8efc4f4", "7f745bf4", "b9...2f4", "c8...1f4", "c8...1f4", "c8...1f4", "b9...2f4", "7f745bf4", ".8efc4f4", ".....1f4", ".....1f4", ".....1f4", ".....1f4"] },
+    { char = "r", left = 2, top = 9, advance = 10, rows = ["8c.6ce3", "8c9b641", "8e7....", "8d.....", "8c.....", "8c.....", "8c.....", "8c.....", "8c....."] },
+    { char = "s", left = 1, top = 9, advance = 10, rows = [".6cfeb2.", "4f845bd.", "7d...161", "3f93....", ".3bfe91.", "...15cd.", "44...2f3", "6e745be1", ".7dfeb3."] },
+    { char = "t", left = 0, top = 12, advance = 10, rows = ["...aa....", "...aa....", "...aa....", "6fffffff9", "144bb4442", "...aa....", "...aa....", "...aa....", "...aa....", "...9b....", "...6f6442", "....8eff9"] },
+    { char = "u", left = 1, top = 9, advance = 10, rows = ["aa...1f4", "aa...1f4", "aa...1f4", "aa...1f4", "aa...1f4", "aa...1f4", "9b...2f4", "5f845bf4", ".7efc4f4"] },
+    { char = "v", left = 1, top = 9, advance = 10, rows = ["d8....e7", "8d...4f2", "3f3..9c.", ".d7..d7.", ".8c.3f2.", ".3f28c..", "..d7d6..", "..7ef1..", "..2fb..."] },
+    { char = "w", left = 0, top = 9, advance = 10, rows = ["2f2.e7.8b", ".e41fa.a8", ".c63cc.c5", ".9868d.e3", ".6a85b3f.", ".3cb398c.", ".1ed.6da.", "..dd.4f7.", "..aa.1f4."] },
+    { char = "x", left = 1, top = 9, advance = 10, rows = ["8e2..7f2", ".da.2f7.", ".3f5bc..", "..9ef3..", "..2fa...", "..9ef3..", ".3f5bc..", ".da.2f7.", "8e2..7f2"] },
+    { char = "y", left = 1, top = 9, advance = 10, rows = ["ba...1f5", "6e...5f1", "1f4..aa.", ".b8..e5.", ".6d.4f1.", ".2f39b..", "..c7d6..", "..7ef1..", "..2fb...", "..1f6...", "..5f1...", "..ab....", ".1e6...."] },
+    { char = "z", left = 1, top = 9, advance = 10, rows = ["affffff4", "24444ae1", "....5e3.", "...3e6..", "..1d8...", "..bb....", ".9c1....", "6f644441", "affffff4"] },
+    { char = "{", left = 1, top = 14, advance = 10, rows = ["..3cff8", "..db432", "..f5...", "..db...", "..4f4..", "...d7..", ".16f4..", "4ff7...", "149e2..", "...d7..", "..2f6..", "..bc...", "..f5...", "..e911.", "..5eff8", "...1332"] },
+    { char = "|", left = 4, top = 13, advance = 10, rows = ["63", "d7", "d7", "d7", "d7", "d7", "d7", "d7", "d7", "d7", "d7", "d7", "d7", "d7", "d7"] },
+    { char = "}", left = 2, top = 14, advance = 10, rows = ["efe91.", "336e7.", "...b9.", "..2f6.", "..bc..", "..d7..", "..ac31", "..1cfe", "..8e63", "..d7..", "..cb..", "..4f5.", "...b9.", "113d8.", "effc1.", "332..."] },
+    { char = "~", left = 0, top = 8, advance = 10, rows = ["..271..22", "..dfb..9a", ".5f4f3.d6", ".aa.c94f1", ".e5.6ecb.", "2b1..bd2."] },
+    { char = "–", left = 0, top = 7, advance = 10, rows = [".11111111", "5fffffffe", "133333333"] },
+    { char = "—", left = 0, top = 7, advance = 10, rows = ["111111111.", "fffffffff9", "3333333332"] },
+    { char = "‘", left = 3, top = 13, advance = 10, rows = [".3a", ".b4", ".c.", "1f9", "1fb"] },
+    { char = "’", left = 3, top = 13, advance = 10, rows = ["1fb", "1eb", ".39", ".a5", "2a."] },
+    { char = "“", left = 1, top = 13, advance = 10, rows = [".58..1b", ".d2..86", "3a...c.", "4e7..eb", "4f8..ed"] },
+    { char = "”", left = 1, top = 13, advance = 10, rows = ["4f8..ed", "3e8..dd", ".67..1c", ".c2..87", "49..1b1"] },
+    { char = "•", left = 2, top = 9, advance = 10, rows = ["2bfe7.", "bffff5", "fffff9", "fffff9", "cffff6", "3cff9.", "..1..."] },
+    { char = "…", left = 0, top = 2, advance = 10, rows = ["4d61d9.cc", "4f71fa.dd"] },
+    { char = "›", left = 2, top = 10, advance = 10, rows = [".81..", ".bb..", ".1d9.", "..2e7", "...cb", "..9d1", ".6e3.", "1d5..", ".1..."] },
+    { char = "€", left = 0, top = 12, advance = 10, rows = ["..8dfea2.", ".8e746dd.", ".b9...3f3", ".c8....1.", "8fffa....", "1c922....", ".c8......", "8fffa....", "1c922....", ".b9...2e3", ".8e746cd.", "..8dfea2."] },
+    { char = "™", left = 0, top = 14, advance = 10, rows = [".11111..1", "1bec7b75d", "..a3.bb9c", "..a3.b9ac", "..a3.b43d", "..93.a2.b"] },
+    { char = "★", left = 0, top = 10, advance = 10, rows = ["....3....", "....93...", "....e8...", "19ccfecc5", "..8fffe4.", "...eff8..", "..4f7bd..", "..63..72."] },
+    { char = "✓", left = 0, top = 10, advance = 10, rows = ["........a1", ".......74.", "......29..", "......a1..", "21...37...", "2a...a1...", ".48.38....", "..8382....", "..1aa.....", "...65....."] },
+]
+
+[fonts.small]
+ascent = 12
+descent = 3
+glyphs = [
+    { char = " ", left = 0, top = 0, advance = 7, rows = [] },
+    { char = "!", left = 2, top = 8, advance = 7, rows = ["2f5", "2f5", "2f5", "2f5", "2f5", "...", "183", "3f6"] },
+    { char = "\"", left = 1, top = 8, advance = 7, rows = ["9e.bc", "9e.bc", "8d.ab", "23.22"] },
+    { char = "#", left = 0, top = 8, advance = 7, rows = ["..9b.d7.", "..c71f4.", "3ffffff1", ".6f39c2.", ".8c.c8..", "cfffff6.", "3f66f31.", "4f18c..."] },
+    { char = "$", left = 0, top = 10, advance = 7, rows = ["...51..", "...f3..", ".29fb3.", ".ccebe1", ".d9d371", ".5ef71.", "..1ddc.", "1c5d4f3", ".aefed1", "..4f71.", "...f3.."] },
+    { char = "%", left = 0, top = 8, advance = 7, rows = ["5ed21d6", "98c58b.", "98c7e2.", "5ddd8..", "..5ece7", ".1d7f5c", ".8b2f5c", "3e21dd8"] },
+    { char = "&", left = 0, top = 8, advance = 7, rows = [".4dfc2.", ".ab2e7.", ".6fcf3.", "..cf5..", ".8ce856", "1f54fe5", ".e92df1", ".4df9d8"] },
+    { char = "'", left = 2, top = 8, advance = 7, rows = ["3f5", "2f5", "2f4", ".31"] },
+    { char = "(", left = 1, top = 9, advance = 7, rows = [".4be2", "4fa4.", "bc...", "d9...", "d9...", "d9...", "d9...", "bb...", "5f71.", ".6ef2", "...2."] },
+    { char = ")", left = 2, top = 9, advance = 7, rows = ["dc5..", "38f6.", "..9d.", "..6f1", "..6f1", "..6f1", "..6f1", "..8e.", ".5f8.", "ee8..", "2...."] },
+    { char = "*", left = 0, top = 7, advance = 7, rows = ["..1f4..", "173f562", "2aefeb4", "..bed1.", ".6e2c9.", "..2.1.."] },
+    { char = "+", left = 1, top = 7, advance = 7, rows = ["..1...", ".1f4..", ".1f4..", "eefee3", "22f52.", ".1f4.."] },
+    { char = ",", left = 2, top = 2, advance = 7, rows = ["183", "3f6", ".75", "2c1", "13."] },
+    { char = "-", left = 1, top = 4, advance = 7, rows = ["effff3", "22222."] },
+    { char = ".", left = 2, top = 2, advance = 7, rows = ["183", "3f6"] },
+    { char = "/", left = 1, top = 9, advance = 7, rows = ["...5f2", "...bb.", "..2f5.", "..8e..", "..e8..", ".5f2..", ".bb...", "2f5...", "8e....", "d8...."] },
+    { char = "0", left = 0, top = 8, advance = 7, rows = [".5dfe8.", ".f927f3", "1f5.2f4", "1f5d4f4", "1f573f4", "1f5.2f4", ".f927f3", ".6dfe8."] },
+    { char = "1", left = 1, top = 8, advance = 7, rows = [".5fa", "6eda", "22ba", "..ba", "..ba", "..ba", "..ba", "..ba"] },
+    { char = "2", left = 1, top = 8, advance = 7, rows = ["3cfd5.", "db39f1", "32.4f3", "...bd.", "..ae3.", ".ae3..", "9f622.", "fffff3"] },
+    { char = "3", left = 0, top = 8, advance = 7, rows = ["1fffff1", ".224e9.", "..3e8..", "..afe6.", "..128f3", ".41.1f5", ".ea38f2", ".4cfd6."] },
+    { char = "4", left = 0, top = 8, advance = 7, rows = ["...4f3.", "...d9..", "..7d1..", ".2f543.", ".bb.c9.", "1fffff3", ".222ca.", "....c9."] },
+    { char = "5", left = 1, top = 8, advance = 7, rows = ["6fffe.", "7e222.", "9d....", "afed5.", "2239f1", "...3f4", "cb39f1", "3cfd5."] },
+    { char = "6", left = 0, top = 8, advance = 7, rows = ["...6c2.", "..be61.", ".7f3...", ".cdde7.", ".fa17f2", "1f6.3f4", ".db39f2", ".3cfd5."] },
+    { char = "7", left = 1, top = 8, advance = 7, rows = ["fffff3", "2228f1", "...da.", "..3f4.", "..9d..", ".1e7..", ".6f2..", ".bb..."] },
+    { char = "8", left = 0, top = 8, advance = 7, rows = [".3cfd5.", ".cc39e.", ".bb.8e.", ".3fff5.", ".bc3ae1", "1f6.3f4", ".db38f2", ".3cfd5."] },
+    { char = "9", left = 0, top = 8, advance = 7, rows = [".3cfd5.", ".db39f1", "1f6.3f4", ".ea17f3", ".6ffdf1", "..12da.", "..4ce2.", "..ea2.."] },
+    { char = ":", left = 2, top = 6, advance = 7, rows = ["3f6", "183", "...", "...", "183", "3f6"] },
+    { char = ";", left = 2, top = 6, advance = 7, rows = ["3f6", "183", "...", "...", "183", "3f6", ".75", "2c1", "13."] },
+    { char = "<", left = 1, top = 8, advance = 7, rows = ["....2.", "..18e4", ".5db3.", "bd5...", "ea1...", "19e7..", "..3cd3", "....61"] },
+    { char = "=", left = 1, top = 5, advance = 7, rows = ["eeeee3", "22222.", "eeeee3", "22222."] },
+    { char = ">", left = 0, top = 8, advance = 7, rows = [".2.....", "1ea1...", ".2ae7..", "...3cd1", "...18f2", "..5db3.", "1cd5...", ".61...."] },
+    { char = "?", left = 1, top = 8, advance = 7, rows = ["3cfd5.", "db39f1", "52.3f4", "...7f2", ".2ff7.", ".1c4..", ".183..", ".3f6.."] },
+    { char = "@", left = 0, top = 8, advance = 7, rows = ["1aeeeb2", "8b1..8b", "888ea5c", "88c5f5c", "88c5f5c", "88c5f6b", "887ded6", "8a1....", "2cffff2", "..1222."] },
+    { char = "A", left = 0, top = 8, advance = 7, rows = ["..5f8..", "..9fc..", "..daf1.", ".2f3e5.", ".7e.b9.", ".bfffe.", ".e836f3", "4f3.1f7"] },
+    { char = "B", left = 1, top = 8, advance = 7, rows = ["fffd4.", "f82ae.", "f7.9e.", "ffff7.", "f839e2", "f7.2f5", "f828f2", "fffd6."] },
+    { char = "C", left = 0, top = 8, advance = 7, rows = [".6dfd91", "1f935f3", "1f5..41", "1f5....", "1f5....", "1f5..41", "1f935f3", ".6dfd91"] },
+    { char = "D", left = 1, top = 8, advance = 7, rows = ["fffe9.", "f826f3", "f7.2f4", "f7.2f4", "f7.2f4", "f7.2f4", "f826f3", "ffff9."] },
+    { char = "E", left = 1, top = 8, advance = 7, rows = ["dffff3", "d9222.", "d8....", "dfff6.", "d9221.", "d8....", "d9222.", "dffff3"] },
+    { char = "F", left = 1, top = 8, advance = 7, rows = ["7ffff3", "7e222.", "7e....", "7fff6.", "7e221.", "7e....", "7e....", "7e...."] },
+    { char = "G", left = 0, top = 8, advance = 7, rows = [".6dfd91", "1f935f3", "1f5..71", "1f5....", "1f56ff3", "1f516f3", "1f926f3", ".6dfd91"] },
+    { char = "H", left = 1, top = 8, advance = 7, rows = ["f7.4f3", "f7.4f3", "f7.4f3", "fffff3", "f826f3", "f7.4f3", "f7.4f3", "f7.4f3"] },
+    { char = "I", left = 1, top = 8, advance = 7, rows = ["cffff", "24f62", ".2f5.", ".2f5.", ".2f5.", ".2f5.", "24f62", "cffff"] },
+    { char = "J", left = 0, top = 8, advance = 7, rows = ["....ac", "....ac", "....ac", "....ac", "....ac", "141.ac", "2f83cb", ".6efc3"] },
+    { char = "K", left = 1, top = 8, advance = 7, rows = ["ba.8e2", "ba3f6.", "bacb..", "bfe2..", "bfe2..", "bacb..", "ba3f6.", "ba.8e2"] },
+    { char = "L", left = 1, top = 8, advance = 7, rows = ["7e....", "7e....", "7e....", "7e....", "7e....", "7e....", "7e2221", "7ffff4"] },
+    { char = "M", left = 0, top = 8, advance = 7, rows = ["5f6.3f8", "5fb.8f8", "5de1dc8", "5d99cb8", "5e4f7c8", "5f.92c8", "5f...c8", "5f...c8"] },
+    { char = "N", left = 1, top = 8, advance = 7, rows = ["fb.4f3", "ff24f3", "fd84f3", "f8e4f3", "f7b8f3", "f75df3", "f7.ef3", "f7.8f3"] },
+    { char = "O", left = 0, top = 8, advance = 7, rows = [".6dfe8.", "1f927f3", "1f5.2f4", "1f5.2f4", "1f5.2f4", "1f5.2f4", "1f927f3", ".6dfe8."] },
+    { char = "P", left = 1, top = 8, advance = 7, rows = ["bffe7.", "bb27f3", "bb.1f5", "bb.5f3", "bfff9.", "bb31..", "bb....", "bb...."] },
+    { char = "Q", left = 0, top = 8, advance = 7, rows = [".6dfe8.", "1f927f3", "1f5.2f4", "1f5.2f4", "1f633f4", "1f5acf4", "1f93ef3", ".6dfef2", ".....55"] },
+    { char = "R", left = 1, top = 8, advance = 7, rows = ["fffd6.", "f828f1", "f7.3f4", "f7.6f2", "ffff9.", "f839c.", "f7.4f2", "f7.3f3"] },
+    { char = "S", left = 1, top = 8, advance = 7, rows = ["3cfd6.", "db39f1", "e9.141", "5fb4..", ".29f9.", "41.5f3", "ea38f2", "4dfd6."] },
+    { char = "T", left = 0, top = 8, advance = 7, rows = ["1fffff4", ".24f621", "..2f5..", "..2f5..", "..2f5..", "..2f5..", "..2f5..", "..2f5.."] },
+    { char = "U", left = 1, top = 8, advance = 7, rows = ["f7.4f3", "f7.4f3", "f7.4f3", "f7.4f3", "f7.4f3", "f7.4f3", "ea38f2", "5dfe7."] },
+    { char = "V", left = 0, top = 8, advance = 7, rows = ["4f3.1f7", ".e7.4f3", ".bb.8e.", ".7e.b9.", ".2f3e5.", "..d9f1.", "..9fc..", "..5f8.."] },
+    { char = "W", left = 0, top = 8, advance = 7, rows = ["7c1f49a", "5d3f6b8", "2f5e8c5", ".f8aae3", ".dc6cf1", ".bf3ee.", ".8f1db.", ".6e.b9."] },
+    { char = "X", left = 0, top = 8, advance = 7, rows = ["1e9.6f3", ".7f2d9.", "..dcf2.", "..5f8..", "..5f8..", "..dcf2.", ".7f2d9.", "1e9.6f3"] },
+    { char = "Y", left = 0, top = 8, advance = 7, rows = ["1f7.4f4", ".9d.ac.", ".2f6f5.", "..afd..", "..3f6..", "..2f5..", "..2f5..", "..2f5.."] },
+    { char = "Z", left = 1, top = 8, advance = 7, rows = ["fffff3", "222ce1", "..5f5.", ".1db..", ".8f2..", "3f7...", "be322.", "fffff3"] },
+    { char = "[", left = 1, top = 9, advance = 7, rows = ["3fffa", "4f522", "4f3..", "4f3..", "4f3..", "4f3..", "4f3..", "4f3..", "4f3..", "4fffa", "12222"] },
+    { char = "\\", left = 1, top = 9, advance = 7, rows = ["d8....", "8e....", "2f5...", ".bb...", ".5f2..", "..e8..", "..8e..", "..2f5.", "...bb.", "...5f2"] },
+    { char = "]", left = 1, top = 9, advance = 7, rows = ["7fff6", "122f7", "...f7", "...f7", "...f7", "...f7", "...f7", "...f7", "...f7", "7fff7", "12221"] },
+    { char = "^", left = 0, top = 9, advance = 7, rows = ["..6f9..", ".1ebf4.", ".ad1bc.", "3f6.3f6", ".5...41"] },
+    { char = "_", left = 1, top = 0, advance = 7, rows = ["fffff3", "22222."] },
+    { char = "`", left = 1, top = 10, advance = 7, rows = ["49..", "4f7.", ".7f3", "..9d", "...3"] },
+    { char = "a", left = 0, top = 6, advance = 7, rows = [".6dfe9.", ".9726f2", ".3beff3", ".ea35f3", "1f927f3", ".7eeaf3"] },
+    { char = "b", left = 1, top = 8, advance = 7, rows = ["f7....", "f7....", "fadf9.", "fa37f3", "f7.2f4", "f7.2f4", "fa27f3", "fadfa."] },
+    { char = "c", left = 0, top = 6, advance = 7, rows = [".5dfd91", "1f935f3", "1f5..31", "1f5..31", "1f935f3", ".6dfd91"] },
+    { char = "d", left = 0, top = 8, advance = 7, rows = ["....4f3", "....4f3", ".7ee9f3", "1f928f3", "1f5.4f3", "1f5.4f3", "1f928f3", ".7ee9f3"] },
+    { char = "e", left = 0, top = 6, advance = 7, rows = [".6dfe8.", "1f826f4", "1fffff4", "1f62231", "1f928f2", ".6dfe7."] },
+    { char = "f", left = 0, top = 8, advance = 7, rows = ["..1bff7", "..5f421", "4fffff7", "127f321", "..6f...", "..6f...", "..6f...", "..6f..."] },
+    { char = "g", left = 0, top = 6, advance = 7, rows = [".7ee9f3", "1f928f3", "1f5.4f3", "1f5.4f3", "1f928f3", ".7ee9f3", ".7527f2", ".6dfe7."] },
+    { char = "h", left = 1, top = 8, advance = 7, rows = ["f7....", "f7....", "fade8.", "fa38f2", "f7.4f3", "f7.4f3", "f7.4f3", "f7.4f3"] },
+    { char = "i", left = 1, top = 9, advance = 7, rows = [".184.", ".2f7.", ".....", "9ff6.", "13f6.", "..f6.", "..f6.", "22f72", "cffff"] },
+    { char = "j", left = 1, top = 9, advance = 7, rows = ["..48.", "..8f1", ".....", "1fff1", ".27f1", "..5f1", "..5f1", "..5f1", "..5f1", "228f.", "cfe7."] },
+    { char = "k", left = 1, top = 8, advance = 7, rows = ["ba....", "ba....", "ba.bd1", "baae2.", "bfe3..", "bfe3..", "baae2.", "ba.bd1"] },
+    { char = "l", left = 1, top = 8, advance = 7, rows = ["9ff6.", "13f6.", "..f6.", "..f6.", "..f6.", "..f6.", "22f72", "cffff"] },
+    { char = "m", left = 0, top = 6, advance = 7, rows = ["5fddbe4", "5e1f4b8", "5e.f3b8", "5e.f3b8", "5e.f3b8", "5e.f3b8"] },
+    { char = "n", left = 1, top = 6, advance = 7, rows = ["fbde8.", "fa27f2", "f7.4f3", "f7.4f3", "f7.4f3", "f7.4f3"] },
+    { char = "o", left = 0, top = 6, advance = 7, rows = [".6dfe8.", "1f937f3", "1f5.2f4", "1f5.2f4", "1f927f3", ".6dfe8."] },
+    { char = "p", left = 1, top = 6, advance = 7, rows = ["fbdf9.", "fa16f3", "f7.2f4", "f7.2f4", "fa37f3", "fadfa.", "f7....", "f7...."] },
+    { char = "q", left = 0, top = 6, advance = 7, rows = [".7ee9f3", "1f928f3", "1f5.4f3", "1f5.4f3", "1f928f3", ".7ee9f3", "....4f3", "....4f3"] },
+    { char = "r", left = 1, top = 6, advance = 7, rows = ["3f5ae3", "3fc63.", "3f5...", "3f4...", "3f4...", "3f4..."] },
+    { char = "s", left = 1, top = 6, advance = 7, rows = ["4dfd6.", "db26a.", "8e95..", ".48dc.", "9727f2", "5dfe7."] },
+    { char = "t", left = 0, top = 8, advance = 7, rows = ["..bb...", "..bb...", "8fffff7", "12bb221", "..bb...", "..bb...", "..9d221", "..2cff7"] },
+    { char = "u", left = 1, top = 6, advance = 7, rows = ["f7.4f3", "f7.4f3", "f7.4f3", "f7.4f3", "ea38f3", "6eeaf3"] },
+    { char = "v", left = 0, top = 6, advance = 7, rows = ["3f4.2f6", ".d9.6f1", ".7e.ba.", ".2f5f5.", "..bde..", "..6f9.."] },
+    { char = "w", left = 0, top = 6, advance = 7, rows = ["7c1f499", "3e4f7b6", "1f8b9d3", ".dc5cf1", ".9f2ec.", ".6e.b9."] },
+    { char = "x", left = 1, top = 6, advance = 7, rows = ["cc.9e2", "3f9f5.", ".7fa..", ".7fa..", "3f9f5.", "cc.9e2"] },
+    { char = "y", left = 0, top = 6, advance = 7, rows = ["1e7.4f3", ".9c.9c.", ".4f2d7.", "..d9f1.", "..7fb..", "..3f5..", "..8e...", "..d9..."] },
+    { char = "z", left = 1, top = 6, advance = 7, rows = ["fffff3", "223cc1", "..ac1.", ".ac1..", "9e322.", "fffff3"] },
+    { char = "{", left = 1, top = 9, advance = 7, rows = [".5dfa", ".ea32", ".ea..", ".7f4.", ".4f4.", "bfb..", "26f4.", ".8e2.", ".f8..", ".9ffa", "..122"] },
+    { char = "|", left = 2, top = 9, advance = 7, rows = ["1b4", "2f5", "2f5", "2f5", "2f5", "2f5", "2f5", "2f5", "2f5", "2f5"] },
+    { char = "}", left = 1, top = 9, advance = 7, rows = ["7fd7.", "137f2", "..8f2", ".1f9.", ".1f7.", "..8fe", ".1f82", "..db.", "..5f2", "7ffb.", "121.."] },
+    { char = "~", left = 0, top = 6, advance = 7, rows = [".172.33", ".bed.b9", "3f3e8f3", "5a.5f8."] },
+    { char = "–", left = 0, top = 4, advance = 7, rows = ["7fffffa", "1222222"] },
+    { char = "—", left = 0, top = 4, advance = 7, rows = ["fffffff3", "2222222."] },
+    { char = "‘", left = 2, top = 8, advance = 7, rows = [".83", ".a.", "1f4", ".31"] },
+    { char = "’", left = 2, top = 8, advance = 7, rows = ["1f4", ".93", "1b.", ".2."] },
+    { char = "“", left = 1, top = 8, advance = 7, rows = ["38.1a", "91.65", "aa.7d", "22.13"] },
+    { char = "”", left = 1, top = 8, advance = 7, rows = ["aa.7d", "39.2b", "84.47", "2..2."] },
+    { char = "•", left = 1, top = 6, advance = 7, rows = ["1bfc3", "7fffa", "7fffa", "1cfd3", "..1.."] },
+    { char = "…", left = 0, top = 2, advance = 7, rows = [".1.1.11", "5c.f288"] },
+    { char = "›", left = 2, top = 7, advance = 7, rows = ["51..", "8c1.", ".ba.", ".8d1", "5e2.", "83.."] },
+    { char = "€", left = 0, top = 8, advance = 7, rows = [".5dfd5.", ".ea39e1", "1f5.261", "9fea...", "9fea...", "1f5.261", ".f939f1", ".5dfd5."] },
+    { char = "™", left = 0, top = 10, advance = 7, rows = ["6caa778", ".929bb9", ".929669", ".727117"] },
+    { char = "★", left = 0, top = 8, advance = 7, rows = ["...1...", "...8...", "112e411", "1afffb2", "..bfe..", "..d5c3.", ".11..2."] },
+    { char = "✓", left = 0, top = 8, advance = 7, rows = ["......6", ".....56", "....19.", "1...83.", "65.19..", ".9273..", ".19a...", "..65..."] },
+]
+
+[now_playing_scene]
+script = '''
+rect(x, y, width, height, #000000)
+if width > height {
+    let p0_0 = x + 132
+    let p0_1 = x + 10
+    let p0_2 = y + 8
+    let p0_3 = y + 104
+    let p0_4 = y + 131
+    if has_cover {
+        cover(p0_1, p0_2, 117)
+    } else {
+        rect(p0_1, p0_2, 117, 117, #282827)
+    }
+    line(song, title, p0_0, p0_2, 180, 22, left, #69626e)
+    line(album, body, p0_0, y + 50, 180, 20, left, #9b9b99)
+    rect(p0_1, p0_4, 300, 10, #282827)
+    rect(p0_1, p0_4, (300 * (volume_shown ? volume_width(1000) : progress(1000)) / 1000), 10, #69626e)
+    text(elapsed, small, p0_0, p0_3, 180, 21, left, #deddda)
+    text(remaining, small, p0_0, p0_3, 178, 21, right, #6f6f6d)
+    line("//", small, p0_0, p0_3, 180, 21, center, #9e99a1)
+    line(detail, small, p0_0, y + 70, 180, 16, center, #6f6f6d)
+    line(feedback, small, p0_0, y + 86, 180, 18, center, #6f6f6d)
+    line(artist, body, p0_0, y + 30, 180, 20, left, #deddda)
+} else {
+    let p0_0 = x + 8
+    let p0_1 = y + 251
+    let p0_2 = x + 35
+    let p0_3 = y + 8
+    let p0_4 = x + 19
+    let p0_5 = y + 241
+    if has_cover {
+        cover(p0_2, p0_3, 101)
+    } else {
+        rect(p0_2, p0_3, 101, 101, #282827)
+    }
+    line(song, title, p0_0, y + 115, 154, 22, center, #69626e)
+    line(album, body, p0_0, y + 169, 154, 20, center, #9b9b99)
+    rect(p0_4, p0_5, 132, 4, #282827)
+    rect(p0_4, p0_5, (132 * (volume_shown ? volume_width(1000) : progress(1000)) / 1000), 4, #69626e)
+    text(elapsed, small, p0_0, p0_1, 154, 21, left, #deddda)
+    text(remaining, small, p0_0, p0_1, 152, 21, right, #6f6f6d)
+    line("//", small, p0_0, p0_1, 154, 21, center, #9e99a1)
+    line(detail, small, p0_0, y + 195, 154, 16, center, #6f6f6d)
+    line(feedback, small, p0_0, y + 217, 154, 18, center, #6f6f6d)
+    line(artist, body, p0_0, y + 143, 154, 20, center, #deddda)
+}
+'''
+design = "{\"version\":2,\"screen\":\"playing\",\"elements\":[{\"id\":17,\"kind\":\"box\",\"name\":\"Background\",\"hidden\":false,\"at\":{\"wide\":{\"x\":0,\"y\":0,\"w\":320,\"h\":146},\"tall\":{\"x\":0,\"y\":0,\"w\":170,\"h\":280}},\"bind\":{},\"fill\":\"solid\",\"color\":\"@background\",\"top\":\"@header_top\",\"bottom\":\"@header_background\",\"radius\":0,\"border\":0,\"borderColor\":\"@divider\",\"taper\":0,\"grid\":0,\"gridColor\":\"@background\",\"locked\":true},{\"id\":18,\"kind\":\"cover\",\"name\":\"\",\"hidden\":false,\"at\":{\"wide\":{\"x\":10,\"y\":8,\"w\":117,\"h\":117},\"tall\":{\"x\":35,\"y\":8,\"w\":101,\"h\":101}},\"bind\":{},\"shape\":\"square\",\"placeholder\":\"@divider\",\"reflection\":false,\"corner\":0},{\"id\":19,\"kind\":\"text\",\"name\":\"\",\"hidden\":false,\"at\":{\"wide\":{\"x\":132,\"y\":8,\"w\":180,\"h\":22},\"tall\":{\"x\":8,\"y\":115,\"w\":154,\"h\":22,\"align\":\"center\"}},\"bind\":{},\"source\":\"song\",\"custom\":\"Hello\",\"size\":\"large\",\"align\":\"left\",\"color\":\"@selection_background\",\"scroll\":true},{\"id\":22,\"kind\":\"text\",\"name\":\"\",\"hidden\":false,\"at\":{\"wide\":{\"x\":132,\"y\":50,\"w\":180,\"h\":20},\"tall\":{\"x\":8,\"y\":169,\"w\":154,\"h\":20,\"align\":\"center\"}},\"bind\":{},\"source\":\"album\",\"custom\":\"Hello\",\"size\":\"medium\",\"align\":\"left\",\"color\":\"@text_secondary\",\"scroll\":true},{\"id\":24,\"kind\":\"box\",\"name\":\"Progress track\",\"hidden\":false,\"at\":{\"wide\":{\"x\":10,\"y\":131,\"w\":300,\"h\":10},\"tall\":{\"x\":19,\"y\":241,\"w\":132,\"h\":4}},\"bind\":{},\"fill\":\"solid\",\"color\":\"@divider\",\"top\":\"@header_top\",\"bottom\":\"@header_background\",\"radius\":0,\"border\":0,\"borderColor\":\"@divider\",\"taper\":0,\"grid\":0,\"gridColor\":\"@background\"},{\"id\":25,\"kind\":\"box\",\"name\":\"Progress\",\"hidden\":false,\"at\":{\"wide\":{\"x\":10,\"y\":131,\"w\":300,\"h\":10},\"tall\":{\"x\":19,\"y\":241,\"w\":132,\"h\":4}},\"bind\":{\"w\":{\"source\":\"progress_volume\",\"from\":0,\"to\":100}},\"fill\":\"solid\",\"color\":\"@selection_background\",\"top\":\"@header_top\",\"bottom\":\"@header_background\",\"radius\":0,\"border\":0,\"borderColor\":\"@divider\",\"taper\":0,\"grid\":0,\"gridColor\":\"@background\"},{\"id\":26,\"kind\":\"text\",\"name\":\"\",\"hidden\":false,\"at\":{\"wide\":{\"x\":132,\"y\":104,\"w\":180,\"h\":21},\"tall\":{\"x\":8,\"y\":251,\"w\":154,\"h\":21}},\"bind\":{},\"source\":\"elapsed\",\"custom\":\"Hello\",\"size\":\"small\",\"align\":\"left\",\"color\":\"@text\",\"scroll\":false},{\"id\":27,\"kind\":\"text\",\"name\":\"\",\"hidden\":false,\"at\":{\"wide\":{\"x\":132,\"y\":104,\"w\":178,\"h\":21,\"align\":\"right\"},\"tall\":{\"x\":8,\"y\":251,\"w\":152,\"h\":21,\"align\":\"right\"}},\"bind\":{},\"source\":\"remaining\",\"custom\":\"Hello\",\"size\":\"small\",\"align\":\"left\",\"color\":\"@text_tertiary\",\"scroll\":false},{\"id\":28,\"kind\":\"text\",\"name\":\"\",\"hidden\":false,\"at\":{\"wide\":{\"x\":132,\"y\":104,\"w\":180,\"h\":21,\"align\":\"center\"},\"tall\":{\"x\":8,\"y\":251,\"w\":154,\"h\":21,\"align\":\"center\"}},\"bind\":{},\"source\":\"custom\",\"custom\":\"//\",\"size\":\"small\",\"align\":\"left\",\"color\":\"@selection_shine\",\"scroll\":true},{\"id\":29,\"kind\":\"text\",\"name\":\"\",\"hidden\":false,\"at\":{\"wide\":{\"x\":132,\"y\":70,\"w\":180,\"h\":16,\"align\":\"center\"},\"tall\":{\"x\":8,\"y\":195,\"w\":154,\"h\":16,\"align\":\"center\"}},\"bind\":{},\"source\":\"detail\",\"custom\":\"Hello\",\"size\":\"small\",\"align\":\"left\",\"color\":\"@text_tertiary\",\"scroll\":true},{\"id\":30,\"kind\":\"text\",\"name\":\"\",\"hidden\":false,\"at\":{\"wide\":{\"x\":132,\"y\":86,\"w\":180,\"h\":18,\"align\":\"center\"},\"tall\":{\"x\":8,\"y\":217,\"w\":154,\"h\":18,\"align\":\"center\"}},\"bind\":{},\"source\":\"feedback\",\"custom\":\"Hello\",\"size\":\"small\",\"align\":\"left\",\"color\":\"@text_tertiary\",\"scroll\":true,\"locked\":false},{\"id\":31,\"kind\":\"text\",\"name\":\"\",\"hidden\":false,\"at\":{\"wide\":{\"x\":132,\"y\":30,\"w\":180,\"h\":20},\"tall\":{\"x\":8,\"y\":143,\"w\":154,\"h\":20,\"align\":\"center\"}},\"bind\":{},\"source\":\"artist\",\"custom\":\"Hello\",\"size\":\"medium\",\"align\":\"left\",\"color\":\"@text\",\"scroll\":true}],\"upright\":\"auto\"}"
+
+[home_scene]
+script = '''
+if width > height {
+    menu(x, y, 320, 146)
+} else {
+    menu(x, y, 170, 280)
+}
+'''
+design = "{\"version\":2,\"screen\":\"home\",\"elements\":[{\"id\":2,\"kind\":\"menu\",\"name\":\"Menu\",\"hidden\":false,\"at\":{\"wide\":{\"x\":0,\"y\":0,\"w\":320,\"h\":146},\"tall\":{\"x\":0,\"y\":0,\"w\":170,\"h\":280}},\"bind\":{}}],\"upright\":\"auto\"}"
