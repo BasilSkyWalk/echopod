@@ -238,6 +238,16 @@ bool hal_storage_card_ready(void)
     return mounted(CARD_VOLUME) != NULL;
 }
 
+uint64_t hal_storage_capacity_bytes(void)
+{
+    FatVolume *volume = mounted(CARD_VOLUME);
+    if (volume == NULL) {
+        return 0;
+    }
+    uint64_t sectors_per_cluster = UINT64_C(1) << volume->cluster_shift;
+    return (uint64_t)volume->cluster_count * sectors_per_cluster * FAT_SECTOR_SIZE;
+}
+
 bool hal_dir_open(HalDir *dir, const char *path)
 {
     dir->handle = -1;
