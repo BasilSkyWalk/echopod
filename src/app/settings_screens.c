@@ -2,10 +2,13 @@
 
 #include "core/i18n.h"
 #include "core/resident.h"
+#include "core/string_builder.h"
 #include "default_theme.h"
 #include "hal/audio.h"
 #include "hal/clock.h"
 #include "hal/storage.h"
+#include "hal/system.h"
+#include "library/library.h"
 #include "theme_store.h"
 
 enum {
@@ -533,6 +536,72 @@ static ScreenAction request_rescan(void *context)
     return screen_action_none();
 }
 
+static char about_capacity[16];
+static char about_songs[16];
+static char about_albums[16];
+static char about_artists[16];
+
+static void about_number(char *output, size_t capacity, uint32_t value)
+{
+    StringBuilder builder = string_builder_make(output, capacity);
+    string_builder_append_unsigned(&builder, value);
+}
+
+static const char *about_capacity_value(const void *context)
+{
+    (void)context;
+    uint64_t bytes = hal_storage_capacity_bytes();
+    if (bytes == 0) {
+        return i18n_text(STR_ABOUT_UNKNOWN);
+    }
+    uint32_t tenths = (uint32_t)((bytes + UINT64_C(50000000)) / UINT64_C(100000000));
+    StringBuilder builder = string_builder_make(about_capacity, sizeof about_capacity);
+    string_builder_append_unsigned(&builder, tenths / 10u);
+    string_builder_append_char(&builder, '.');
+    string_builder_append_unsigned(&builder, tenths % 10u);
+    string_builder_append(&builder, " GB");
+    return about_capacity;
+}
+
+static const char *about_count(const void *context, LibrarySection section, char *output,
+                              size_t capacity)
+{
+    const SettingsScreens *screens = context;
+    const Library *library = screens->context.player->library;
+    if (library == NULL) {
+        return i18n_text(STR_ABOUT_UNKNOWN);
+    }
+    about_number(output, capacity, library_count(library, section));
+    return output;
+}
+
+static const char *about_songs_value(const void *context)
+{
+    return about_count(context, LIBRARY_TRACKS, about_songs, sizeof about_songs);
+}
+
+static const char *about_albums_value(const void *context)
+{
+    return about_count(context, LIBRARY_ALBUMS, about_albums, sizeof about_albums);
+}
+
+static const char *about_artists_value(const void *context)
+{
+    return about_count(context, LIBRARY_ARTISTS, about_artists, sizeof about_artists);
+}
+
+static const char *about_firmware_value(const void *context)
+{
+    (void)context;
+    return hal_system_version();
+}
+
+static ScreenAction open_about(void *context)
+{
+    SettingsScreens *screens = context;
+    return screen_action_push(&screens->about.screen);
+}
+
 enum {
     CHOICE_SHUFFLE,
     CHOICE_REPEAT,
@@ -574,6 +643,7 @@ enum {
     ROW_DATE_TIME,
     ROW_FOLDERS,
     ROW_RESCAN,
+    ROW_ABOUT,
     ROW_GROUP
 };
 
@@ -595,6 +665,7 @@ ECHO_RESIDENT static const SettingsLink LINKS[ROW_GROUP - ROW_BLUETOOTH] = {
     {STR_SETTINGS_DATE_TIME, date_time_screen_open, date_time_screen_summary},
     {STR_SETTINGS_MUSIC_FOLDERS, folders_screen_open, folders_screen_summary},
     {STR_SETTINGS_RESCAN, request_rescan, NULL},
+    {STR_SETTINGS_ABOUT, open_about, NULL},
 };
 
 ECHO_RESIDENT static const uint8_t ROWS[] = {
@@ -612,7 +683,7 @@ ECHO_RESIDENT static const uint8_t ROWS[] = {
     CHOICE_FOLDER_VIEW, CHOICE_LYRICS,      CHOICE_HISTORY,
     CHOICE_ROCKER,      CHOICE_SWAP,        CHOICE_MENU_KEY,
     CHOICE_POWER_ON,    CHOICE_LANGUAGE,    ROW_DATE_TIME,
-    CHOICE_AUTO_OFF,    CHOICE_USB_MODE,    CHOICE_USB_PROMPT};
+    CHOICE_AUTO_OFF,    CHOICE_USB_MODE,    CHOICE_USB_PROMPT, ROW_ABOUT};
 
 enum {
     SOUND_ROWS = 6,
@@ -623,7 +694,7 @@ enum {
     BUTTONS_FIRST = LIBRARY_FIRST + LIBRARY_ROWS,
     BUTTONS_ROWS = 4,
     SYSTEM_FIRST = BUTTONS_FIRST + BUTTONS_ROWS,
-    SYSTEM_ROWS = 5
+    SYSTEM_ROWS = 6
 };
 
 ECHO_RESIDENT static const SettingsGroupRows GROUPS[SETTINGS_GROUP_COUNT] = {
@@ -671,7 +742,7 @@ static MenuItem row_item(SettingsScreens *screens, int row)
     }
     SettingsContext *settings = &screens->context;
     void *contexts[] = {settings->bluetooth, settings->equalizer, settings->date_time,
-                        settings->folders, settings};
+                        settings->folders, settings, screens};
     const SettingsLink *link = &LINKS[row - ROW_BLUETOOTH];
     return (MenuItem){.label = i18n_text(link->label),
                       .select = link->select,
@@ -717,6 +788,24 @@ Screen *settings_screens_init(SettingsScreens *screens, SettingsContext context,
         screens->links[group] = (SettingsGroupLink){.owner = screens, .group = (uint8_t)group};
         screens->selected[group] = 0;
     }
+    screens->about_items[0] = (MenuItem){.label = i18n_text(STR_ABOUT_CAPACITY),
+                                         .value = about_capacity_value};
+    screens->about_items[1] = (MenuItem){.label = i18n_text(STR_ABOUT_SONGS),
+                                         .value = about_songs_value,
+                                         .context = screens};
+    screens->about_items[2] = (MenuItem){.label = i18n_text(STR_ABOUT_ALBUMS),
+                                         .value = about_albums_value,
+                                         .context = screens};
+    screens->about_items[3] = (MenuItem){.label = i18n_text(STR_ABOUT_ARTISTS),
+                                         .value = about_artists_value,
+                                         .context = screens};
+    screens->about_items[4] = (MenuItem){.label = i18n_text(STR_ABOUT_FIRMWARE),
+                                         .value = about_firmware_value};
+    MenuConfig about = {.title = i18n_text(STR_SETTINGS_ABOUT),
+                        .items = screens->about_items,
+                        .item_count = ABOUT_ITEM_COUNT,
+                        .theme = theme};
+    menu_screen_init(&screens->about, about);
     fill_rows(screens, screens->items, 0, SETTINGS_TOP_COUNT);
     MenuConfig menu = {.title = i18n_text(STR_MENU_SETTINGS),
                        .items = screens->items,

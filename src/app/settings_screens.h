@@ -26,6 +26,7 @@ typedef enum SettingsGroup {
 
 enum {
     SETTINGS_CHOICE_COUNT = 35,
+    ABOUT_ITEM_COUNT = 5,
     SETTINGS_TOP_COUNT = 5 + SETTINGS_GROUP_COUNT,
     SETTINGS_GROUP_ROWS_MAX = 11
 };
@@ -71,6 +72,7 @@ struct SettingsScreens {
     const Theme *theme;
     MenuScreen menu;
     MenuScreen group;
+    MenuScreen about;
     ChoiceScreen choice;
     SettingsEntry entries[SETTINGS_CHOICE_COUNT];
     SettingsGroupLink links[SETTINGS_GROUP_COUNT];
@@ -78,6 +80,7 @@ struct SettingsScreens {
     uint8_t shown;
     MenuItem items[SETTINGS_TOP_COUNT];
     MenuItem rows[SETTINGS_GROUP_ROWS_MAX];
+    MenuItem about_items[ABOUT_ITEM_COUNT];
 };
 
 Screen *settings_screens_init(SettingsScreens *screens, SettingsContext context,
