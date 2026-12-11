@@ -1,0 +1,177 @@
+name = "Capsule-Cyan"
+author = "Neither-Classic2058"
+description = "Capsule for the cyan model"
+selection = "selection"
+cover_flow = "dark"
+
+[spacing]
+row_height = 28
+padding = 10
+
+[colors]
+background = "#95cfd0"
+text = "#2b3f46"
+text_secondary = "#48666b"
+text_tertiary = "#567a7d"
+selection_background = "#577474"
+selection_top = "#708989"
+selection_shine = "#92a5a5"
+selection_text = "#ffffff"
+header_background = "#8dc3c5"
+header_top = "#577474"
+header_text = "#173031"
+divider = "#82b5b7"
+scrollbar_thumb = "#75a4a7"
+danger = "#bc3b3f"
+success = "#23764e"
+chevron = "#5f8589"
+
+[boxes.selection]
+fill = "selection_background"
+ink = "selection_text"
+inset = [6, 2]
+radius = 16
+
+[boxes.selection_flat]
+fill = "selection_background"
+ink = "selection_text"
+
+[boxes.selection_outline]
+fill = "background"
+border = "selection_top"
+border_width = 1
+border_edges = "all"
+ink = "selection_top"
+inset = [6, 1]
+
+[boxes.header]
+fill = "header_background"
+ink = "header_text"
+
+[boxes.toast]
+fill = "header_background"
+border = "text"
+border_width = 1
+border_edges = "all"
+ink = "header_text"
+radius = 14
+
+[boxes.section]
+fill = "header_background"
+border = "text"
+border_width = 1
+border_edges = "all"
+ink = "header_text"
+radius = 16
+
+[boxes.scrollbar_thumb]
+fill = "scrollbar_thumb"
+ink = "background"
+radius = 2
+
+[boxes.progress_track]
+fill = "divider"
+ink = "background"
+
+[boxes.progress_fill]
+fill = "text"
+ink = "background"
+
+[boxes.progress_active]
+fill = "selection_shine"
+ink = "background"
+
+[now_playing_scene]
+script = '''
+const PAPER = #4b6868
+const PILL = #689192
+const WHITE = #ffffff
+const SOFT = #ed0707
+const HOT = #ed0707
+const HOLE = #2c2c2c
+const INK = #95cfd0
+const MUTED = #95cfd0
+
+rect(x, y, width, height, PAPER)
+let wide = width > height
+let px = wide ? x + 16 : x + 35
+let py = wide ? y + 26 : y + 12
+let cx = wide ? px + 36 : x + 85
+let cy = wide ? py + 34 : py + 52
+let reach = wide ? 23 : 38
+if wide {
+    rounded(px, py, 288, 68, 34, PILL)
+} else {
+    rounded(px, py, 100, 176, 50, PILL)
+}
+let lit = volume_shown ? volume_width(40) : progress(40)
+repeat mark from 0 to 40 {
+    spoke(cx, cy, mark * 32 / 5, 28, reach + 4, reach + 7, mark < lit ? (volume_shown ? WHITE : HOT) : HOLE)
+}
+if has_cover {
+    round_cover(cx, cy, reach)
+} else {
+    ring(cx * 16 + 8, cy * 16 + 8, reach * 16, 0, HOLE)
+    ring(cx * 16 + 8, cy * 16 + 8, 64, 0, SOFT)
+}
+if badge != none {
+    ring(cx * 16 + 8, cy * 16 + 8, 14 * 16, 0, PILL)
+    icon(badge, cx - 8, cy - 8, 16, 16, WHITE)
+}
+let bx = wide ? px + 222 : cx - 25
+let by = wide ? cy : py + 136
+repeat stick from 0 to 6 {
+    let tall = playing ? 6 + abs(sin(tick * (29 + stick * 6) + stick * 70)) * 26 / 255 : 4
+    rounded(bx + stick * 9, by - tall / 2, 5, tall, 2, HOT)
+}
+let tx = wide ? px + 76 : x + 8
+let ty = wide ? py + 13 : y + 196
+let tw = wide ? 136 : 154
+let along = wide ? left : center
+line(song, title, tx, ty, tw, 22, along, wide ? WHITE : INK)
+if present(feedback) {
+    text(feedback, body, tx, ty + 23, tw, 20, along, HOT)
+} else if present(lyric) {
+    line(lyric, body, tx, ty + 23, tw, 20, along, wide ? SOFT : MUTED)
+} else {
+    line(artist, body, tx, ty + 23, tw, 20, along, wide ? SOFT : MUTED)
+}
+let sy = wide ? y + 108 : y + 244
+text(stream, small, x + (wide ? 70 : 8), sy, width - (wide ? 140 : 16), 16, center, MUTED)
+if wide {
+    times(small, x + 30, sy, 260, 16, INK, MUTED)
+} else {
+    times(small, x + 10, sy + 18, 150, 16, INK, MUTED)
+}
+'''
+
+[home_scene]
+script = '''
+backdrop(x, y, width, height)
+if width > height {
+    let p0_0 = x + 176
+    let p0_1 = x + 192
+    let p0_2 = y + 8
+    menu(x, y, 176, 146)
+    rect(p0_0, y, 144, 146, #82b5b7)
+    rect(p0_0, y, 1, 146, #82b5b7)
+    if has_cover {
+        cover(p0_1, p0_2, 112)
+    } else {
+        rect(p0_1, p0_2, 112, 112, #08080a)
+    }
+} else {
+    let p0_0 = y + 146
+    let p0_1 = x + 34
+    let p0_2 = y + 153
+    menu(x, y, 170, 146)
+    rect(x, p0_0, 170, 134, #82b5b7)
+    rect(x, p0_0, 170, 1, #82b5b7)
+    if has_cover {
+        cover(p0_1, p0_2, 103)
+    } else {
+        rect(p0_1, p0_2, 103, 103, #08080a)
+    }
+}
+'''
+design = "{\"version\":2,\"screen\":\"home\",\"elements\":[{\"id\":666,\"kind\":\"box\",\"name\":\"Background\",\"hidden\":false,\"at\":{\"wide\":{\"x\":0,\"y\":0,\"w\":320,\"h\":146},\"tall\":{\"x\":0,\"y\":0,\"w\":170,\"h\":280}},\"bind\":{},\"fill\":\"wallpaper\",\"color\":\"@header_background\",\"top\":\"@header_top\",\"bottom\":\"@header_background\",\"radius\":0,\"border\":0,\"borderColor\":\"@divider\",\"taper\":0,\"grid\":0,\"gridColor\":\"@background\",\"locked\":true},{\"id\":667,\"kind\":\"menu\",\"name\":\"Menu\",\"hidden\":false,\"at\":{\"wide\":{\"x\":0,\"y\":0,\"w\":176,\"h\":146},\"tall\":{\"x\":0,\"y\":0,\"w\":170,\"h\":146}},\"bind\":{}},{\"id\":668,\"kind\":\"box\",\"name\":\"Art panel\",\"hidden\":false,\"at\":{\"wide\":{\"x\":176,\"y\":0,\"w\":144,\"h\":146},\"tall\":{\"x\":0,\"y\":146,\"w\":170,\"h\":134}},\"bind\":{},\"fill\":\"solid\",\"color\":\"@divider\",\"top\":\"@header_top\",\"bottom\":\"@header_background\",\"radius\":0,\"border\":0,\"borderColor\":\"@divider\",\"taper\":0,\"grid\":0,\"gridColor\":\"@background\"},{\"id\":669,\"kind\":\"box\",\"name\":\"Divider\",\"hidden\":false,\"at\":{\"wide\":{\"x\":176,\"y\":0,\"w\":1,\"h\":146},\"tall\":{\"x\":0,\"y\":146,\"w\":170,\"h\":1}},\"bind\":{},\"fill\":\"solid\",\"color\":\"@divider\",\"top\":\"@header_top\",\"bottom\":\"@header_background\",\"radius\":0,\"border\":0,\"borderColor\":\"@divider\",\"taper\":0,\"grid\":0,\"gridColor\":\"@background\"},{\"id\":670,\"kind\":\"cover\",\"name\":\"\",\"hidden\":false,\"at\":{\"wide\":{\"x\":192,\"y\":8,\"w\":112,\"h\":138},\"tall\":{\"x\":34,\"y\":153,\"w\":103,\"h\":127}},\"bind\":{},\"shape\":\"square\",\"placeholder\":\"#08080a\",\"reflection\":false,\"corner\":0}],\"upright\":\"auto\"}"
