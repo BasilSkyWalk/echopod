@@ -748,7 +748,7 @@ static MenuItem row_item(SettingsScreens *screens, int row)
                       .select = link->select,
                       .context = contexts[row - ROW_BLUETOOTH],
                       .value = link->value,
-                      .opens = link->value != NULL};
+                      .opens = link->label != STR_SETTINGS_RESCAN};
 }
 
 static void fill_rows(SettingsScreens *screens, MenuItem *items, int first, int count)
