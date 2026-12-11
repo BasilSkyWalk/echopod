@@ -6,6 +6,9 @@
 #include <stdio.h>
 #include <string.h>
 #include <sys/stat.h>
+#if !defined(_WIN32)
+#include <sys/statvfs.h>
+#endif
 #include <unistd.h>
 
 #include "core/volume_path.h"
@@ -46,6 +49,19 @@ void sim_storage_configure_internal(const char *internal_directory)
 bool hal_storage_card_ready(void)
 {
     return storage.card_directory != NULL;
+}
+
+uint64_t hal_storage_capacity_bytes(void)
+{
+#if defined(_WIN32)
+    return 0;
+#else
+    struct statvfs stats;
+    if (storage.card_directory == NULL || statvfs(storage.card_directory, &stats) != 0) {
+        return 0;
+    }
+    return (uint64_t)stats.f_blocks * (uint64_t)stats.f_frsize;
+#endif
 }
 
 bool sim_storage_host_path(const char *path, char *buffer, size_t capacity)
