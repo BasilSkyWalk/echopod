@@ -140,7 +140,7 @@ static void starting_again_forgets_the_selected_rows(void)
 
 static const char *const THEME_NAMES[THEME_COUNT] = {
     "Dark",  "Light",         "Fjord",    "Dusk",      "Neon",      "Phosphor", "Paper",
-    "Olive", "High contrast", "Cassette", "VU meters", "Turntable", "LCD deck"};
+    "Olive", "High contrast", "Cassette", "VU meters", "Turntable", "LCD deck", "Mesh"};
 
 static void start_with_theme(SettingsStore *store, int theme)
 {
@@ -287,7 +287,8 @@ static void the_accent_row_shows_only_on_dark_and_light(void)
     SettingsStore store;
     for (int theme = 0; theme < THEME_COUNT; theme++) {
         start_with_theme(&store, theme);
-        CHECK_EQUAL(theme == THEME_DARK || theme == THEME_LIGHT, row_is_shown(1));
+        CHECK_EQUAL(theme == THEME_DARK || theme == THEME_LIGHT || theme == THEME_MESH,
+                    row_is_shown(1));
     }
 }
 

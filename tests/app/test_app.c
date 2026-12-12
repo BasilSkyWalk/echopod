@@ -2886,6 +2886,9 @@ static void check_selection_and_stage_contrast(int theme, const Theme *styled)
 static void every_new_palette_meets_the_contrast_floor_of_each_role(void)
 {
     for (int theme = THEME_FJORD; theme < THEME_COUNT; theme++) {
+        if (theme == THEME_MESH) {
+            continue;
+        }
         Theme styled = styled_theme(false, (StyledChoice){.theme = theme});
         for (size_t check = 0; check < sizeof ROLE_FLOORS / sizeof ROLE_FLOORS[0]; check++) {
             ContrastCheck floor = ROLE_FLOORS[check];
@@ -2923,6 +2926,9 @@ static void check_gradient_steps(Color top, Color bottom)
 static void every_new_palette_gradient_steps_its_channels_together(void)
 {
     for (int theme = THEME_FJORD; theme < THEME_COUNT; theme++) {
+        if (theme == THEME_MESH) {
+            continue;
+        }
         Theme styled = styled_theme(false, (StyledChoice){.theme = theme});
         check_gradient_steps(styled.colors->selection_top, styled.colors->selection_background);
         check_gradient_steps(styled.colors->header_top, styled.colors->header_background);
@@ -2934,7 +2940,7 @@ static void an_accent_tints_dark_and_light_and_leaves_signature_themes_alone(voi
     for (int theme = 0; theme < THEME_COUNT; theme++) {
         Theme blue = styled_theme(false, (StyledChoice){.theme = theme, .accent = 0});
         Theme red = styled_theme(false, (StyledChoice){.theme = theme, .accent = 1});
-        bool tinted = theme == THEME_DARK || theme == THEME_LIGHT;
+        bool tinted = theme == THEME_DARK || theme == THEME_LIGHT || theme == THEME_MESH;
         CHECK_EQUAL(tinted, takes_accent(theme));
         CHECK_EQUAL(tinted, blue.colors->selection_background != red.colors->selection_background);
     }

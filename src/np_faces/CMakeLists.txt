@@ -1,5 +1,6 @@
 add_library(echo_np_faces STATIC
     np_faces.c
+    face_blur_mesh.c
     face_shapes.c
     face_text.c
     scene.c
