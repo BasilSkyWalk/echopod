@@ -13,8 +13,12 @@ const SETTLE_MS = 380;
 const LONG_MS = 800;
 const HELD_MS = 600000;
 const THEME_BUFFER = 160 * 1024;
-const TO_ALBUMS = [tap(KEY.play), tap(KEY.down), tap(KEY.down), tap(KEY.down), tap(KEY.play)];
-const TO_ALL_SONGS = [tap(KEY.play), ...Array(6).fill(tap(KEY.down)), tap(KEY.play)];
+const TO_ALBUMS = [
+  tap(KEY.down), tap(KEY.play), ...Array(3).fill(tap(KEY.down)), tap(KEY.play),
+];
+const TO_ALL_SONGS = [
+  tap(KEY.down), tap(KEY.play), ...Array(6).fill(tap(KEY.down)), tap(KEY.play),
+];
 
 export const SCREENS = {
   home: [],
@@ -22,7 +26,7 @@ export const SCREENS = {
   playing: [...TO_ALBUMS, tap(KEY.play), tap(KEY.play)],
   toast: [...TO_ALBUMS, hold(KEY.play, LONG_MS)],
   letters: [...TO_ALL_SONGS, hold(KEY.down, HELD_MS, 0)],
-  settings: [tap(KEY.down), tap(KEY.play)],
+  settings: [tap(KEY.down), tap(KEY.down), tap(KEY.play)],
 };
 
 const BACK_TO_HOME = Array(4).fill(tap(KEY.back));
