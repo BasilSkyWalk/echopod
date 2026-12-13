@@ -6,7 +6,7 @@ order strings_all.def includes them. Each language is a text file assets/lang/<c
 empty translation is filled with the English text, so every pack is complete. A pack is:
   0x00  header (12 bytes, little-endian): "ELNG", version (u16), string count (u16), size (u32)
   0x0C  one u16 offset per string, from the end of the offset table
-  ...   NUL-terminated UTF-8 strings
+  ...   NUL-terminated UTF-8 strings, each text stored once (strings with the same text share it)
 """
 import argparse
 import json
@@ -125,9 +125,13 @@ def check_glyphs(code, catalogue, translations):
 def build_pack(catalogue, translations):
     body = bytearray()
     offsets = []
+    placed = {}
     for name, english in catalogue:
-        offsets.append(len(body))
-        body += (translations.get(name) or english).encode("utf-8") + b"\0"
+        text = (translations.get(name) or english).encode("utf-8")
+        if text not in placed:
+            placed[text] = len(body)
+            body += text + b"\0"
+        offsets.append(placed[text])
     if len(body) > 0xFFFF:
         raise PackError("the strings are too long for 16-bit offsets")
     table = b"".join(struct.pack("<H", offset) for offset in offsets)

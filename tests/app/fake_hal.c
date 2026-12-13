@@ -813,6 +813,11 @@ bool hal_storage_card_ready(void)
     return !fake.card_missing;
 }
 
+uint64_t hal_storage_capacity_bytes(void)
+{
+    return fake.card_missing ? 0 : UINT64_C(64000000000);
+}
+
 void fake_hal_set_card_missing(bool missing)
 {
     fake.card_missing = missing;

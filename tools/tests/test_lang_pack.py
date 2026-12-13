@@ -63,6 +63,14 @@ class PackTest(unittest.TestCase):
         self.assertEqual(["en", "de"], list(packs))
         self.assertIn(b"On\0{0} of {1}\0", packs["en"])
 
+    def test_strings_with_the_same_text_share_one_copy(self):
+        catalogue = [("STR_YES", "Yes"), ("STR_OK", "Okay")]
+        pack = lang_pack.build_pack(catalogue, {"STR_YES": "gleich", "STR_OK": "gleich"})
+        offsets = struct.unpack_from("<2H", pack, lang_pack.HEADER.size)
+        self.assertEqual(offsets[0], offsets[1])
+        self.assertEqual(1, pack.count(b"gleich\0"))
+        self.assertEqual(lang_pack.HEADER.size + 4 + len(b"gleich\0"), len(pack))
+
     def test_an_unknown_id_is_an_error(self):
         with self.assertRaises(lang_pack.PackError):
             self.build("STR_MISSING = x\n")
