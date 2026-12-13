@@ -37,7 +37,7 @@ The hardware knowledge it relies on comes largely from the [ReChord](https://git
 - **Languages:** Settings → Language: English, Simplified Chinese, Japanese, Korean, German, French, Spanish, Italian, Portuguese, Dutch, Swedish, Danish, Norwegian, Finnish, Russian, Ukrainian, Polish, Indonesian and Vietnamese. The choice applies after a restart. Titles and artists in Cyrillic, Greek, Polish, Czech, Turkish, Romanian and Vietnamese letters draw too.
 - **Audiobooks and podcasts** on their own shelves, with a bookmark for each.
 - **Bluetooth headphones:** pairing, up to six remembered, reconnecting by itself.
-- **USB:** both drives as mass storage, or the player as a USB DAC.
+- **USB:** both drives as mass storage, one MTP music library for compatible car stereos, or the player as a USB DAC.
 - **Everyday controls:** pause, volume and skip with the screen off, a sleep timer, auto off and a charge screen.
 - **Chinese, Japanese and Korean** names.
 - **Updates itself** from a file copy, and goes back to FiiO's firmware the same way.

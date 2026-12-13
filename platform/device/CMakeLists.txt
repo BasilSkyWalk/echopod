@@ -281,6 +281,8 @@ if(CMAKE_CROSSCOMPILING)
         board/update.c
         board/usb.c
         board/usb_dac_session.c
+        board/usb_mtp_session.c
+        board/mtp_session.c
         board/usb_listen.c
         board/usb_report.c
         board/usb_session.c
@@ -325,6 +327,8 @@ add_executable(echo_usb_overlay
     overlay/usb_overlay.c
     board/update.c
     board/usb_dac_session.c
+    board/usb_mtp_session.c
+    board/mtp_session.c
     board/usb_port.c
     board/usb_session.c
     ${PROJECT_SOURCE_DIR}/src/engine/scrobbler_log.c

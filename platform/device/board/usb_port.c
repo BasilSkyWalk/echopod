@@ -121,11 +121,15 @@ static void handle_reset(UsbPort *port)
         port->configured_resets++;
     }
     port->configured = false;
+    port->device.configuration = 0;
     port->in_busy = false;
     port->report_busy = false;
     port->control_out_pending = false;
     if (port->msc != NULL) {
         msc_reset(port->msc);
+    }
+    if (port->mtp != NULL) {
+        mtp_session_reset(port->mtp);
     }
     if (port->audio != NULL) {
         usb_audio_reset(port->audio);
@@ -148,6 +152,11 @@ static void activate_endpoints(const UsbPort *port)
 {
     if (port->audio == NULL) {
         activate_bulk_endpoints(port);
+        if (port->mtp != NULL) {
+            uint32_t tx_fifo = port->link.dedicated_fifos ? 1u << EP_TX_FIFO_SHIFT : 0;
+            write_register(in_control(2), 8 | tx_fifo | EP_INTERRUPT_ACTIVE);
+            set_bits(DAINTMSK, DAINT_EP2_IN);
+        }
         return;
     }
     write_register(out_control(BULK_ENDPOINT), USB_AUDIO_MAX_PACKET | EP_ISO_ACTIVE);
@@ -209,7 +218,9 @@ static void process_setup(UsbPort *port)
 {
     UsbSetup setup = usb_setup_parse((const uint8_t *)port->setup);
     UsbReply reply = port->audio != NULL ? usb_audio_setup(port->audio, setup)
-                                         : usb_device_setup(&port->device, setup);
+                     : port->mtp != NULL && (setup.request_type & 0x60u) == 0x20u
+                         ? mtp_session_setup(port->mtp, setup)
+                         : usb_device_setup(&port->device, setup);
     port->setup_pending = false;
     if (reply.kind == USB_REPLY_RECEIVE) {
         port->control_out = setup;
@@ -222,8 +233,12 @@ static void process_setup(UsbPort *port)
 static void finish_control_out(UsbPort *port, uint32_t length)
 {
     port->control_out_pending = false;
-    UsbReply reply = usb_audio_receive(port->audio, port->control_out,
-                                       (const uint8_t *)port->out_packet, (uint16_t)length);
+    UsbReply reply =
+        port->mtp != NULL
+            ? mtp_session_control_out(port->mtp, port->control_out,
+                                      (const uint8_t *)port->out_packet, (uint16_t)length)
+            : usb_audio_receive(port->audio, port->control_out, (const uint8_t *)port->out_packet,
+                                (uint16_t)length);
     finish_setup(port, port->control_out, reply);
 }
 
@@ -233,7 +248,11 @@ static void deliver(UsbPort *port, uint32_t endpoint, uint32_t length)
     if (endpoint == 0 && port->control_out_pending) {
         finish_control_out(port, length);
     } else if (endpoint == BULK_ENDPOINT && port->audio == NULL) {
-        msc_receive(port->msc, bytes, length);
+        if (port->mtp != NULL) {
+            mtp_session_receive(port->mtp, bytes, length);
+        } else if (port->msc != NULL) {
+            msc_receive(port->msc, bytes, length);
+        }
     } else if (endpoint == BULK_ENDPOINT && port->receive_stream != NULL) {
         port->receive_stream(bytes, length);
     }
@@ -346,14 +365,20 @@ static void pump_bulk_in(UsbPort *port)
 {
     static uint32_t chunk[BULK_CHUNK_BYTES / 4];
     uint32_t length = 0;
-    if (!port->configured || port->msc == NULL) {
+    if (!port->configured || (port->msc == NULL && port->mtp == NULL)) {
         return;
     }
     if (port->in_busy) {
-        msc_prefetch(port->msc);
+        if (port->msc != NULL) {
+            msc_prefetch(port->msc);
+        }
         return;
     }
-    if (msc_next_in(port->msc, (uint8_t *)chunk, BULK_CHUNK_BYTES, &length)) {
+    bool has_data =
+        port->mtp != NULL
+            ? mtp_session_next_in(port->mtp, (uint8_t *)chunk, BULK_CHUNK_BYTES, &length)
+            : msc_next_in(port->msc, (uint8_t *)chunk, BULK_CHUNK_BYTES, &length);
+    if (has_data) {
         port->in_busy = send_bulk(port, chunk, length);
     }
 }
@@ -406,7 +431,8 @@ void usb_poll(UsbPort *port)
 
 bool usb_reply_pending(const UsbPort *port)
 {
-    return port->in_busy || port->msc->phase == MSC_PHASE_STATUS;
+    return port->in_busy || (port->msc != NULL && port->msc->phase == MSC_PHASE_STATUS) ||
+           (port->mtp != NULL && (port->mtp->data_pending || port->mtp->response_pending));
 }
 
 bool usb_send_report(UsbPort *port, uint8_t report)

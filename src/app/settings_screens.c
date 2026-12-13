@@ -98,9 +98,11 @@ ECHO_RESIDENT static const StringId STATUS_BAR_OPTIONS[2] = {STR_SETTINGS_STANDA
                                                              STR_SETTINGS_LARGE};
 ECHO_RESIDENT static const StringId POWER_ON_OPTIONS[2] = {STR_SETTINGS_PRESS, STR_SETTINGS_HOLD};
 ECHO_RESIDENT static const StringId USB_MODE_OPTIONS[USB_MODE_COUNT] = {STR_SETTINGS_STORAGE,
-                                                                        STR_SETTINGS_DAC};
+                                                                        STR_SETTINGS_DAC,
+                                                                        STR_SETTINGS_MTP};
 ECHO_RESIDENT static const StringId USB_MODE_MESSAGES[USB_MODE_COUNT] = {STR_SETTINGS_USB_DRIVES,
-                                                                         STR_SETTINGS_USB_SOUND};
+                                                                         STR_SETTINGS_USB_SOUND,
+                                                                         STR_SETTINGS_USB_MTP};
 
 static const Settings *settings_of(const void *context)
 {

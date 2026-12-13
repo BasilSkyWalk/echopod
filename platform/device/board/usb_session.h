@@ -43,6 +43,7 @@ typedef struct UsbOverlayEntry {
     uint32_t magic;
     UsbStorageOutcome (*storage)(UsbShared *shared);
     void (*dac)(UsbShared *shared);
+    UsbStorageOutcome (*mtp)(UsbShared *shared);
     uint32_t (*write_scrobbler_log)(struct ListenHistory *history, const char *version);
 } UsbOverlayEntry;
 
@@ -54,6 +55,7 @@ const UsbReport *usb_session_report(void);
 UsbShared *usb_session_shared(void);
 
 UsbStorageOutcome usb_storage_session(UsbShared *shared);
+UsbStorageOutcome usb_mtp_session(UsbShared *shared);
 bool usb_session_card_changed(void);
 void usb_dac_session(UsbShared *shared);
 uint32_t *usb_session_buffer(void);
