@@ -5,7 +5,7 @@
 #include "core/hash.h"
 
 enum {
-    VERSION = 9,
+    VERSION = 11,
     FIRST_VERSION = 1,
     AUTO_OFF_VERSION = 2,
     USB_MODE_VERSION = 3,
@@ -15,6 +15,8 @@ enum {
     DAC_VERSION = 7,
     OPTIONS_VERSION = 8,
     WIDE_VERSION = 9,
+    HOME_MENU_VERSION = 10,
+    EXPANDED_VERSION = 11,
     FILTER_SHIFT = 5,
     BALANCE_MASK = 0x1F,
     MAGIC_SIZE = 4,
@@ -52,7 +54,7 @@ static const uint16_t TIMEOUT_SECONDS[SCREEN_TIMEOUT_OPTION_COUNT] = {10, 20, 30
 static const uint8_t SLEEP_MINUTES[SLEEP_TIMER_OPTION_COUNT] = {0, 15, 30, 45, 60, 90, 120};
 static const uint8_t AUTO_OFF_MINUTES[AUTO_OFF_OPTION_COUNT] = {0, 1, 5, 10};
 static const uint8_t ANIMATION_PERCENT[ANIMATION_SPEED_COUNT] = {100, 150, 60};
-static const uint8_t OPTION_COUNTS[SETTINGS_OPTION_COUNT] = {
+static const uint16_t OPTION_COUNTS[SETTINGS_OPTION_COUNT] = {
     [OPTION_BATTERY] = 2,
     [OPTION_VOLUME_KEYS] = VOLUME_KEYS_COUNT,
     [OPTION_ROCKER] = ROCKER_MODE_COUNT,
@@ -71,12 +73,14 @@ static const uint8_t OPTION_COUNTS[SETTINGS_OPTION_COUNT] = {
     [OPTION_THEME] = THEME_COUNT,
     [OPTION_LYRICS] = 2,
     [OPTION_FOLDER_VIEW] = 2,
-    [OPTION_RETIRED_INTERNAL_STORAGE] = 2,
+    [OPTION_HOME_MENU] = 128,
     [OPTION_STATUS_BAR] = 2,
     [OPTION_POWER_ON] = 2,
     [OPTION_NOW_PLAYING_FACE] = NP_FACE_OPTION_SLOTS,
     [OPTION_REPLAY_GAIN] = REPLAY_GAIN_COUNT,
-    [OPTION_PLAY_MODE_ICONS] = 2};
+    [OPTION_PLAY_MODE_ICONS] = 2,
+    [OPTION_MUSIC_MENU] = 256,
+    [OPTION_MUSIC_MENU_EXTRA] = 2};
 
 _Static_assert(OPTIONS_FIELD + SETTINGS_OPTION_COUNT <= CHECKSUM_FIELD,
                "the options must fit the file");
@@ -135,7 +139,7 @@ uint32_t settings_animation_ms(const uint8_t *options, uint32_t normal_ms)
     return normal_ms * percent / 100;
 }
 
-uint8_t settings_option_count(SettingOption option)
+uint16_t settings_option_count(SettingOption option)
 {
     return option < SETTINGS_OPTION_COUNT ? OPTION_COUNTS[option] : 0;
 }
@@ -144,14 +148,16 @@ static int checksum_field_of(uint8_t version)
 {
     return version < OPTIONS_VERSION ? OLD_CHECKSUM_FIELD
            : version < WIDE_VERSION  ? V8_CHECKSUM_FIELD
-                                     : CHECKSUM_FIELD;
+           : version < EXPANDED_VERSION ? CHECKSUM_FIELD - 2
+                                        : CHECKSUM_FIELD;
 }
 
 static int option_count_of(uint8_t version)
 {
     return version < OPTIONS_VERSION ? 0
            : version < WIDE_VERSION  ? V8_OPTION_COUNT
-                                     : SETTINGS_OPTION_COUNT;
+           : version < EXPANDED_VERSION ? SETTINGS_OPTION_COUNT - 2
+                                        : SETTINGS_OPTION_COUNT;
 }
 
 static uint32_t checksum_of(const uint8_t *bytes)
@@ -275,6 +281,10 @@ bool settings_decode(const uint8_t *bytes, uint32_t length, Settings *settings)
     };
     for (int option = 0; option < option_count_of(bytes[VERSION_FIELD]); option++) {
         settings->options[option] = bytes[OPTIONS_FIELD + option];
+    }
+    /* Older files used this byte for a retired two-state option. */
+    if (bytes[VERSION_FIELD] < HOME_MENU_VERSION) {
+        settings->options[OPTION_HOME_MENU] = 0;
     }
     return true;
 }

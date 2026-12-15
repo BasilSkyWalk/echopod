@@ -26,8 +26,9 @@ enum {
     DARK_PASS_MS = 4,
     USB_CHOICE_STORAGE = 0,
     USB_CHOICE_DAC = 1,
-    USB_CHOICE_CHARGE_ONLY = 2,
-    USB_CHOICE_COUNT = 3
+    USB_CHOICE_MTP = 2,
+    USB_CHOICE_CHARGE_ONLY = 3,
+    USB_CHOICE_COUNT = 4
 };
 
 typedef enum UsbState {
@@ -38,7 +39,7 @@ typedef enum UsbState {
 } UsbState;
 
 static const StringId USB_CHOICES[USB_CHOICE_COUNT] = {STR_SETTINGS_STORAGE, STR_SETTINGS_DAC,
-                                                       STR_USB_CHARGE_ONLY};
+                                                       STR_SETTINGS_MTP, STR_USB_CHARGE_ONLY};
 
 static UsbState usb_state;
 static uint32_t listen_started_ms;
@@ -46,6 +47,7 @@ static uint32_t ask_started_ms;
 static HalUsbMode usb_mode;
 static bool usb_prompt;
 static bool dac_session;
+static bool mtp_session_mode;
 static SleepMeter sleep_meter;
 static uint8_t dark_sleep_percent;
 static bool resume_storage;
@@ -62,7 +64,10 @@ void hal_system_set_usb_prompt(bool ask)
 
 static int saved_choice(void)
 {
-    return usb_mode == HAL_USB_MODE_DAC ? USB_CHOICE_DAC : USB_CHOICE_STORAGE;
+    if (usb_mode == HAL_USB_MODE_DAC) {
+        return USB_CHOICE_DAC;
+    }
+    return usb_mode == HAL_USB_MODE_MTP ? USB_CHOICE_MTP : USB_CHOICE_STORAGE;
 }
 
 bool board_usb_listening(void)
@@ -105,7 +110,8 @@ static void run_usb_session(void)
     const UsbOverlayEntry *usb = load_usb_code();
     UsbStorageOutcome outcome = {.cable_back = false, .card_changed = false};
     if (usb != NULL) {
-        outcome = usb->storage(usb_session_shared());
+        outcome =
+            mtp_session_mode ? usb->mtp(usb_session_shared()) : usb->storage(usb_session_shared());
     }
     if (outcome.card_changed) {
         storage_reset();
@@ -115,7 +121,7 @@ static void run_usb_session(void)
     app_wake();
     board_stall_pause(false);
     if (outcome.cable_back) {
-        resume_storage = true;
+        resume_storage = !mtp_session_mode;
         usb_state = USB_STATE_UNPLUGGED;
     }
 }
@@ -164,6 +170,7 @@ static bool listen(int choice)
 {
     raise_clock_for_usb();
     dac_session = choice == USB_CHOICE_DAC;
+    mtp_session_mode = choice == USB_CHOICE_MTP;
     if (dac_session ? usb_dac_session_listen() : usb_session_listen()) {
         return true;
     }

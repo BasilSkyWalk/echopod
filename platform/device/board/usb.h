@@ -6,6 +6,7 @@
 #include "device/msc.h"
 #include "device/usb_audio.h"
 #include "device/usb_device.h"
+#include "mtp_session.h"
 
 enum {
     USB_PORT_PACKET_BYTES = (int)USB_AUDIO_MAX_PACKET > (int)USB_HIGH_SPEED_PACKET_SIZE
@@ -52,6 +53,7 @@ typedef struct UsbPort {
     uint32_t out_packet[USB_PORT_PACKET_WORDS];
     UsbDevice device;
     Msc *msc;
+    MtpSession *mtp;
     UsbAudio *audio;
     void (*receive_stream)(const uint8_t *bytes, uint32_t length);
 } UsbPort;

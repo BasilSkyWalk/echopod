@@ -6,6 +6,7 @@
 
 #include "core/i18n.h"
 #include "diagnostics_values.h"
+#include "hal/clock.h"
 #include "hal/power.h"
 #include "hal/storage.h"
 #include "hal/system.h"
@@ -53,9 +54,42 @@ static const MusicEntry MUSIC_ENTRIES[MUSIC_ITEM_COUNT] = {
     {STR_MENU_FAVORITES, MUSIC_FAVORITES, BROWSE_ALBUMS},
 };
 
-static bool player_has_track(const void *context)
+static bool home_item_shown(const void *context)
 {
-    return player_status(context).has_track;
+    const HomeMenuVisibility *item = context;
+    uint8_t hidden = item->settings->settings.options[OPTION_HOME_MENU];
+    return item->available && (hidden & (1u << item->index)) == 0 &&
+           (!item->requires_track || player_status(item->player).has_track);
+}
+
+static bool music_item_shown(const void *context)
+{
+    const MusicMenuVisibility *item = context;
+    const uint8_t *options = item->settings->settings.options;
+    uint16_t hidden = (uint16_t)(options[OPTION_MUSIC_MENU] |
+                                 ((uint16_t)options[OPTION_MUSIC_MENU_EXTRA] << 8));
+    return (hidden & (1u << item->index)) == 0;
+}
+
+static ScreenAction shuffle_all(void *context)
+{
+    AppScreens *screens = context;
+    const BrowsePoolConfig *config = &screens->browse.config;
+    BrowseQuery source = browse_root_query(BROWSE_ALL_SONGS);
+    uint32_t count = browse_count(config->library, source);
+    if (count == 0) {
+        return screen_action_none();
+    }
+    uint32_t seed = hal_clock_microseconds();
+    PlayerListStart start = {.source = source,
+                             .position = seed % count,
+                             .seed = seed,
+                             .in_order = false,
+                             .shuffled = true};
+    if (!player_play_from(config->player, start)) {
+        return screen_action_none();
+    }
+    return screen_action_push(config->now_playing);
 }
 
 MenuItem app_screens_open_item(const char *label, Screen *target)
@@ -158,6 +192,10 @@ static void build_music(AppScreens *screens, AppScreensContext context)
     cover_flow_screen_init(&screens->cover_flow, cover_flow);
     for (int index = 0; index < MUSIC_ITEM_COUNT; index++) {
         screens->music_items[index] = music_item(screens, context.store, index);
+        screens->music_visibility[index] =
+            (MusicMenuVisibility){context.settings, (uint8_t)index};
+        screens->music_items[index].shown = music_item_shown;
+        screens->music_items[index].shown_context = &screens->music_visibility[index];
     }
     app_screens_build_menu(&screens->music, i18n_text(STR_RESCAN_MUSIC_TITLE), screens->music_items,
                            MUSIC_ITEM_COUNT, context.theme);
@@ -216,8 +254,14 @@ static MenuItem shelf_item(AppScreens *screens, AppScreensContext context, Spoke
         .shown_context = entry};
 }
 
-_Static_assert(THEME_ICON_COUNT - THEME_ICON_HOME_MUSIC == HOME_ITEM_COUNT,
-               "Home has an icon for each of its items");
+_Static_assert(THEME_ICON_COUNT - THEME_ICON_HOME_MUSIC == HOME_ITEM_COUNT - 1,
+               "Home menu has an extra Shuffle All shortcut");
+
+static int home_scene_slot(void *context, int position)
+{
+    int index = menu_screen_scene_slot(context, position);
+    return index <= 1 ? 0 : index - 1;
+}
 
 static bool home_scene_update(void *context, uint32_t now_ms)
 {
@@ -235,7 +279,7 @@ static bool home_scene_draw(void *context, Canvas *canvas, MenuScreen *menu)
     const AppScreens *screens = context;
     const HomeArt *art = &screens->home_art;
     SceneMenu items = {&menu->model, menu->list.selected, menu_screen_scene_list,
-                       menu_screen_scene_slot, menu};
+                       home_scene_slot, menu};
     NowPlayingHome stage = {.title = menu->config.title, .menu = &items};
     if (!art->has_album ||
         cover_cache_full(art->covers, art->album, &stage.cover) != COVER_LOADED) {
@@ -247,18 +291,37 @@ static bool home_scene_draw(void *context, Canvas *canvas, MenuScreen *menu)
 static void build_home(AppScreens *screens, AppScreensContext context)
 {
     const Theme *theme = context.theme;
-    screens->home_items[0] =
+    screens->home_items[0] = (MenuItem){.label = i18n_text(STR_MENU_SHUFFLE_ALL),
+                                        .select = shuffle_all,
+                                        .context = screens,
+                                        .opens = true};
+    screens->home_items[1] =
         app_screens_open_item(i18n_text(STR_RESCAN_MUSIC_TITLE), &screens->music.screen);
-    screens->home_items[1] = shelf_item(screens, context, SPOKEN_AUDIOBOOK);
-    screens->home_items[2] = shelf_item(screens, context, SPOKEN_PODCAST);
-    screens->home_items[3] =
-        app_screens_open_item(i18n_text(STR_MENU_SETTINGS), &screens->settings.menu.screen);
+    screens->home_items[2] = shelf_item(screens, context, SPOKEN_AUDIOBOOK);
+    screens->home_items[3] = shelf_item(screens, context, SPOKEN_PODCAST);
     screens->home_items[4] =
-        app_screens_open_item(i18n_text(STR_DIAG_TITLE), &screens->diagnostics.screen);
+        app_screens_open_item(i18n_text(STR_MENU_SETTINGS), &screens->settings.menu.screen);
     screens->home_items[5] =
+        app_screens_open_item(i18n_text(STR_DIAG_TITLE), &screens->diagnostics.screen);
+    screens->home_items[6] =
         app_screens_open_item(i18n_text(STR_MENU_NOW_PLAYING), &screens->now_playing.screen);
-    screens->home_items[5].shown = player_has_track;
-    screens->home_items[5].shown_context = context.player;
+    for (int index = 0; index < HOME_ITEM_COUNT; index++) {
+        int shelf_index = index == 2 ? 0 : index == 3 ? 1 : -1;
+        screens->home_visibility[index] = (HomeMenuVisibility){
+            .settings = context.settings,
+            .player = context.player,
+            .index = (uint8_t)index,
+            .available = index != 0 ||
+                         browse_count(&context.store->library,
+                                      browse_root_query(BROWSE_ALL_SONGS)) > 0,
+            .requires_track = index == 6};
+        if (shelf_index >= 0) {
+            BrowseEntry *entry = &screens->shelf_entries[shelf_index];
+            screens->home_visibility[index].available = entry->present;
+        }
+        screens->home_items[index].shown = home_item_shown;
+        screens->home_items[index].shown_context = &screens->home_visibility[index];
+    }
     home_art_init(&screens->home_art, context.covers, context.store, context.player, theme);
     screens->home_art.notice = hal_storage_card_ready() ? NULL : i18n_text(STR_MENU_NO_CARD);
     screens->home_scene = (MenuScene){home_scene_update, home_scene_draw, screens, false};
@@ -312,7 +375,12 @@ static int music_path(AppScreens *screens, int entry, Screen **path)
     if (!browse->store->available) {
         return 0;
     }
-    list_view_select(&screens->music.list, entry, 0);
+    int position = 0;
+    for (int index = 0; index < entry; index++) {
+        const MenuItem *item = &screens->music_items[index];
+        position += item->shown == NULL || item->shown(item->shown_context);
+    }
+    list_view_select(&screens->music.list, position, 0);
     path[0] = &screens->music.screen;
     path[1] = browse_screen_for(browse);
     return path[1] != NULL ? START_PATH_CAPACITY : 1;
@@ -321,7 +389,12 @@ static int music_path(AppScreens *screens, int entry, Screen **path)
 int app_screens_start_path(AppScreens *screens, StartScreen start, Screen **path)
 {
     if (start == START_NOW_PLAYING) {
-        list_view_select(&screens->home.list, 1, 0);
+        int position = 0;
+        for (int index = 0; index < 6; index++) {
+            const MenuItem *item = &screens->home_items[index];
+            position += item->shown == NULL || item->shown(item->shown_context);
+        }
+        list_view_select(&screens->home.list, position, 0);
         path[0] = &screens->now_playing.screen;
         return 1;
     }

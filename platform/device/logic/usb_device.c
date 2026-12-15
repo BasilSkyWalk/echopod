@@ -27,6 +27,7 @@ enum {
     DESCRIPTOR_DEVICE_QUALIFIER = 6,
     DESCRIPTOR_OTHER_SPEED_CONFIGURATION = 7,
     CONFIGURATION_TYPE_OFFSET = 1,
+    DEVICE_PID_OFFSET = 10,
     BULK_IN_PACKET_OFFSET = 22,
     BULK_OUT_PACKET_OFFSET = 29,
     FEATURE_ENDPOINT_HALT = 0,
@@ -71,6 +72,48 @@ static const uint8_t CONFIGURATION_DESCRIPTOR[] = {
     USB_PACKET_SIZE,
     0,
     0,
+};
+
+static const uint8_t MTP_CONFIGURATION_DESCRIPTOR[] = {
+    9,
+    2,
+    39,
+    0,
+    1,
+    1,
+    0,
+    0x80,
+    50,
+    9,
+    4,
+    0,
+    0,
+    3,
+    0x06,
+    0x01,
+    0x01,
+    0,
+    7,
+    5,
+    USB_ENDPOINT_BULK_IN,
+    0x02,
+    USB_PACKET_SIZE,
+    0,
+    0,
+    7,
+    5,
+    USB_ENDPOINT_BULK_OUT,
+    0x02,
+    USB_PACKET_SIZE,
+    0,
+    0,
+    7,
+    5,
+    USB_ENDPOINT_INTERRUPT_IN,
+    0x03,
+    8,
+    0,
+    10,
 };
 
 static const uint8_t DEVICE_QUALIFIER[] = {10, 6, 0x00, 0x02, 0x00, 0x00, 0x00, USB_PACKET_SIZE,
@@ -140,13 +183,16 @@ static void put_packet_size(uint8_t *bytes, uint16_t size)
 static UsbReply configuration(UsbDevice *device, uint8_t type, UsbSpeed speed, UsbSetup setup)
 {
     uint8_t *reply = device->configuration_reply;
-    for (size_t index = 0; index < sizeof CONFIGURATION_DESCRIPTOR; index++) {
-        reply[index] = CONFIGURATION_DESCRIPTOR[index];
+    const uint8_t *source = device->mtp ? MTP_CONFIGURATION_DESCRIPTOR : CONFIGURATION_DESCRIPTOR;
+    size_t length =
+        device->mtp ? sizeof MTP_CONFIGURATION_DESCRIPTOR : sizeof CONFIGURATION_DESCRIPTOR;
+    for (size_t index = 0; index < length; index++) {
+        reply[index] = source[index];
     }
     reply[CONFIGURATION_TYPE_OFFSET] = type;
     put_packet_size(reply + BULK_IN_PACKET_OFFSET, packet_size(speed));
     put_packet_size(reply + BULK_OUT_PACKET_OFFSET, packet_size(speed));
-    return data(reply, sizeof CONFIGURATION_DESCRIPTOR, setup);
+    return data(reply, length, setup);
 }
 
 static UsbSpeed other_speed(UsbSpeed speed)
@@ -160,7 +206,15 @@ static UsbReply descriptor(UsbDevice *device, UsbSetup setup)
     uint8_t index = (uint8_t)setup.value;
     switch (type) {
     case DESCRIPTOR_DEVICE:
-        return data(DEVICE_DESCRIPTOR, sizeof DEVICE_DESCRIPTOR, setup);
+        if (!device->mtp) {
+            return data(DEVICE_DESCRIPTOR, sizeof DEVICE_DESCRIPTOR, setup);
+        }
+        for (size_t byte = 0; byte < sizeof DEVICE_DESCRIPTOR; byte++) {
+            device->device_reply[byte] = DEVICE_DESCRIPTOR[byte];
+        }
+        device->device_reply[DEVICE_PID_OFFSET] = 0x03;
+        device->device_reply[DEVICE_PID_OFFSET + 1] = 0;
+        return data(device->device_reply, sizeof DEVICE_DESCRIPTOR, setup);
     case DESCRIPTOR_CONFIGURATION:
         return configuration(device, DESCRIPTOR_CONFIGURATION, device->speed, setup);
     case DESCRIPTOR_STRING:
@@ -260,6 +314,11 @@ UsbReply usb_device_setup(UsbDevice *device, UsbSetup setup)
 void usb_device_allow_high_speed(UsbDevice *device, bool allowed)
 {
     device->high_speed_allowed = allowed;
+}
+
+void usb_device_set_mtp(UsbDevice *device, bool mtp)
+{
+    device->mtp = mtp;
 }
 
 void usb_device_set_speed(UsbDevice *device, UsbSpeed speed)

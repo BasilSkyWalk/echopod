@@ -32,7 +32,8 @@ typedef enum StartScreen {
 
 typedef enum UsbMode {
     USB_MODE_STORAGE,
-    USB_MODE_DAC
+    USB_MODE_DAC,
+    USB_MODE_MTP
 } UsbMode;
 
 typedef enum Language {
@@ -82,12 +83,14 @@ typedef enum SettingOption {
     OPTION_THEME,
     OPTION_LYRICS,
     OPTION_FOLDER_VIEW,
-    OPTION_RETIRED_INTERNAL_STORAGE,
+    OPTION_HOME_MENU,
     OPTION_STATUS_BAR,
     OPTION_POWER_ON,
     OPTION_NOW_PLAYING_FACE,
     OPTION_REPLAY_GAIN,
     OPTION_PLAY_MODE_ICONS,
+    OPTION_MUSIC_MENU,
+    OPTION_MUSIC_MENU_EXTRA,
     SETTINGS_OPTION_COUNT
 } SettingOption;
 
@@ -206,7 +209,7 @@ enum {
     GAIN_LEVEL_COUNT = GAIN_HIGH + 1,
     OUTPUT_JACK_COUNT = OUTPUT_BALANCED + 1,
     START_SCREEN_COUNT = START_ALL_SONGS + 1,
-    USB_MODE_COUNT = USB_MODE_DAC + 1,
+    USB_MODE_COUNT = USB_MODE_MTP + 1,
     ORIENTATION_COUNT = ORIENTATION_PORTRAIT_FLIPPED + 1,
     LANGUAGE_COUNT = LANGUAGE_VIETNAMESE + 1,
     SETTINGS_BRIGHTNESS_MIN = 1,
@@ -219,7 +222,7 @@ enum {
     SCREEN_TIMEOUT_OPTION_COUNT = 7,
     SLEEP_TIMER_OPTION_COUNT = 7,
     AUTO_OFF_OPTION_COUNT = 4,
-    SETTINGS_FILE_SIZE = 48,
+    SETTINGS_FILE_SIZE = 50,
     SETTINGS_V8_FILE_SIZE = 32
 };
 
@@ -248,7 +251,7 @@ uint32_t settings_sleep_option_minutes(int option);
 uint32_t settings_screen_timeout_ms(const Settings *settings);
 uint32_t settings_auto_off_option_minutes(int option);
 uint32_t settings_auto_off_ms(const Settings *settings);
-uint8_t settings_option_count(SettingOption option);
+uint16_t settings_option_count(SettingOption option);
 uint32_t settings_animation_ms(const uint8_t *options, uint32_t normal_ms);
 void settings_encode(const Settings *settings, uint8_t *bytes);
 bool settings_decode(const uint8_t *bytes, uint32_t length, Settings *settings);

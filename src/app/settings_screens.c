@@ -98,9 +98,11 @@ ECHO_RESIDENT static const StringId STATUS_BAR_OPTIONS[2] = {STR_SETTINGS_STANDA
                                                              STR_SETTINGS_LARGE};
 ECHO_RESIDENT static const StringId POWER_ON_OPTIONS[2] = {STR_SETTINGS_PRESS, STR_SETTINGS_HOLD};
 ECHO_RESIDENT static const StringId USB_MODE_OPTIONS[USB_MODE_COUNT] = {STR_SETTINGS_STORAGE,
-                                                                        STR_SETTINGS_DAC};
+                                                                        STR_SETTINGS_DAC,
+                                                                        STR_SETTINGS_MTP};
 ECHO_RESIDENT static const StringId USB_MODE_MESSAGES[USB_MODE_COUNT] = {STR_SETTINGS_USB_DRIVES,
-                                                                         STR_SETTINGS_USB_SOUND};
+                                                                         STR_SETTINGS_USB_SOUND,
+                                                                         STR_SETTINGS_USB_MTP};
 
 static const Settings *settings_of(const void *context)
 {
@@ -602,6 +604,62 @@ static ScreenAction open_about(void *context)
     return screen_action_push(&screens->about.screen);
 }
 
+ECHO_RESIDENT static const StringId HOME_MENU_LABELS[HOME_MENU_ROWS] = {
+    STR_MENU_SHUFFLE_ALL, STR_RESCAN_MUSIC_TITLE, STR_MENU_AUDIOBOOKS, STR_MENU_PODCASTS,
+    STR_MENU_SETTINGS, STR_DIAG_TITLE, STR_MENU_NOW_PLAYING};
+ECHO_RESIDENT static const StringId MUSIC_MENU_LABELS[MUSIC_MENU_ROWS] = {
+    STR_MENU_COVER_FLOW, STR_MENU_ARTISTS, STR_MENU_ALBUM_ARTISTS, STR_MENU_ALBUMS,
+    STR_MENU_GENRES, STR_MENU_FOLDERS, STR_MENU_ALL_SONGS, STR_MENU_PLAYLISTS, STR_MENU_FAVORITES};
+
+static const char *home_menu_value(const void *context)
+{
+    const SettingsHomeMenuEntry *entry = context;
+    const uint8_t *options = entry->owner->context.store->settings.options;
+    uint16_t hidden = entry->music_menu
+                          ? (uint16_t)(options[OPTION_MUSIC_MENU] |
+                                       ((uint16_t)options[OPTION_MUSIC_MENU_EXTRA] << 8))
+                          : options[OPTION_HOME_MENU];
+    return i18n_text((hidden & (1u << entry->index)) != 0 ? STR_OFF : STR_ON);
+}
+
+static ScreenAction toggle_home_menu_item(void *context)
+{
+    SettingsHomeMenuEntry *entry = context;
+    SettingsContext *settings = &entry->owner->context;
+    if (entry->music_menu) {
+        if (entry->index < 8) {
+            settings->store->settings.options[OPTION_MUSIC_MENU] ^=
+                (uint8_t)(1u << entry->index);
+        } else {
+            settings->store->settings.options[OPTION_MUSIC_MENU_EXTRA] ^= 1u;
+        }
+    } else {
+        settings->store->settings.options[OPTION_HOME_MENU] ^= (uint8_t)(1u << entry->index);
+    }
+    save(settings);
+    return screen_action_none();
+}
+
+static ScreenAction open_home_menu(void *context)
+{
+    SettingsScreens *screens = context;
+    MenuConfig config = {.title = i18n_text(STR_SETTINGS_MAIN_MENU),
+                         .items = screens->home_menu_items,
+                         .item_count = HOME_MENU_ROWS,
+                         .theme = screens->theme};
+    return screen_action_push(menu_screen_init(&screens->home_menu, config));
+}
+
+static ScreenAction open_music_menu(void *context)
+{
+    SettingsScreens *screens = context;
+    MenuConfig config = {.title = i18n_text(STR_SETTINGS_MUSIC_MENU),
+                         .items = screens->music_menu_items,
+                         .item_count = MUSIC_MENU_ROWS,
+                         .theme = screens->theme};
+    return screen_action_push(menu_screen_init(&screens->music_menu, config));
+}
+
 enum {
     CHOICE_SHUFFLE,
     CHOICE_REPEAT,
@@ -644,6 +702,8 @@ enum {
     ROW_FOLDERS,
     ROW_RESCAN,
     ROW_ABOUT,
+    ROW_HOME_MENU,
+    ROW_MUSIC_MENU,
     ROW_GROUP
 };
 
@@ -678,7 +738,7 @@ ECHO_RESIDENT static const uint8_t ROWS[] = {
     CHOICE_HIGHLIGHT,   CHOICE_BRIGHTNESS,  CHOICE_TIMEOUT,
     CHOICE_ORIENTATION, CHOICE_ANIMATIONS,  CHOICE_BATTERY,
     CHOICE_STATUS_BAR,  CHOICE_CLOCK,       CHOICE_PLAY_MODE_ICONS,
-    ROW_FOLDERS,        ROW_RESCAN,         CHOICE_START,
+    ROW_FOLDERS,        ROW_RESCAN,         ROW_MUSIC_MENU, ROW_HOME_MENU, CHOICE_START,
     CHOICE_COVERS,      CHOICE_COVER_ORDER, CHOICE_ARTIST_VIEW,
     CHOICE_FOLDER_VIEW, CHOICE_LYRICS,      CHOICE_HISTORY,
     CHOICE_ROCKER,      CHOICE_SWAP,        CHOICE_MENU_KEY,
@@ -690,7 +750,7 @@ enum {
     DISPLAY_FIRST = SETTINGS_TOP_COUNT + SOUND_ROWS,
     DISPLAY_ROWS = 11,
     LIBRARY_FIRST = DISPLAY_FIRST + DISPLAY_ROWS,
-    LIBRARY_ROWS = 9,
+    LIBRARY_ROWS = 11,
     BUTTONS_FIRST = LIBRARY_FIRST + LIBRARY_ROWS,
     BUTTONS_ROWS = 4,
     SYSTEM_FIRST = BUTTONS_FIRST + BUTTONS_ROWS,
@@ -708,7 +768,7 @@ _Static_assert(sizeof ROWS == SYSTEM_FIRST + SYSTEM_ROWS, "the System group ends
 _Static_assert((int)DISPLAY_ROWS == (int)SETTINGS_GROUP_ROWS_MAX,
                "the Display group is the longest and sizes the row buffer");
 _Static_assert((int)SOUND_ROWS < (int)SETTINGS_GROUP_ROWS_MAX &&
-                   (int)LIBRARY_ROWS < (int)SETTINGS_GROUP_ROWS_MAX,
+                   (int)LIBRARY_ROWS <= (int)SETTINGS_GROUP_ROWS_MAX,
                "the other groups fit the row buffer");
 
 static ScreenAction open_group(void *context);
@@ -725,6 +785,18 @@ static bool choice_shown(const void *context)
 
 static MenuItem row_item(SettingsScreens *screens, int row)
 {
+    if (row == ROW_HOME_MENU) {
+        return (MenuItem){.label = i18n_text(STR_SETTINGS_MAIN_MENU),
+                          .select = open_home_menu,
+                          .context = screens,
+                          .opens = true};
+    }
+    if (row == ROW_MUSIC_MENU) {
+        return (MenuItem){.label = i18n_text(STR_SETTINGS_MUSIC_MENU),
+                          .select = open_music_menu,
+                          .context = screens,
+                          .opens = true};
+    }
     if (row < SETTINGS_CHOICE_COUNT) {
         return (MenuItem){.label = i18n_text(CHOICES[row].title),
                           .select = open_choice,
@@ -783,6 +855,24 @@ Screen *settings_screens_init(SettingsScreens *screens, SettingsContext context,
     screens->group.list.selected = 0;
     for (int index = 0; index < SETTINGS_CHOICE_COUNT; index++) {
         screens->entries[index] = (SettingsEntry){.choice = &CHOICES[index], .owner = screens};
+    }
+    for (int index = 0; index < HOME_MENU_ROWS; index++) {
+        screens->home_menu_entries[index] =
+            (SettingsHomeMenuEntry){screens, (uint8_t)index, false};
+        screens->home_menu_items[index] = (MenuItem){
+            .label = i18n_text(HOME_MENU_LABELS[index]),
+            .select = toggle_home_menu_item,
+            .context = &screens->home_menu_entries[index],
+            .value = home_menu_value};
+    }
+    for (int index = 0; index < MUSIC_MENU_ROWS; index++) {
+        screens->music_menu_entries[index] =
+            (SettingsHomeMenuEntry){screens, (uint8_t)index, true};
+        screens->music_menu_items[index] = (MenuItem){
+            .label = i18n_text(MUSIC_MENU_LABELS[index]),
+            .select = toggle_home_menu_item,
+            .context = &screens->music_menu_entries[index],
+            .value = home_menu_value};
     }
     for (int group = 0; group < SETTINGS_GROUP_COUNT; group++) {
         screens->links[group] = (SettingsGroupLink){.owner = screens, .group = (uint8_t)group};

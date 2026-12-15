@@ -469,7 +469,7 @@ static void a_version_9_file_is_48_bytes_with_the_checksum_at_the_end(void)
     Settings settings = settings_with_every_option_at_its_top();
     uint8_t bytes[SETTINGS_FILE_SIZE];
     settings_encode(&settings, bytes);
-    CHECK_EQUAL(48, SETTINGS_FILE_SIZE);
+    CHECK_EQUAL(50, SETTINGS_FILE_SIZE);
     CHECK_EQUAL(9, bytes[VERSION_FIELD]);
     CHECK_EQUAL(ANIMATION_FASTER, bytes[OPTIONS_FIELD + OPTION_ANIMATION_SPEED]);
     CHECK_EQUAL(1, bytes[OPTIONS_FIELD + OPTION_LISTEN_HISTORY]);
