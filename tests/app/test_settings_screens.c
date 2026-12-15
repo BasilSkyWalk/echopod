@@ -33,9 +33,10 @@ static const char *const DISPLAY[] = {"Theme",
                                       "Portrait status bar",
                                       "Clock",
                                       "Shuffle and repeat icons"};
-static const char *const LIBRARY[] = {"Music folders",       "Rescan library",   "Start screen",
-                                      "Cover Flow",          "Cover Flow order", "Artist albums",
-                                      "Folders & playlists", "Lyrics",           "Listen history"};
+static const char *const LIBRARY[] = {"Music folders",    "Rescan library", "Music menu",
+                                      "Main menu",        "Start screen",   "Cover Flow",
+                                      "Cover Flow order", "Artist albums",  "Folders & playlists",
+                                      "Lyrics",           "Listen history"};
 static const char *const BUTTONS[] = {"Volume buttons", "Swap volume buttons", "Menu button",
                                       "Power on"};
 static const char *const SYSTEM[] = {"Language", "Date & time",        "Auto off",

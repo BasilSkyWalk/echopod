@@ -282,7 +282,6 @@ bool settings_decode(const uint8_t *bytes, uint32_t length, Settings *settings)
     for (int option = 0; option < option_count_of(bytes[VERSION_FIELD]); option++) {
         settings->options[option] = bytes[OPTIONS_FIELD + option];
     }
-    /* Older files used this byte for a retired two-state option. */
     if (bytes[VERSION_FIELD] < HOME_MENU_VERSION) {
         settings->options[OPTION_HOME_MENU] = 0;
     }

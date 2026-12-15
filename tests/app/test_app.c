@@ -20,6 +20,7 @@
 #include "frame_overlay.h"
 #include "gfx/text.h"
 #include "hal/display.h"
+#include "hal/storage.h"
 #include "hal/system.h"
 #include "library/cover_build.h"
 #include "library/covers.h"
@@ -66,9 +67,9 @@ enum {
     DISPLAY_CLOCK_ROW = 9,
     LIBRARY_FOLDERS_ROW = 0,
     LIBRARY_RESCAN_ROW = 1,
-    LIBRARY_START_ROW = 2,
-    LIBRARY_FOLDER_VIEW_ROW = 6,
-    LIBRARY_LYRICS_ROW = 7,
+    LIBRARY_START_ROW = 4,
+    LIBRARY_FOLDER_VIEW_ROW = 8,
+    LIBRARY_LYRICS_ROW = 9,
     BUTTONS_SWAP_ROW = 1,
     BUTTONS_POWER_ON_ROW = 3,
     SYSTEM_LANGUAGE_ROW = 0,
@@ -159,12 +160,22 @@ static const char SHOOTS_PATH[] = "/acloudyskye/This Won't Be The Last Time/01 -
 
 static uint32_t now_ms;
 
+static bool home_has_shuffle;
+
+static void launch(void)
+{
+    uint32_t size = 0;
+    home_has_shuffle = hal_storage_card_ready() &&
+                       fake_hal_file_bytes("/.echo/library.db", &size) != NULL && size > 0;
+    app_start();
+}
+
 static void start_app(void)
 {
     fake_hal_reset();
     now_ms = START_MS;
     fake_hal_set_milliseconds(now_ms);
-    app_start();
+    launch();
 }
 
 static void start_app_with_library(void)
@@ -179,7 +190,7 @@ static void start_app_with_library(void)
     fake_hal_add_file("/.echo/build.tmp", NULL, 16 * 1024 * 1024);
     now_ms = START_MS;
     fake_hal_set_milliseconds(now_ms);
-    app_start();
+    launch();
 }
 
 static void step(void)
@@ -231,7 +242,7 @@ static void restart_app(void)
 {
     now_ms += 10;
     fake_hal_set_milliseconds(now_ms);
-    app_start();
+    launch();
 }
 
 static void move_down(int times)
@@ -245,6 +256,14 @@ static void move_up(int times)
 {
     for (int count = 0; count < times; count++) {
         tap(KEY_VOLUME_DOWN);
+    }
+}
+
+static void move_past_shuffle_all(void)
+{
+    if (home_has_shuffle) {
+        home_has_shuffle = false;
+        move_down(1);
     }
 }
 
@@ -322,6 +341,7 @@ static void the_frame_overlay_is_off_until_enabled_in_diagnostics(void)
     start_app();
     step();
     CHECK(!overlay_visible());
+    move_past_shuffle_all();
     move_down(HOME_DIAGNOSTICS_INDEX);
     tap(KEY_PLAY);
     CHECK(title_is("Diagnostics"));
@@ -389,6 +409,7 @@ static void the_frame_overlay_shows_zero_before_any_block(void)
 
 static void open_music_entry(int index)
 {
+    move_past_shuffle_all();
     tap(KEY_PLAY);
     move_down(index);
     tap(KEY_PLAY);
@@ -595,6 +616,7 @@ static void the_home_menu_shows_now_playing_last_once_a_track_is_loaded(void)
     play_first_album_track();
     hold_back();
     CHECK(title_is("EchoPod"));
+    move_past_shuffle_all();
     move_down(HOME_NOW_PLAYING_INDEX);
     tap(KEY_PLAY);
     CHECK(title_is("Now Playing"));
@@ -603,13 +625,15 @@ static void the_home_menu_shows_now_playing_last_once_a_track_is_loaded(void)
 static void the_home_menu_hides_now_playing_with_nothing_loaded(void)
 {
     start_app_with_library();
-    move_down(HOME_NOW_PLAYING_INDEX);
+    move_past_shuffle_all();
+    move_down(HOME_NOW_PLAYING_INDEX + 1);
     tap(KEY_PLAY);
     CHECK(title_is("Music"));
 }
 
 static void open_top_setting(int index)
 {
+    move_past_shuffle_all();
     move_down(HOME_SETTINGS_INDEX);
     tap(KEY_PLAY);
     move_down(index);
@@ -1039,6 +1063,7 @@ static void the_rocker_stays_turned_around_after_a_restart(void)
     choose_orientation(swapping_portrait());
     restart_app();
     tap(KEY_VOLUME_DOWN);
+    tap(KEY_VOLUME_DOWN);
     tap(KEY_PLAY);
     CHECK(title_is("Settings"));
 }
@@ -1306,7 +1331,7 @@ static void start_without_a_card(void)
     fake_hal_set_card_missing(true);
     now_ms = START_MS;
     fake_hal_set_milliseconds(now_ms);
-    app_start();
+    launch();
 }
 
 static void without_a_card_the_lists_ask_for_one(void)
@@ -1347,6 +1372,7 @@ static void music_folders_leaves_an_unticked_folder_out_of_the_rescan(void)
     step();
     CHECK(toast_is("Library: 0 tracks"));
     CHECK_EQUAL(1, fake_hal_watched_dir_opens());
+    home_has_shuffle = false;
     open_setting(SETTINGS_LIBRARY, LIBRARY_FOLDERS_ROW);
     CHECK(title_is("Music folders"));
     move_down(1);
@@ -1438,7 +1464,7 @@ static void start_on_a_fresh_card(HalReserveResult result)
     fake_hal_set_reserve_result(result);
     now_ms = START_MS;
     fake_hal_set_milliseconds(now_ms);
-    app_start();
+    launch();
 }
 
 static void a_fresh_card_gets_the_player_files_and_a_first_scan(void)
@@ -1737,7 +1763,7 @@ static void a_cable_start_opens_the_charge_screen(void)
     fake_hal_set_usb_start(true);
     now_ms = START_MS;
     fake_hal_set_milliseconds(now_ms);
-    app_start();
+    launch();
     CHECK(app_charging());
     wait_ms(100);
     CHECK(fake_hal_display_on());
@@ -2424,6 +2450,7 @@ static void the_key_test_stays_open_after_waking(void)
     start_app_with_library();
     play_first_album_track();
     hold_back();
+    move_past_shuffle_all();
     move_down(HOME_DIAGNOSTICS_INDEX);
     tap(KEY_PLAY);
     move_down(DIAGNOSTICS_KEY_TEST_INDEX);
@@ -2459,6 +2486,7 @@ static void waking_while_paused_keeps_the_screen(void)
 
 static void open_diagnostics_row(int index)
 {
+    move_past_shuffle_all();
     move_down(HOME_DIAGNOSTICS_INDEX);
     tap(KEY_PLAY);
     move_down(index);
@@ -2549,7 +2577,7 @@ static void start_app_with_history_and_chip(bool history_on, HalTime chip, uint3
     app_forget_clock();
     now_ms = START_MS;
     fake_hal_set_milliseconds(now_ms);
-    app_start();
+    launch();
     step();
     app_release_audio();
 }
@@ -2711,7 +2739,7 @@ static void start_app_with_settings(const Settings *settings)
     fake_hal_add_file(SETTINGS_STORE_PATH, bytes, sizeof bytes);
     now_ms = START_MS;
     fake_hal_set_milliseconds(now_ms);
-    app_start();
+    launch();
 }
 
 static void start_app_with_theme(ThemeSetup setup)
@@ -3570,7 +3598,7 @@ static void start_app_with_clock(bool clock_on)
                                 .minute = 34});
     now_ms = START_MS;
     fake_hal_set_milliseconds(now_ms);
-    app_start();
+    launch();
     step();
 }
 
@@ -3586,7 +3614,7 @@ static void start_app_with_play_modes(bool icons_on, ShuffleMode shuffle)
     fake_hal_add_file("/.echo/settings.bin", mode_settings, sizeof mode_settings);
     now_ms = START_MS;
     fake_hal_set_milliseconds(now_ms);
-    app_start();
+    launch();
     step();
 }
 
@@ -3835,7 +3863,7 @@ static void start_app_wearing(const char *fixture, const char *name)
     remember_theme_file(name);
     now_ms = START_MS;
     fake_hal_set_milliseconds(now_ms);
-    app_start();
+    launch();
     step();
 }
 
@@ -3861,7 +3889,7 @@ static void a_theme_file_offers_its_accents_and_the_flat_highlight(void)
     remember_theme_file("Mine");
     now_ms = START_MS;
     fake_hal_set_milliseconds(now_ms);
-    app_start();
+    launch();
     step();
     CHECK(theme_store_card());
     int row = DEFAULT_THEME.metrics.header_height + DEFAULT_THEME.metrics.row_height / 2;
@@ -3874,7 +3902,7 @@ static void without_its_built_in_themes_the_player_still_starts_dark(void)
     fake_hal_set_builtin_themes(false);
     now_ms = START_MS;
     fake_hal_set_milliseconds(now_ms);
-    app_start();
+    launch();
     step();
     CHECK(theme_store_package() == NULL);
     CHECK_EQUAL(DEFAULT_THEME.colors->background, fake_hal_pixel(2, HAL_DISPLAY_HEIGHT - 1));
@@ -3954,7 +3982,7 @@ static void a_wallpaper_that_fails_its_check_leaves_the_plain_background(void)
     remember_theme_file("Ember");
     now_ms = START_MS;
     fake_hal_set_milliseconds(now_ms);
-    app_start();
+    launch();
     step();
     step();
     CHECK_EQUAL(COLOR_RGB(0x18, 0x12, 0x10), paper_pixel());
@@ -3979,7 +4007,7 @@ static void start_app_lettered(LetteredSpoil spoil)
     remember_theme_file("Lettered");
     now_ms = START_MS;
     fake_hal_set_milliseconds(now_ms);
-    app_start();
+    launch();
     step();
 }
 
@@ -4077,7 +4105,7 @@ static void start_library_placed(const ThemeLayout *wide)
     }
     now_ms = START_MS;
     fake_hal_set_milliseconds(now_ms);
-    app_start();
+    launch();
 }
 
 static bool band_is_plain(Rect band, Color color)
@@ -4178,7 +4206,7 @@ static void start_without_start_up_code(void)
     fake_hal_set_startup(false);
     now_ms = START_MS;
     fake_hal_set_milliseconds(now_ms);
-    app_start();
+    launch();
 }
 
 static void without_its_start_up_code_the_app_says_so_and_turns_off(void)
@@ -4221,7 +4249,7 @@ static void start_wearing_a_scene(void)
     remember_theme_file("Tape");
     now_ms = START_MS;
     fake_hal_set_milliseconds(now_ms);
-    app_start();
+    launch();
     play_first_album_track();
     wait_ms(SLIDE_DURATION_MS);
     step();

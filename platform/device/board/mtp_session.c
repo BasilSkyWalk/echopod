@@ -233,19 +233,19 @@ static void make_device_info(MtpSession *mtp)
         MTP_GET_DEVICE_INFO,  MTP_OPEN_SESSION,      MTP_CLOSE_SESSION,      MTP_GET_STORAGE_IDS,
         MTP_GET_STORAGE_INFO, MTP_GET_NUM_OBJECTS,   MTP_GET_OBJECT_HANDLES, MTP_GET_OBJECT_INFO,
         MTP_GET_OBJECT,       MTP_GET_PARTIAL_OBJECT};
-    body_u16(mtp, 100); /* StandardVersion */
-    body_u32(mtp, 6);   /* MTP vendor extension */
+    body_u16(mtp, 100);
+    body_u32(mtp, 6);
     body_u16(mtp, 100);
     body_string(mtp, "microsoft.com: 1.0; android.com: 1.0");
-    body_u16(mtp, 0); /* FunctionalMode */
+    body_u16(mtp, 0);
     body_u32(mtp, sizeof OPERATIONS / sizeof OPERATIONS[0]);
     for (size_t index = 0; index < sizeof OPERATIONS / sizeof OPERATIONS[0]; index++) {
         body_u16(mtp, OPERATIONS[index]);
     }
-    body_u32(mtp, 0); /* Events */
-    body_u32(mtp, 0); /* Device properties */
-    body_u32(mtp, 0); /* Capture formats */
-    body_u32(mtp, 7); /* Playback formats */
+    body_u32(mtp, 0);
+    body_u32(mtp, 0);
+    body_u32(mtp, 0);
+    body_u32(mtp, 7);
     body_u16(mtp, MTP_FORMAT_MP3);
     body_u16(mtp, MTP_FORMAT_WAV);
     body_u16(mtp, MTP_FORMAT_WMA);
@@ -269,9 +269,9 @@ static void make_storage_ids(MtpSession *mtp)
 
 static void make_storage_info(MtpSession *mtp)
 {
-    body_u16(mtp, 3); /* Fixed RAM */
-    body_u16(mtp, 2); /* Hierarchical filesystem */
-    body_u16(mtp, 1); /* Read only */
+    body_u16(mtp, 3);
+    body_u16(mtp, 2);
+    body_u16(mtp, 1);
     body_u64(mtp, mtp->total_capacity);
     body_u64(mtp, 0);
     body_u32(mtp, 0);
@@ -304,21 +304,21 @@ static void make_object_info(MtpSession *mtp, uint32_t handle)
     }
     body_u32(mtp, MTP_STORAGE_ID);
     body_u16(mtp, format);
-    body_u16(mtp, 0); /* Not protected */
+    body_u16(mtp, 0);
     body_u32(mtp, size);
-    body_u16(mtp, 0); /* Thumbnail format */
-    body_u32(mtp, 0); /* Thumbnail size */
-    body_u32(mtp, 0); /* Thumbnail width */
-    body_u32(mtp, 0); /* Thumbnail height */
-    body_u32(mtp, 0); /* Image bit depth */
+    body_u16(mtp, 0);
+    body_u32(mtp, 0);
+    body_u32(mtp, 0);
+    body_u32(mtp, 0);
+    body_u32(mtp, 0);
     body_u32(mtp, handle == MTP_ROOT_HANDLE ? 0 : parent);
     body_u16(mtp, handle == MTP_ROOT_HANDLE ? 1 : 0);
     body_u32(mtp, 0);
     body_u32(mtp, 0);
     body_string(mtp, handle == MTP_ROOT_HANDLE ? "Music" : base_name(path));
-    body_string(mtp, ""); /* Created */
-    body_string(mtp, ""); /* Modified */
-    body_string(mtp, ""); /* Keywords */
+    body_string(mtp, "");
+    body_string(mtp, "");
+    body_string(mtp, "");
     begin_data(mtp, MTP_GET_OBJECT_INFO, mtp->body_length);
 }
 
