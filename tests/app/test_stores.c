@@ -87,7 +87,7 @@ static void a_settings_file_from_before_orientation_loads_in_landscape(void)
     CHECK_EQUAL(ORIENTATION_LANDSCAPE, settings.settings.orientation);
 }
 
-static void a_32_byte_version_8_settings_file_loads_and_is_saved_as_version_9(void)
+static void a_32_byte_version_8_settings_file_loads_and_is_saved_as_version_11(void)
 {
     Settings older = settings_defaults();
     older.brightness = BRIGHT;
@@ -108,7 +108,7 @@ static void a_32_byte_version_8_settings_file_loads_and_is_saved_as_version_9(vo
     int writes = fake_hal_write_count();
     CHECK(settings_store_save(&settings));
     CHECK_EQUAL(writes + 1, fake_hal_write_count());
-    CHECK_EQUAL(9, settings.saved[VERSION_FIELD]);
+    CHECK_EQUAL(11, settings.saved[VERSION_FIELD]);
     uint32_t size = 0;
     fake_hal_file_bytes(SETTINGS_STORE_PATH, &size);
     CHECK_EQUAL(SETTINGS_FILE_SIZE, size);
@@ -278,7 +278,7 @@ int main(void)
         TEST_CASE(unchanged_settings_are_not_written_again),
         TEST_CASE(a_corrupted_settings_file_falls_back_to_the_defaults),
         TEST_CASE(a_settings_file_from_before_orientation_loads_in_landscape),
-        TEST_CASE(a_32_byte_version_8_settings_file_loads_and_is_saved_as_version_9),
+        TEST_CASE(a_32_byte_version_8_settings_file_loads_and_is_saved_as_version_11),
         TEST_CASE(the_orientation_is_loaded_again),
         TEST_CASE(hardware_settings_reach_the_hal),
         TEST_CASE(toggling_an_album_adds_it_and_saves),
