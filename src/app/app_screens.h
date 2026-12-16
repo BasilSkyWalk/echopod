@@ -17,6 +17,7 @@
 #include "screens/date_time_screen.h"
 #include "screens/equalizer_screen.h"
 #include "screens/now_playing_screen.h"
+#include "screens/ipod_games.h"
 #include "screens/test_pattern_screen.h"
 #include "screens/up_next_screen.h"
 #include "settings/settings.h"
@@ -26,7 +27,7 @@
 #include "ui/toast.h"
 
 enum {
-    HOME_ITEM_COUNT = 7,
+    HOME_ITEM_COUNT = 8,
     SHELF_COUNT = 2,
     MUSIC_ITEM_COUNT = 9,
     DIAGNOSTICS_ITEM_COUNT = 23,
@@ -76,6 +77,7 @@ typedef struct AppScreens {
     MenuScreen music;
     SettingsScreens settings;
     MenuScreen diagnostics;
+    MenuScreen games;
     MessageScreen no_library;
     BrowsePool browse;
     NowPlayingScreen now_playing;
@@ -91,6 +93,8 @@ typedef struct AppScreens {
     ClockOption clock;
     Core1AccelOption core1_accel;
     MenuItem home_items[HOME_ITEM_COUNT];
+    MenuItem game_items[4];
+    IpodGameScreen ipod_games[IPOD_GAME_COUNT];
     HomeMenuVisibility home_visibility[HOME_ITEM_COUNT];
     HomeArt home_art;
     MenuScene home_scene;

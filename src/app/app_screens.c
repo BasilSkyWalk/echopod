@@ -254,13 +254,16 @@ static MenuItem shelf_item(AppScreens *screens, AppScreensContext context, Spoke
         .shown_context = entry};
 }
 
-_Static_assert(THEME_ICON_COUNT - THEME_ICON_HOME_MUSIC == HOME_ITEM_COUNT - 1,
-               "Home menu has an extra Shuffle All shortcut");
+_Static_assert(THEME_ICON_COUNT - THEME_ICON_HOME_MUSIC == 6,
+               "Home scene icons match the music shortcuts");
 
 static int home_scene_slot(void *context, int position)
 {
     int index = menu_screen_scene_slot(context, position);
-    return index <= 1 ? 0 : index - 1;
+    if (index <= 1) return 0;
+    int slot = index - 1;
+    int slots = THEME_ICON_COUNT - THEME_ICON_HOME_MUSIC;
+    return slot < slots ? slot : slots - 1;
 }
 
 static bool home_scene_update(void *context, uint32_t now_ms)
@@ -305,6 +308,7 @@ static void build_home(AppScreens *screens, AppScreensContext context)
         app_screens_open_item(i18n_text(STR_DIAG_TITLE), &screens->diagnostics.screen);
     screens->home_items[6] =
         app_screens_open_item(i18n_text(STR_MENU_NOW_PLAYING), &screens->now_playing.screen);
+    screens->home_items[7] = app_screens_open_item("Games", &screens->games.screen);
     for (int index = 0; index < HOME_ITEM_COUNT; index++) {
         int shelf_index = index == 2 ? 0 : index == 3 ? 1 : -1;
         screens->home_visibility[index] = (HomeMenuVisibility){
@@ -338,6 +342,16 @@ static void build_home(AppScreens *screens, AppScreensContext context)
     menu_screen_init(&screens->home, home);
 }
 
+static void build_games(AppScreens *screens, const Theme *theme)
+{
+    static const char *const labels[IPOD_GAME_COUNT] = {"Brick", "Music Quiz", "Parachute", "Solitaire"};
+    for (int i = 0; i < IPOD_GAME_COUNT; i++) {
+        Screen *target = ipod_game_screen_init(&screens->ipod_games[i], (IpodGameKind)i, theme);
+        screens->game_items[i] = app_screens_open_item(labels[i], target);
+    }
+    app_screens_build_menu(&screens->games, "Games", screens->game_items, IPOD_GAME_COUNT, theme);
+}
+
 ECHO_STARTUP_CODE Screen *app_screens_init(AppScreens *screens, AppScreensContext context)
 {
     const Theme *theme = context.theme;
@@ -363,6 +377,7 @@ ECHO_STARTUP_CODE Screen *app_screens_init(AppScreens *screens, AppScreensContex
     bluetooth_screen_init(&screens->bluetooth, context.bluetooth, theme);
     now_playing_screen_init(&screens->now_playing, now_playing);
     build_music(screens, context);
+    build_games(screens, theme);
     build_settings(screens, context);
     diagnostics_menu_build(screens, context.options, theme);
     build_home(screens, context);

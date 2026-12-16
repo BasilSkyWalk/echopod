@@ -604,7 +604,7 @@ static ScreenAction open_about(void *context)
     return screen_action_push(&screens->about.screen);
 }
 
-ECHO_RESIDENT static const StringId HOME_MENU_LABELS[HOME_MENU_ROWS] = {
+ECHO_RESIDENT static const StringId HOME_MENU_LABELS[HOME_MENU_ROWS - 1] = {
     STR_MENU_SHUFFLE_ALL, STR_RESCAN_MUSIC_TITLE, STR_MENU_AUDIOBOOKS, STR_MENU_PODCASTS,
     STR_MENU_SETTINGS, STR_DIAG_TITLE, STR_MENU_NOW_PLAYING};
 ECHO_RESIDENT static const StringId MUSIC_MENU_LABELS[MUSIC_MENU_ROWS] = {
@@ -860,7 +860,7 @@ Screen *settings_screens_init(SettingsScreens *screens, SettingsContext context,
         screens->home_menu_entries[index] =
             (SettingsHomeMenuEntry){screens, (uint8_t)index, false};
         screens->home_menu_items[index] = (MenuItem){
-            .label = i18n_text(HOME_MENU_LABELS[index]),
+            .label = index == HOME_MENU_ROWS - 1 ? "Games" : i18n_text(HOME_MENU_LABELS[index]),
             .select = toggle_home_menu_item,
             .context = &screens->home_menu_entries[index],
             .value = home_menu_value};
