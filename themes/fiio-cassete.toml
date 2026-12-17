@@ -1,0 +1,636 @@
+# Fonts: I drew them, or they came with EchoPod
+name = "Fiio Cassete"
+author = "Luciano Batista"
+description = "Inspired on Fiio Echo"
+selection = "selection"
+
+[spacing]
+row_height = 26
+
+[colors]
+background = "#101418"
+text = "#f7f7f7"
+text_secondary = "#b5b6bd"
+text_tertiary = "#8c8a94"
+selection_background = "#9c1c18"
+selection_top = "#d63029"
+selection_shine = "#f76963"
+selection_text = "#ffffff"
+header_background = "#212429"
+header_top = "#393839"
+header_text = "#f7f7f7"
+divider = "#313439"
+scrollbar_thumb = "#8c8a94"
+danger = "#f7594a"
+success = "#39d3de"
+chevron = "#8c8a94"
+
+[boxes.selection]
+fill = ["selection_top", "selection_background"]
+shine = "selection_shine"
+shine_height = 1
+ink = "selection_text"
+inset = [4, 1]
+radius = 6
+
+[boxes.selection_flat]
+fill = "selection_background"
+ink = "selection_text"
+
+[boxes.selection_outline]
+fill = "background"
+border = "selection_top"
+border_width = 1
+border_edges = "all"
+ink = "selection_top"
+inset = [6, 1]
+
+[boxes.header]
+fill = ["header_top", "header_background"]
+border = "divider"
+border_width = 1
+border_edges = "all"
+ink = "header_text"
+inset = [3, 2]
+radius = 7
+
+[boxes.toast]
+fill = "header_background"
+border = "selection_top"
+border_width = 1
+border_edges = "all"
+ink = "header_text"
+radius = 6
+
+[boxes.section]
+fill = ["selection_top", "selection_background"]
+border = "divider"
+border_width = 1
+border_edges = "all"
+ink = "selection_text"
+radius = 10
+
+[boxes.scrollbar_thumb]
+fill = "scrollbar_thumb"
+ink = "background"
+radius = 2
+
+[boxes.progress_track]
+fill = "divider"
+ink = "background"
+radius = 1
+
+[boxes.progress_fill]
+fill = "selection_top"
+ink = "background"
+radius = 1
+
+[boxes.progress_active]
+fill = "success"
+ink = "background"
+radius = 1
+
+[fonts.body]
+ascent = 16
+descent = 4
+glyphs = [
+    { char = "", left = 0, top = 18, advance = 20, rows = ["6deeeeeeeeeeeeeeeed7", "efddddddddddddddddff", "ec................af", "ed1211411131......cf", "eb897ba1.cfe.52.52bf", "eb7ffbc66cfc7febf3af", "eb8cade88dedcfb7faaf", "ec44356..6264964a3bf", "ed................bf", "ed...11......11...bf", "cff81..........18ffe", "ee8fff941..149fff8df", "ec..4bffffffffc4..bf", "ed......2331......bf", "ed.5d1a477d6485e9.bf", "ed.bf6e6dd7ecdf3f2af", "ed1ffeeade8fcdf4f2bf", "eb.8276c16c5253c7.af", "efbaaaaabaaabbaaabff", "7effffffffffffffffe8"] },
+    { char = "", left = 0, top = 14, advance = 30, rows = ["5cccccc5..ac4.3ca1.19cccccca2.", "dffffffe.2ffb.aff2.ffffffffff2", "cffffff8.1ce5.4ed.6ffffffffffc", "cff2......331.133.9ff7....5ffe", "cfffff4..1ffa.9ff18ff4.1..2ffd", "cfffff6..2ffa.9ff18ff4.11.2ffd", "cff644...2ffa.9ff18ff7....4ffe", "cff2.....2ffa.9ff16fffeeeefffc", "dff3.....2ffb.9ff21ffffffffff2", "6ec1.....1ce5.4ec1.1addddddb2."] },
+]
+
+[now_playing_scene]
+script = '''
+const BG = #101012
+const SHELL = #28282c
+const WIN = #48484c
+const WIN_HI = #5c5c60
+const PACK = #08080a
+const RIM = #6a6a70
+const REEL_SH = #7c7c82
+const REEL = #eeeef2
+const GROOVE = #a2a2a8
+const FACE = #dcdce0
+const HOLE = #2a2a2e
+const RED = #c82820
+const RED_HI = #f04a40
+const RED_DK = #6e1010
+const WHITE = #f6f6f8
+const SOFT = #c4c4ca
+const CYAN = #38d0d8
+const PURPLE = #c860d8
+const DIM = #4a4a50
+const HOLEDK = #0c0c0e
+const BAR_HI = #2a2a2e
+const BAR_LO = #141416
+const BAR_EDGE = #46464c
+const BAR_LIGHT = #606066
+const GLASS = #4e4e52
+const GLASS_HI = #6c6c72
+const HALO = #4c4c52
+
+let icon_kind = badge == none && !playing ? pause : badge
+let turn = (0 - tick * 8) & 255
+let wide = width > height
+let k = wide ? 100 : 70
+let cy = y + (wide ? 58 : 36)
+let c0 = x + (wide ? 86 : 52)
+let c1 = x + (wide ? 234 : 118)
+let bw = wide ? 80 : 58
+let bt = 48 * k / 100
+let bty = cy - bt / 2
+let pmax = wide ? 34 : 24
+let pmin = wide ? 26 : 18
+let wx = x + (wide ? 8 : 6)
+let wy = y + (wide ? 3 : 4)
+let ww = width - 2 * (wx - x)
+let wh = wide ? 94 : 64
+let cy16 = cy * 16 + 8
+
+rect(x, y, width, height, BG)
+rounded(x + 1, y + 1, width - 2, wide ? height - 2 : 119, 8, SHELL)
+rounded(wx, wy, ww, wh, 6, WIN)
+rect(wx + 6, wy + 1, ww - 12, 1, WIN_HI)
+
+let played = progress(pmax * pmax - pmin * pmin)
+repeat side from 0 to 2 {
+    let bx = side == 0 ? x : x + width - bw
+    rect(bx, bty, bw, bt / 2, BAR_HI)
+    gradient(bx, bty + bt / 2, bw, bt / 2, BAR_HI, BAR_LO)
+}
+clip(wx, wy, ww, wh)
+spoke(x + width / 2, cy - 8, 30, 200, 0, 160, GLASS)
+repeat reel from 0 to 2 {
+    let pack = reel == 0 ? isqrt(pmax * pmax - played) : isqrt(pmin * pmin + played)
+    ring((reel == 0 ? c0 : c1) * 16 + 8, cy16, pack * 16, 0, RIM)
+    ring((reel == 0 ? c0 : c1) * 16 + 8, cy16, pack * 16 - 12, 0, PACK)
+}
+unclip()
+
+repeat side from 0 to 2 {
+    let bx = side == 0 ? x : x + width - bw
+    lattice(bx, bty, bw, bt, 2, BAR_HI)
+    rect(bx, bty, bw, 1, BAR_EDGE)
+    lattice(bx, bty + bt - 11, bw, 2, 2, #232327)
+    lattice(bx, bty + bt - 7, bw, 2, 2, #19191d)
+    lattice(bx, bty + bt - 3, bw, 2, 2, #101012)
+    rect(bx, bty + bt - 1, bw, 1, HOLEDK)
+}
+let g = 16 * k / 100
+lattice(c0 - g, bty, c1 - c0 + 2 * g, bt, 3, #1e1e22)
+rect(c0 - g, bty, c1 - c0 + 2 * g, 1, GLASS_HI)
+rect(c0 - g, bty + bt - 1, c1 - c0 + 2 * g, 1, GLASS_HI)
+
+repeat reel from 0 to 2 {
+    let px = reel == 0 ? c0 : c1
+    let cx = px * 16 + 8
+    ring(cx, cy16, 412 * k / 100, 0, HALO)
+    ring(cx, cy16, 360 * k / 100, 0, REEL_SH)
+    ring(cx, cy16, 344 * k / 100, 0, REEL)
+    ring(cx, cy16, 296 * k / 100, 0, GROOVE)
+    ring(cx, cy16, 288 * k / 100, 0, FACE)
+    repeat h from 0 to 12 {
+        let a = (turn + h * 64 / 3) & 255
+        ring(cx + 224 * k / 100 * sin(a) / 255, cy16 - 224 * k / 100 * cos(a) / 255, 24 * k / 100, 0, HOLE)
+    }
+    ring(cx, cy16, 192 * k / 100, 0, RED_DK)
+    ring(cx, cy16, 172 * k / 100, 0, RED)
+    repeat t from 0 to 6 {
+        spoke(px, cy, (turn + t * 128 / 3) & 255, 52 * k / 100, 5 * k / 100, 11 * k / 100, RED_DK)
+    }
+    ring(cx, cy16, 80 * k / 100, 0, RED_HI)
+    ring(cx, cy16, 32 * k / 100, 0, REEL)
+}
+
+let cw = (c1 - c0) * 72 / 148
+let cx0 = (c0 + c1) / 2 - cw / 2
+let ch = 30 * k / 100
+let cty = cy - ch / 2
+let rw = cw / 6
+gradient(cx0, cty, cw, ch, #26262a, HOLEDK)
+rect(cx0, cty, cw, 1, GLASS_HI)
+repeat side from 0 to 2 {
+    let rx = side == 0 ? cx0 : cx0 + cw - rw
+    rounded(rx, cty, rw, ch, 3, RIM)
+    rect(rx + (side == 0 ? rw / 4 : rw / 2), cty + 2, rw / 4, ch - 4, REEL_SH)
+}
+let rl = cx0 + rw + 3
+let nt = (cw - 2 * rw - 6) / 3 + 1
+rect(rl, cy - 1, nt * 3 - 2, 1, SOFT)
+rect(rl, cy + 1, nt * 3 - 2, 1, SOFT)
+repeat t from 0 to nt {
+    rect(rl + t * 3, cy - (t % 5 == 0 ? 5 : 3), 1, (t % 5 == 0 ? 4 : 2), SOFT)
+    rect(rl + t * 3, cy + 2, 1, (t % 5 == 0 ? 4 : 2), SOFT)
+}
+
+let lx = x + (c0 - x - 22 * k / 100) / 2 - 11
+plain("", body, lx + 1, cy - 9, 20, 20, BAR_LIGHT)
+plain("", body, lx, cy - 10, 20, 20, HOLEDK)
+let fx = (c1 + 22 * k / 100 + x + width) / 2 - 15
+plain("", body, fx + 1, cy - 7, 30, 20, BAR_LIGHT)
+plain("", body, fx, cy - 8, 30, 20, HOLEDK)
+if badge != none {
+    rounded((c0 + c1) / 2 - 12, cy - 8, 24, 16, 4, HOLEDK)
+    icon(icon_kind, (c0 + c1) / 2 - 9, cy - 8, 16, 16, WHITE)
+}
+
+line(song, title, x + (wide ? 30 : 8), y + (wide ? 4 : 134), wide ? 260 : 154, 22, center, WHITE)
+
+let ty = y + (wide ? 83 : 162)
+let tx = x + (wide ? 15 : 12)
+let bx0 = x + (wide ? 12 : 8)
+let bw0 = width - 2 * (bx0 - x)
+let by = y + (wide ? 98 : 72)
+icon(playing ? play : pause, tx, ty + 1, 10, 10, WHITE)
+times(small, tx + 13, ty, width - tx + x - (wide ? 41 : 25), 15, WHITE, WHITE)
+bar(bx0, by, bw0, 3, DIM, RED, CYAN)
+if !volume_shown {
+    rect(bx0 + progress(bw0 - 3), by - 2, 3, 8, WHITE)
+}
+
+let px0 = x + (wide ? 26 : 4)
+let py0 = y + (wide ? 103 : 80)
+let pw0 = wide ? 268 : 162
+let ph = wide ? height - (py0 - y) : 40
+let ins = wide ? 9 : 4
+let pb = py0 + ph
+trapezoid(px0, py0, pw0, ph, ins, BAR_EDGE)
+trapezoid(px0 + 1, py0 + 1, pw0 - 2, ph - 1, ins, BAR_HI)
+repeat j from 0 to 4 {
+    let yb = pb - 15 + j * 5
+    let xl = px0 + 1 + ins * (pb - yb) / ph
+    trapezoid(xl, yb - 5, pw0 - 2 * (xl - px0), 5, ins * 5 / ph, j == 0 ? #252529 : j == 1 ? #1f1f23 : j == 2 ? #19191c : #141416)
+}
+rect(px0, pb - 1, pw0, 1, HOLEDK)
+
+let sx = x + (wide ? 216 : 57)
+let sy = y + (wide ? 108 : 205)
+format(small, x + (wide ? 40 : 14), y + (wide ? 107 : 186), wide ? 168 : 146, 15, left, CYAN)
+outline(sx, sy, 25, 13, shuffle_mode != 0 ? PURPLE : DIM)
+text("SHF", small, sx, sy - 1, 25, 15, center, shuffle_mode != 0 ? PURPLE : DIM)
+outline(sx + (wide ? 30 : 31), sy, 25, 13, repeat_mode != 0 ? PURPLE : DIM)
+text("REP", small, sx + (wide ? 30 : 31), sy - 1, 25, 15, center, repeat_mode != 0 ? PURPLE : DIM)
+
+let r0x = x + (wide ? 50 : 32)
+let r0y = y + (wide ? 125 : 226)
+let r1x = x + (wide ? 136 : 32)
+let r1y = y + (wide ? 125 : 243)
+let r2x = x + (wide ? 228 : 32)
+let r2y = y + (wide ? 125 : 260)
+if present(feedback) {
+    text(feedback, small, x + (wide ? 40 : 10), y + (wide ? 125 : 243), wide ? 240 : 150, 15, center, CYAN)
+} else if present(lyric) {
+    line(lyric, small, x + (wide ? 40 : 10), y + (wide ? 125 : 243), wide ? 240 : 150, 15, center, WHITE)
+} else {
+    rounded(r0x - 10, r0y + 3, 5, 5, 2, SOFT)
+    rounded(r0x - 11, r0y + 9, 7, 4, 2, SOFT)
+    line(artist, small, r0x, r0y, wide ? 66 : 128, 15, left, SOFT)
+    ring((r1x - 10) * 16 + 8, (r1y + 7) * 16 + 8, 96, 70, SOFT)
+    ring((r1x - 10) * 16 + 8, (r1y + 7) * 16 + 8, 24, 0, SOFT)
+    line(album, small, r1x, r1y, wide ? 66 : 128, 15, left, SOFT)
+    repeat b from 0 to 4 {
+        let lvl = playing ? 3 + (sin((tick * 23 + b * 71) & 255) + 255) * 8 / 510 : 5
+        rect(r2x - 16 + b * 3, r2y + 13 - lvl, 2, lvl, SOFT)
+    }
+    line(detail, small, r2x, r2y, wide ? 56 : 128, 15, left, SOFT)
+}
+
+let sy2 = y + (wide ? 130 : 110)
+let sx2 = wide ? 13 : 14
+repeat side from 0 to 2 {
+    let scx = (side == 0 ? x + sx2 : x + width - sx2) * 16 + 8
+    ring(scx, sy2 * 16 + 8, 112, 0, #2a1214)
+    ring(scx, sy2 * 16 + 8, 64, 0, #4a1a1c)
+    ring(scx, sy2 * 16 + 8, 24, 0, HOLEDK)
+}
+if !wide {
+    rounded(x + 62, y + 100, 46, 11, 5, HOLEDK)
+}
+'''
+
+[now_playing_scene.chrome]
+background = "#101010"
+text = "#f7f7f7"
+text_secondary = "#b5b6bd"
+text_tertiary = "#b5b6bd"
+selection_background = "#9c1c18"
+selection_top = "#d63029"
+selection_shine = "#f76963"
+selection_text = "#ffffff"
+header_background = "#212429"
+header_top = "#393839"
+header_text = "#f7f7f7"
+divider = "#4a4952"
+scrollbar_thumb = "#8c8a94"
+danger = "#f7594a"
+success = "#39d3de"
+chevron = "#8c8a94"
+
+[home_scene]
+script = '''
+const SHELL = #28282c
+const BAR_HI = #2a2a2e
+const BAR_EDGE = #46464c
+const BAR_LIGHT = #606066
+const HOLEDK = #0c0c0e
+const SOFT = #c4c4ca
+const LIT = #f0f0f4
+const WHITE = #f6f6f8
+const CYAN = #38d0d8
+
+let wide = width > height
+backdrop(x, y, width, height)
+let n = items()
+let rows = (n + 1) / 2
+let ah = wide ? height : 140
+let aw = wide ? width / 2 : width
+let tw = (aw - 24) / 2
+let th = (ah - 8 * (rows + 1)) / rows
+let gy = y + (ah - rows * th - (rows - 1) * 8) / 2
+repeat i from 0 to n {
+    let tx = x + 8 + (i % 2) * (tw + 8)
+    let ty = gy + (i / 2) * (th + 8)
+    let on = i == selected()
+    rounded(tx, ty, tw, th, 6, HOLEDK)
+    rounded(tx, ty, tw, th - 1, 6, BAR_EDGE)
+    rounded(tx, ty + 1, tw, th - 2, 6, #141416)
+    rounded(tx, ty + 1, tw, th - 7, 6, #1c1c20)
+    rounded(tx, ty + 1, tw, th - 13, 6, BAR_HI)
+    item_icon(i, tx + 1, ty + 5, tw, th - 26, on ? HOLEDK : BAR_LIGHT)
+    item_icon(i, tx, ty + 4, tw, th - 26, on ? LIT : HOLEDK)
+    text(item(i), small, tx + 2, ty + th - 20, tw - 4, 15, center, on ? WHITE : SOFT)
+    if on {
+        clip(tx + 8, ty + th - 5, tw - 16, 2)
+        menu(tx - 180, ty + th - 10 - i * 26, 400, n * 26)
+        unclip()
+    }
+}
+
+let ox = x + (wide ? 160 : 0)
+let oy = y + (wide ? 0 : 140)
+let pw = wide ? 160 : 170
+let ph = wide ? 146 : 140
+rounded(ox + 4, oy + 4, pw - 8, ph - 8, 8, SHELL)
+rounded(ox + 10, oy + 10, 56, 56, 4, HOLEDK)
+cover(ox + 10, oy + 10, 56)
+text(codec, body, ox + 74, oy + 16, pw - 84, 20, left, CYAN)
+line(stream, small, ox + 74, oy + 40, pw - 84, 15, left, CYAN)
+line(song, title, ox + 8, oy + 67, pw - 16, 22, center, WHITE)
+rounded(ox + 10, oy + 93, 5, 5, 2, SOFT)
+rounded(ox + 9, oy + 99, 7, 4, 2, SOFT)
+line(artist, small, ox + 22, oy + 90, pw - 32, 15, left, SOFT)
+ring((ox + 13) * 16 + 8, (oy + 112) * 16 + 8, 96, 70, SOFT)
+ring((ox + 13) * 16 + 8, (oy + 112) * 16 + 8, 24, 0, SOFT)
+line(album, small, ox + 22, oy + 105, pw - 32, 15, left, SOFT)
+rect(ox + 10, oy + 124, 2, 8, SOFT)
+rect(ox + 14, oy + 127, 2, 5, SOFT)
+line(detail, small, ox + 22, oy + 120, pw - 32, 15, left, SOFT)
+'''
+
+[home_scene.chrome]
+background = "#101418"
+text = "#f7f7f7"
+text_secondary = "#b5b6bd"
+text_tertiary = "#b5b6bd"
+selection_background = "#9c1c18"
+selection_top = "#d63029"
+selection_shine = "#f76963"
+selection_text = "#ffffff"
+header_background = "#212429"
+header_top = "#393839"
+header_text = "#f7f7f7"
+divider = "#4a4952"
+scrollbar_thumb = "#8c8a94"
+danger = "#f7594a"
+success = "#39d3de"
+chevron = "#8c8a94"
+
+[lyrics_scene]
+script = '''
+const BG = #101012
+const SHELL = #28282c
+const WHITE = #f6f6f8
+const OTHER = #a8a8b0
+
+rect(x, y, width, height, BG)
+rounded(x + 2, y + 2, width - 4, height - 4, 8, SHELL)
+rounded(x + 7, y + 6, width - 14, height - 12, 5, #161618)
+lyrics(body, x + 14, y + 10, width - 28, height - 20, center, WHITE, OTHER)
+'''
+
+[lyrics_scene.chrome]
+background = "#101418"
+text = "#f7f7f7"
+text_secondary = "#b5b6bd"
+text_tertiary = "#b5b6bd"
+selection_background = "#9c1c18"
+selection_top = "#d63029"
+selection_shine = "#f76963"
+selection_text = "#ffffff"
+header_background = "#212429"
+header_top = "#393839"
+header_text = "#f7f7f7"
+divider = "#4a4952"
+scrollbar_thumb = "#8c8a94"
+danger = "#f7594a"
+success = "#39d3de"
+chevron = "#8c8a94"
+
+[[accents]]
+name = "Red"
+selection_background = "#9c1c18"
+selection_top = "#d63029"
+selection_shine = "#f76963"
+
+[[accents]]
+name = "Teal"
+selection_background = "#087d8c"
+selection_top = "#31aebd"
+selection_shine = "#6bcfd6"
+
+[[accents]]
+name = "Purple"
+selection_background = "#8c389c"
+selection_top = "#ce61de"
+selection_shine = "#e792ef"
+
+[[accents]]
+name = "Orange"
+selection_background = "#ce6510"
+selection_top = "#f79639"
+selection_shine = "#ffba6b"
+
+[[accents]]
+name = "Green"
+selection_background = "#188a42"
+selection_top = "#42ba6b"
+selection_shine = "#7bd794"
+
+[[accents]]
+name = "Blue"
+selection_background = "#2161d6"
+selection_top = "#5292f7"
+selection_shine = "#7baaff"
+
+[[accents]]
+name = "Graphite"
+selection_background = "#4a4d5a"
+selection_top = "#737584"
+selection_shine = "#9c9ead"
+
+[icons]
+home_music = [
+    "........................",
+    "................136a6...",
+    "...........1369cefff8...",
+    "........18beffffffef7...",
+    "........1fffffffffff7...",
+    "........1effffffdabf7...",
+    "........1efdb852..7f7...",
+    "........1ee1......7f7...",
+    "........1ee1......7f7...",
+    "........1ee1......7f7...",
+    "........1ee1......7f7...",
+    "........1ee1......7f7...",
+    "........1ee1....1.7f7...",
+    "........1ee1..2bedcf7...",
+    ".......11ee1.2efffff7...",
+    ".....7decee1.7ffffff8...",
+    "....7fffffe1.7ffffff3...",
+    "...1efffffe1.2effffa....",
+    "...1efffffa...4cfea1....",
+    "....9fffff3.....22......",
+    ".....9efd5..............",
+    "......12................",
+    "........................",
+    "........................",
+]
+home_audiobooks = [
+    "........................",
+    "........................",
+    "........................",
+    "........................",
+    "........................",
+    ".1cb8631........1358ac2.",
+    ".1fffffeca81.8acefffff2.",
+    ".1ee9ceffff21ffffec9ef2.",
+    ".1ee..135df2.ee631..df2.",
+    ".1ee1....df2.ee.....df2.",
+    ".1ee1....df2.ee1....df2.",
+    ".1ee1....df2.ee1....df2.",
+    ".1ee1....df2.ee1....df2.",
+    ".1ee1....df2.ee1....df2.",
+    ".1ee1....df2.ee1....df2.",
+    ".1ee.....df2.ee1....df2.",
+    ".1efb8631df2.ee2358aef2.",
+    ".1ffffffeff2.efeffffff2.",
+    ".19cdffffff2.efffffeca1.",
+    "....1357ace2.dca7531....",
+    "..........1..1..........",
+    "........................",
+    "........................",
+    "........................",
+]
+home_podcasts = [
+    "........................",
+    "...........11...........",
+    ".........2aeeb3.........",
+    "........2effffe3........",
+    "........affffffc........",
+    ".......1efffffff2.......",
+    ".......1efffffff2.......",
+    ".......1efffffff2.......",
+    ".......1efffffff2.......",
+    ".......1efffffff2.......",
+    ".......1efffffff2.......",
+    "........bffffffd........",
+    "....473.3efffff4.275....",
+    "....7f7..3cffc4..5f9....",
+    "....2fc....22....bf4....",
+    ".....af9........7fc.....",
+    ".....1cfb41...3afd2.....",
+    "......1bffebbdffc3......",
+    "........5befffb61.......",
+    "..........1ef2..........",
+    ".......4878ef8785.......",
+    ".......9ffffffffb.......",
+    ".......3555665553.......",
+    "........................",
+]
+home_settings = [
+    ".........1effe1.........",
+    ".........1effe1.........",
+    "....84...1effe1...48....",
+    "...8fe4..1effe1..4ef8...",
+    "..8fffe5.1effe1.5efff8..",
+    "..5effff8cffffc8ffffe5..",
+    "...4effffffffffffffe4...",
+    "....5ffffffffffffff5....",
+    ".....8ffffd88dffff8.....",
+    "11111cfff9....9fffc11111",
+    "eeeeefffd......dfffeeeee",
+    "ffffffff8......8ffffffff",
+    "ffffffff8......8ffffffff",
+    "eeeeefffd......dfffeeeee",
+    "11111cfff9....9fffc11111",
+    ".....8ffffd88dffff8.....",
+    "....5ffffffffffffff5....",
+    "...4effffffffffffffe4...",
+    "..5effff8cffffc8ffffe5..",
+    "..8fffe5.1effe1.5efff8..",
+    "...8fe4..1effe1..4ef8...",
+    "....84...1effe1...48....",
+    ".........1effe1.........",
+    ".........1effe1.........",
+]
+home_diagnostics = [
+    "........................",
+    "........................",
+    "........................",
+    "........................",
+    ".........1..............",
+    "........5d5.............",
+    "........cfc.............",
+    ".......2ffe2............",
+    ".......7fff5............",
+    ".......dfef9...1........",
+    "......3fe9fd..4d6.......",
+    "..11119fb1ff3.bfe411111.",
+    ".7eeeeff7.cf6.efffeeee9.",
+    ".7fffffc1.8f94fdbfffff9.",
+    ".122222...4fdaf9.222221.",
+    "..........1efff5........",
+    "...........bffe1........",
+    "...........7ffa.........",
+    "...........3ff6.........",
+    "............bc1.........",
+    "........................",
+    "........................",
+    "........................",
+    "........................",
+]
+home_now_playing = [
+    "........................",
+    "........................",
+    "........................",
+    "....11111111111111111...",
+    "..6dffffffffffffffffd8..",
+    ".4ffcbcbbcbbbbcbbcbcff5.",
+    ".7f8................6f9.",
+    ".7f3..6cd6....6cd6..2f9.",
+    ".7f4.4fedf4..4fedf4.2f9.",
+    ".7f4.af1.ea..9f1.ea.2f9.",
+    ".7f4.8f54f8..8f54f8.2f9.",
+    ".7f4.2dffd2..2dffd2.2f9.",
+    ".7f3..1671....1671..2f9.",
+    ".7f91...............7f9.",
+    ".7ffddddeeeeeeeeddddff9.",
+    ".7ffffffb877778affffff9.",
+    ".7fffffe1133331.efffff9.",
+    ".8fffffa.8ffffa.8fffff9.",
+    ".4fffff3.122221.2effff6.",
+    "..8effb..........9fff9..",
+    "...2221..........1222...",
+    "........................",
+    "........................",
+    "........................",
+]
