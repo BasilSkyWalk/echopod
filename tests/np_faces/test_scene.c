@@ -491,6 +491,131 @@ static void a_backdrop_fills_its_area_with_the_theme(void)
     CHECK_EQUAL(NP_TEST_SENTINEL, at(&scene, 8, 8));
 }
 
+enum {
+    MESH_SIDE = 10,
+    MESH_LIGHT = 174,
+    MESH_RED = 0xF800,
+    MESH_GREEN = 0x07E0,
+    MESH_BLUE = 0x001F,
+    MESH_WHITE = 0xFFFF
+};
+
+static Color mesh_boost(Color color)
+{
+    int red = (color >> 11) & 0x1F;
+    int green = (color >> 6) & 0x1F;
+    int blue = color & 0x1F;
+    int gray = (red * 299 + green * 587 + blue * 114) / 1000;
+    int boosted_red = gray + (red - gray) * 23 / 20;
+    int boosted_green = gray + (green - gray) * 23 / 20;
+    int boosted_blue = gray + (blue - gray) * 23 / 20;
+    red = boosted_red < 0 ? 0 : (boosted_red > 31 ? 31 : boosted_red);
+    green = boosted_green < 0 ? 0 : (boosted_green > 31 ? 31 : boosted_green);
+    blue = boosted_blue < 0 ? 0 : (boosted_blue > 31 ? 31 : boosted_blue);
+    return (Color)((red << 11) | ((green << 1) << 5) | blue);
+}
+
+static Color mesh_block(const Image *cover, int left, int top)
+{
+    int width = cover->width >= 2 ? 2 : 1;
+    int height = cover->height >= 2 ? 2 : 1;
+    left = left < cover->width - width ? left : cover->width - width;
+    top = top < cover->height - height ? top : cover->height - height;
+    left = left > 0 ? left : 0;
+    top = top > 0 ? top : 0;
+    int red = 0;
+    int green = 0;
+    int blue = 0;
+    for (int y = top; y < top + height; y++) {
+        for (int x = left; x < left + width; x++) {
+            Color color = cover->pixels[y * cover->width + x];
+            red += (color >> 11) & 0x1F;
+            green += (color >> 5) & 0x3F;
+            blue += color & 0x1F;
+        }
+    }
+    int count = width * height;
+    return (Color)(((red / count) << 11) | ((green / count) << 5) | (blue / count));
+}
+
+static void mesh_corners(const Image *cover, Color corners[4])
+{
+    int crop_width = cover->width * 7 / 10;
+    int crop_height = cover->height * 7 / 10;
+    crop_width = crop_width > 0 ? crop_width : cover->width;
+    crop_height = crop_height > 0 ? crop_height : cover->height;
+    int crop_left = (cover->width - crop_width) / 2;
+    int crop_top = (cover->height - crop_height) / 2;
+    int right = crop_left + crop_width - 1;
+    int bottom = crop_top + crop_height - 1;
+    corners[0] = mesh_block(cover, crop_left, crop_top);
+    corners[1] = mesh_block(cover, right, crop_top);
+    corners[2] = mesh_block(cover, crop_left, bottom);
+    corners[3] = mesh_block(cover, right, bottom);
+    for (int corner = 0; corner < 4; corner++) {
+        corners[corner] = color_scale(mesh_boost(corners[corner]), MESH_LIGHT);
+    }
+}
+
+static Color mesh_lerp(Color from, Color to, int fraction)
+{
+    int from_red = (from >> 11) & 0x1F;
+    int from_green = (from >> 5) & 0x3F;
+    int from_blue = from & 0x1F;
+    int to_red = (to >> 11) & 0x1F;
+    int to_green = (to >> 5) & 0x3F;
+    int to_blue = to & 0x1F;
+    int red = (from_red * (256 - fraction) + to_red * fraction) >> 8;
+    int green = (from_green * (256 - fraction) + to_green * fraction) >> 8;
+    int blue = (from_blue * (256 - fraction) + to_blue * fraction) >> 8;
+    return (Color)((red << 11) | (green << 5) | blue);
+}
+
+static void a_mesh_paints_the_ambient_gradient_from_the_cover_corners(void)
+{
+    static Color cover_pixels[MESH_SIDE * MESH_SIDE];
+    for (int y = 0; y < MESH_SIDE; y++) {
+        for (int x = 0; x < MESH_SIDE; x++) {
+            bool right = x >= MESH_SIDE / 2;
+            bool bottom = y >= MESH_SIDE / 2;
+            cover_pixels[y * MESH_SIDE + x] =
+                bottom ? (right ? MESH_WHITE : MESH_BLUE) : (right ? MESH_GREEN : MESH_RED);
+        }
+    }
+    Image cover = {cover_pixels, MESH_SIDE, MESH_SIDE};
+    Color corners[4];
+    mesh_corners(&cover, corners);
+    Program program = {.size = 0};
+    op(&program, OP_MESH);
+    put(&program, number(0));
+    NpTestScene scene = np_test_scene(NP_FACE_STANDARD, NP_TEST_LAYOUTS[0], NP_TEST_PLAYING);
+    scene.frame.area = (Rect){0, 0, 9, 9};
+    Rect area = scene.frame.area;
+    scene.frame.cover = cover;
+    run_scene(&scene, &program, NULL, 0);
+    CHECK_EQUAL(corners[0], at(&scene, area.x, area.y));
+    CHECK_EQUAL(corners[1], at(&scene, area.x + area.width - 1, area.y));
+    CHECK_EQUAL(corners[2], at(&scene, area.x, area.y + area.height - 1));
+    CHECK_EQUAL(corners[3], at(&scene, area.x + area.width - 1, area.y + area.height - 1));
+    Color left = mesh_lerp(corners[0], corners[2], 128);
+    Color right = mesh_lerp(corners[1], corners[3], 128);
+    CHECK_EQUAL(mesh_lerp(left, right, 128),
+                at(&scene, area.x + area.width / 2, area.y + area.height / 2));
+}
+
+static void a_mesh_without_a_cover_fills_the_area_with_its_fallback(void)
+{
+    Program program = {.size = 0};
+    op(&program, OP_MESH);
+    put(&program, number(0x1234));
+    NpTestScene scene = np_test_scene(NP_FACE_STANDARD, NP_TEST_LAYOUTS[0], NP_TEST_NO_COVER);
+    run_scene(&scene, &program, NULL, 0);
+    CHECK_EQUAL(0x1234, at(&scene, 1, 25));
+    CHECK_EQUAL(0x1234, at(&scene, 319, 169));
+    CHECK_EQUAL(NP_TEST_SENTINEL, at(&scene, 0, 0));
+    CHECK_EQUAL(NP_TEST_SENTINEL, at(&scene, 0, 23));
+}
+
 static SceneLyricsStyle lyrics_seen;
 static const void *lyrics_context_seen;
 static int lyrics_draws;
@@ -554,6 +679,8 @@ int main(void)
         TEST_CASE(a_home_scene_reads_the_menu),
         TEST_CASE(without_a_menu_the_menu_ops_draw_nothing),
         TEST_CASE(a_backdrop_fills_its_area_with_the_theme),
+        TEST_CASE(a_mesh_paints_the_ambient_gradient_from_the_cover_corners),
+        TEST_CASE(a_mesh_without_a_cover_fills_the_area_with_its_fallback),
         TEST_CASE(a_lyrics_block_hands_its_box_font_and_colours_to_the_screen),
         TEST_CASE(a_tile_draws_the_icon_of_the_item_it_holds),
         TEST_CASE(without_a_menu_or_an_icon_a_tile_draws_no_icon),

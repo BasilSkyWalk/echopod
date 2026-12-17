@@ -2,6 +2,7 @@
 
 #include "core/draw_profile.h"
 #include "core/resident.h"
+#include "face_blur_mesh.h"
 #include "face_text.h"
 #include "np_faces/face_shapes.h"
 #include "ui/backdrop.h"
@@ -484,6 +485,9 @@ ECHO_NP_FACES_CODE static void draw(Machine *machine, SceneOp op)
         break;
     case SCENE_OP_BACKDROP:
         backdrop_paint(canvas, machine->frame->theme, rect_from(v));
+        break;
+    case SCENE_OP_MESH:
+        mesh_draw_ambient(canvas, &machine->frame->cover, machine->frame->area, (Color)v[0]);
         break;
     case SCENE_OP_ITEM_ICON:
         item_icon(machine, canvas);
