@@ -1,6 +1,7 @@
 #include "sound/equalizer_file.h"
 
 #include "core/hash.h"
+#include "core/resident.h"
 
 enum {
     VERSION = 2,
@@ -65,7 +66,8 @@ static bool magic_valid(const uint8_t *bytes)
     return true;
 }
 
-static bool header_valid(const uint8_t *bytes, uint32_t checksum_field, uint8_t version)
+ECHO_STARTUP_HELPER static bool header_valid(const uint8_t *bytes, uint32_t checksum_field,
+                                             uint8_t version)
 {
     uint32_t checksum = 0;
     for (int index = 3; index >= 0; index--) {

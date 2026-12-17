@@ -1,7 +1,6 @@
 #include "mtp_session.h"
 
 #include <stddef.h>
-#include <string.h>
 
 #include "core/utf8.h"
 #include "hal/system.h"
@@ -117,7 +116,10 @@ static uint16_t format_for_path(const char *path)
             extension = cursor + 1;
         }
     }
-    size_t length = strlen(extension);
+    size_t length = 0;
+    while (extension[length] != '\0') {
+        length++;
+    }
     if (length == 3 && (extension[0] == 'm' || extension[0] == 'M') &&
         (extension[1] == 'p' || extension[1] == 'P') && (extension[2] == '3')) {
         return MTP_FORMAT_MP3;
@@ -155,7 +157,7 @@ static uint16_t format_for_path(const char *path)
 
 static void body_u16(MtpSession *mtp, uint16_t value)
 {
-    if (mtp->body_length + 2 <= sizeof mtp->body) {
+    if ((size_t)mtp->body_length + 2u <= sizeof mtp->body) {
         put_u16(mtp->body + mtp->body_length, value);
         mtp->body_length += 2;
     }
@@ -163,7 +165,7 @@ static void body_u16(MtpSession *mtp, uint16_t value)
 
 static void body_u32(MtpSession *mtp, uint32_t value)
 {
-    if (mtp->body_length + 4 <= sizeof mtp->body) {
+    if ((size_t)mtp->body_length + 4u <= sizeof mtp->body) {
         put_u32(mtp->body + mtp->body_length, value);
         mtp->body_length += 4;
     }
@@ -171,7 +173,7 @@ static void body_u32(MtpSession *mtp, uint32_t value)
 
 static void body_u64(MtpSession *mtp, uint64_t value)
 {
-    if (mtp->body_length + 8 <= sizeof mtp->body) {
+    if ((size_t)mtp->body_length + 8u <= sizeof mtp->body) {
         put_u64(mtp->body + mtp->body_length, value);
         mtp->body_length += 8;
     }
@@ -181,7 +183,7 @@ static void body_string(MtpSession *mtp, const char *text)
 {
     uint8_t *count_byte;
     uint8_t count = 1;
-    if (mtp->body_length + 1 > sizeof mtp->body) {
+    if ((size_t)mtp->body_length + 1u > sizeof mtp->body) {
         return;
     }
     count_byte = mtp->body + mtp->body_length++;
@@ -504,7 +506,7 @@ void mtp_session_receive(MtpSession *mtp, const uint8_t *bytes, uint32_t length)
 static uint8_t response_byte(const MtpSession *mtp, uint32_t offset)
 {
     if (offset < 4) {
-        uint32_t size = 12 + 4 * mtp->response_param_count;
+        uint32_t size = 12u + 4u * mtp->response_param_count;
         return (uint8_t)(size >> (offset * 8));
     }
     if (offset < 6) {
@@ -591,7 +593,7 @@ bool mtp_session_next_in(MtpSession *mtp, uint8_t *bytes, uint32_t capacity, uin
         return chunk != 0;
     }
     if (mtp->response_pending) {
-        uint32_t size = 12 + 4 * mtp->response_param_count;
+        uint32_t size = 12u + 4u * mtp->response_param_count;
         for (uint32_t index = 0; index < size; index++) {
             bytes[index] = response_byte(mtp, index);
         }
@@ -604,7 +606,7 @@ bool mtp_session_next_in(MtpSession *mtp, uint8_t *bytes, uint32_t capacity, uin
 
 UsbReply mtp_session_setup(MtpSession *mtp, UsbSetup setup)
 {
-    static uint8_t device_status[4] = {4, 0, (uint8_t)MTP_OK, (uint8_t)(MTP_OK >> 8)};
+    static const uint8_t device_status[4] = {4, 0, (uint8_t)MTP_OK, (uint8_t)(MTP_OK >> 8)};
     if (setup.request_type == MTP_INTERFACE_IN && setup.request == MTP_REQUEST_GET_DEVICE_STATUS) {
         uint16_t length = setup.length < sizeof device_status ? setup.length : sizeof device_status;
         return (UsbReply){USB_REPLY_DATA, device_status, length, USB_ACTION_NONE, 0};

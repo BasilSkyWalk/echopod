@@ -4,6 +4,7 @@
 #include <stddef.h>
 
 #include "core/i18n.h"
+#include "core/resident.h"
 #include "diagnostics_rows.h"
 #include "diagnostics_values.h"
 #include "hal/power.h"
@@ -79,7 +80,8 @@ static const char *boot_hold_value(const void *context)
     return boot_hold_text;
 }
 
-static MenuItem value_item(StringId label, const char *(*value)(const void *context))
+ECHO_STARTUP_HELPER static MenuItem value_item(StringId label,
+                                               const char *(*value)(const void *context))
 {
     return (MenuItem){.label = i18n_text(label), .select = NULL, .context = NULL, .value = value};
 }

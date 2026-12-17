@@ -3,13 +3,15 @@
 #include <stddef.h>
 
 #include "core/i18n.h"
+#include "core/resident.h"
 #include "diagnostics_rows.h"
 
 enum {
     RELEASE_DIAGNOSTICS_COUNT = 17
 };
 
-static MenuItem value_item(StringId label, const char *(*value)(const void *context))
+ECHO_STARTUP_HELPER static MenuItem value_item(StringId label,
+                                               const char *(*value)(const void *context))
 {
     return (MenuItem){.label = i18n_text(label), .select = NULL, .context = NULL, .value = value};
 }

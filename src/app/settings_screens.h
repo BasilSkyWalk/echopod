@@ -29,8 +29,7 @@ enum {
     ABOUT_ITEM_COUNT = 5,
     SETTINGS_TOP_COUNT = 5 + SETTINGS_GROUP_COUNT,
     SETTINGS_GROUP_ROWS_MAX = 11,
-    HOME_MENU_ROWS = 7,
-    MUSIC_MENU_ROWS = 9
+    SETTINGS_LIST_ROWS_MAX = SETTINGS_MUSIC_MENU_ROWS
 };
 
 typedef struct SettingsContext {
@@ -69,32 +68,24 @@ typedef struct SettingsGroupLink {
     uint8_t group;
 } SettingsGroupLink;
 
-typedef struct SettingsHomeMenuEntry {
-    SettingsScreens *owner;
-    uint8_t index;
-    bool music_menu;
-} SettingsHomeMenuEntry;
-
 struct SettingsScreens {
     SettingsContext context;
     const Theme *theme;
     MenuScreen menu;
     MenuScreen group;
-    MenuScreen about;
-    MenuScreen home_menu;
-    MenuScreen music_menu;
-    ChoiceScreen choice;
     SettingsEntry entries[SETTINGS_CHOICE_COUNT];
     SettingsGroupLink links[SETTINGS_GROUP_COUNT];
     uint8_t selected[SETTINGS_GROUP_COUNT];
     uint8_t shown;
     MenuItem items[SETTINGS_TOP_COUNT];
     MenuItem rows[SETTINGS_GROUP_ROWS_MAX];
-    MenuItem about_items[ABOUT_ITEM_COUNT];
-    MenuItem home_menu_items[HOME_MENU_ROWS];
-    SettingsHomeMenuEntry home_menu_entries[HOME_MENU_ROWS];
-    MenuItem music_menu_items[MUSIC_MENU_ROWS];
-    SettingsHomeMenuEntry music_menu_entries[MUSIC_MENU_ROWS];
+    union {
+        ChoiceScreen choice;
+        struct {
+            MenuScreen list;
+            MenuItem list_items[SETTINGS_LIST_ROWS_MAX];
+        };
+    };
 };
 
 Screen *settings_screens_init(SettingsScreens *screens, SettingsContext context,

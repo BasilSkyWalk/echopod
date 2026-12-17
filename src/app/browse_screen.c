@@ -336,6 +336,24 @@ static bool is_loaded_track(const BrowseScreen *browse, int index)
            item.kind == BROWSE_ITEM_TRACK && item.index == status.track;
 }
 
+ScreenAction browse_play_all(BrowsePoolConfig *config, BrowseQuery source, bool shuffled)
+{
+    uint32_t count = browse_count(config->library, source);
+    if (count == 0) {
+        return screen_action_none();
+    }
+    uint32_t seed = hal_clock_microseconds();
+    PlayerListStart start = {.source = source,
+                             .position = shuffled ? seed % count : 0,
+                             .seed = seed,
+                             .in_order = !shuffled,
+                             .shuffled = shuffled};
+    if (!player_play_from(config->player, start)) {
+        return screen_action_none();
+    }
+    return screen_action_push(config->now_playing);
+}
+
 static ScreenAction start_from(BrowseScreen *browse, PlayerListStart start)
 {
     BrowsePoolConfig *config = &browse->pool->config;
@@ -370,18 +388,7 @@ static ScreenAction play_all(BrowseScreen *browse, bool shuffled)
     } else if (source.kind == BROWSE_FOLDER) {
         source = browse_folder_tracks(source);
     }
-    const Library *library = browse->pool->config.library;
-    uint32_t count = browse_count(library, source);
-    if (count == 0) {
-        return screen_action_none();
-    }
-    uint32_t seed = hal_clock_microseconds();
-    PlayerListStart start = {.source = source,
-                             .position = shuffled ? seed % count : 0,
-                             .seed = seed,
-                             .in_order = !shuffled,
-                             .shuffled = shuffled};
-    return start_from(browse, start);
+    return browse_play_all(&browse->pool->config, source, shuffled);
 }
 
 static bool opens_flow(const BrowseScreen *browse, BrowseItem item)

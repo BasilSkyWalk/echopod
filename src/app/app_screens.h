@@ -58,19 +58,6 @@ typedef struct BrowseEntry {
     bool present;
 } BrowseEntry;
 
-typedef struct HomeMenuVisibility {
-    const SettingsStore *settings;
-    Player *player;
-    uint8_t index;
-    bool available;
-    bool requires_track;
-} HomeMenuVisibility;
-
-typedef struct MusicMenuVisibility {
-    const SettingsStore *settings;
-    uint8_t index;
-} MusicMenuVisibility;
-
 typedef struct AppScreens {
     MenuScreen home;
     MenuScreen music;
@@ -91,11 +78,9 @@ typedef struct AppScreens {
     ClockOption clock;
     Core1AccelOption core1_accel;
     MenuItem home_items[HOME_ITEM_COUNT];
-    HomeMenuVisibility home_visibility[HOME_ITEM_COUNT];
     HomeArt home_art;
     MenuScene home_scene;
     MenuItem music_items[MUSIC_ITEM_COUNT];
-    MusicMenuVisibility music_visibility[MUSIC_ITEM_COUNT];
     MenuItem diagnostics_items[DIAGNOSTICS_ITEM_COUNT];
 } AppScreens;
 

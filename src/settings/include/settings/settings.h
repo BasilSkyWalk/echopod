@@ -202,7 +202,10 @@ typedef enum RockerMode {
 
 enum {
     ACCENT_COUNT = 8,
-    MENU_KEY_NEXT = 1
+    MENU_KEY_NEXT = 1,
+    SETTINGS_HOME_MENU_ROWS = 7,
+    SETTINGS_MUSIC_MENU_ROWS = 9,
+    SETTINGS_MENU_ROWS = SETTINGS_HOME_MENU_ROWS + SETTINGS_MUSIC_MENU_ROWS
 };
 
 enum {
@@ -253,5 +256,7 @@ uint32_t settings_auto_off_option_minutes(int option);
 uint32_t settings_auto_off_ms(const Settings *settings);
 uint16_t settings_option_count(SettingOption option);
 uint32_t settings_animation_ms(const uint8_t *options, uint32_t normal_ms);
+bool settings_menu_row_hidden(const uint8_t *options, int row);
+void settings_menu_row_toggle(uint8_t *options, int row);
 void settings_encode(const Settings *settings, uint8_t *bytes);
 bool settings_decode(const uint8_t *bytes, uint32_t length, Settings *settings);

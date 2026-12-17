@@ -97,3 +97,4 @@ void browse_pool_init(BrowsePool *pool, BrowsePoolConfig config);
 Screen *browse_pool_open(BrowsePool *pool, int level, BrowseQuery query);
 Screen *browse_pool_open_favorites(BrowsePool *pool, int level);
 Screen *browse_pool_open_shelf(BrowsePool *pool, int level, SpokenKind shelf);
+ScreenAction browse_play_all(BrowsePoolConfig *config, BrowseQuery source, bool shuffled);
