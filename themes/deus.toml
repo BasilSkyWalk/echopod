@@ -1,0 +1,125 @@
+name = "Deus"
+author = "Pedro Ferreira"
+description = "Theme inspired on calm colors of natural beauty"
+selection = "selection"
+
+[colors]
+background = "#2c323b"
+text = "#eaeaea"
+text_secondary = "#70c0ba"
+text_tertiary = "#83a598"
+selection_background = "#eaeaea"
+selection_top = "#eaeaea"
+selection_shine = "#eaeaea"
+selection_text = "#2c323b"
+header_background = "#242a32"
+header_top = "#242a32"
+header_text = "#e5c07b"
+divider = "#666666"
+scrollbar_thumb = "#73ba9f"
+danger = "#ec3e45"
+success = "#98c379"
+chevron = "#c678dd"
+
+[boxes.selection]
+fill = ["selection_top", "selection_background"]
+shine = "selection_shine"
+shine_height = 1
+ink = "selection_text"
+
+[boxes.selection_flat]
+fill = "selection_background"
+ink = "selection_text"
+
+[boxes.selection_outline]
+fill = "background"
+border = "selection_top"
+border_width = 1
+border_edges = "all"
+ink = "selection_top"
+inset = [6, 1]
+
+[boxes.header]
+fill = ["header_top", "header_background"]
+border = "divider"
+border_width = 1
+border_edges = ["bottom"]
+ink = "header_text"
+
+[boxes.toast]
+fill = "header_background"
+border = "divider"
+border_width = 1
+border_edges = "all"
+ink = "header_text"
+
+[boxes.section]
+fill = "header_background"
+border = "divider"
+border_width = 1
+border_edges = "all"
+ink = "header_text"
+
+[boxes.scrollbar_thumb]
+fill = "scrollbar_thumb"
+ink = "background"
+
+[boxes.progress_track]
+fill = "divider"
+ink = "background"
+
+[boxes.progress_fill]
+fill = "text"
+ink = "background"
+
+[boxes.progress_active]
+fill = "selection_background"
+ink = "background"
+
+[[accents]]
+name = "Deus"
+selection_background = "#eaeaea"
+selection_top = "#eaeaea"
+selection_shine = "#eaeaea"
+
+[[accents]]
+name = "Gold"
+selection_background = "#e5c07b"
+selection_top = "#e5c07b"
+selection_shine = "#e5c07b"
+
+[[accents]]
+name = "Green"
+selection_background = "#98c379"
+selection_top = "#98c379"
+selection_shine = "#98c379"
+
+[[accents]]
+name = "Cyan"
+selection_background = "#70c0ba"
+selection_top = "#70c0ba"
+selection_shine = "#70c0ba"
+
+[[accents]]
+name = "Sage"
+selection_background = "#83a598"
+selection_top = "#83a598"
+selection_shine = "#83a598"
+
+[[accents]]
+name = "Purple"
+selection_background = "#c678dd"
+selection_top = "#c678dd"
+selection_shine = "#c678dd"
+
+[[accents]]
+name = "Mint"
+selection_background = "#73ba9f"
+selection_top = "#73ba9f"
+selection_shine = "#73ba9f"
+
+[[accents]]
+name = "Aqua"
+selection_background = "#2bcec2"
+selection_top = "#2bcec2"
+selection_shine = "#2bcec2"
