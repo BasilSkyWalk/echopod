@@ -1,0 +1,264 @@
+name = "Media Player"
+author = "David VP"
+description = "old media player"
+selection = "selection"
+cover_flow = "dark"
+
+[spacing]
+row_height = 27
+padding = 12
+scrollbar_width = 4
+scrollbar_inset = 2
+detail_gap = 8
+
+[colors]
+background = "#081421"
+text = "#eff7ff"
+text_secondary = "#bdd7f7"
+text_tertiary = "#8cb2de"
+selection_background = "#185dad"
+selection_top = "#2986de"
+selection_shine = "#8ccbff"
+selection_text = "#ffffff"
+header_background = "#082042"
+header_top = "#184573"
+header_text = "#eff7ff"
+divider = "#21517b"
+scrollbar_thumb = "#2986de"
+danger = "#ff794a"
+success = "#39dbad"
+chevron = "#8ccbff"
+
+[boxes.selection]
+fill = ["selection_top", "selection_background"]
+shine = "selection_shine"
+shine_height = 1
+ink = "selection_text"
+inset = [4, 2]
+radius = 6
+
+[boxes.selection_flat]
+fill = "selection_background"
+ink = "selection_text"
+inset = [4, 2]
+radius = 6
+
+[boxes.selection_outline]
+fill = "background"
+border = "selection_top"
+border_width = 1
+border_edges = "all"
+ink = "selection_shine"
+inset = [6, 2]
+radius = 6
+
+[boxes.header]
+fill = ["header_top", "header_background"]
+border = "divider"
+border_width = 1
+border_edges = ["bottom"]
+ink = "header_text"
+
+[boxes.toast]
+fill = "header_background"
+border = "selection_top"
+border_width = 1
+border_edges = "all"
+ink = "header_text"
+inset = [6, 4]
+radius = 6
+
+[boxes.section]
+fill = "selection_background"
+ink = "selection_text"
+radius = 6
+
+[boxes.scrollbar_thumb]
+fill = "scrollbar_thumb"
+ink = "background"
+radius = 2
+
+[boxes.progress_track]
+fill = "divider"
+ink = "background"
+radius = 3
+
+[boxes.progress_fill]
+fill = "selection_top"
+ink = "background"
+radius = 3
+
+[boxes.progress_active]
+fill = "danger"
+ink = "background"
+radius = 3
+
+[wallpaper]
+palette = ["#081c31", "#081421"]
+rows = [
+    "111111111110111111111110111111111110111111111110",
+    "111111111101111111111101111111111101111111111101",
+    "111111111011111111111011111111111011111111111011",
+    "111111110111111111110111111111110111111111110111",
+    "111111101111111111101111111111101111111111101111",
+    "111111011111111111011111111111011111111111011111",
+    "111110111111111110111111111110111111111110111111",
+    "111101111111111101111111111101111111111101111111",
+    "111011111111111011111111111011111111111011111111",
+    "110111111111110111111111110111111111110111111111",
+    "101111111111101111111111101111111111101111111111",
+    "011111111111011111111111011111111111011111111111",
+    "111111111110111111111110111111111110111111111110",
+    "111111111101111111111101111111111101111111111101",
+    "111111111011111111111011111111111011111111111011",
+    "111111110111111111110111111111110111111111110111",
+    "111111101111111111101111111111101111111111101111",
+    "111111011111111111011111111111011111111111011111",
+    "111110111111111110111111111110111111111110111111",
+    "111101111111111101111111111101111111111101111111",
+    "111011111111111011111111111011111111111011111111",
+    "110111111111110111111111110111111111110111111111",
+    "101111111111101111111111101111111111101111111111",
+    "011111111111011111111111011111111111011111111111",
+    "111111111110111111111110111111111110111111111110",
+    "111111111101111111111101111111111101111111111101",
+    "111111111011111111111011111111111011111111111011",
+    "111111110111111111110111111111110111111111110111",
+    "111111101111111111101111111111101111111111101111",
+    "111111011111111111011111111111011111111111011111",
+    "111110111111111110111111111110111111111110111111",
+    "111101111111111101111111111101111111111101111111",
+    "111011111111111011111111111011111111111011111111",
+    "110111111111110111111111110111111111110111111111",
+    "101111111111101111111111101111111111101111111111",
+    "011111111111011111111111011111111111011111111111",
+    "111111111110111111111110111111111110111111111110",
+    "111111111101111111111101111111111101111111111101",
+    "111111111011111111111011111111111011111111111011",
+    "111111110111111111110111111111110111111111110111",
+    "111111101111111111101111111111101111111111101111",
+    "111111011111111111011111111111011111111111011111",
+    "111110111111111110111111111110111111111110111111",
+    "111101111111111101111111111101111111111101111111",
+    "111011111111111011111111111011111111111011111111",
+    "110111111111110111111111110111111111110111111111",
+    "101111111111101111111111101111111111101111111111",
+    "011111111111011111111111011111111111011111111111",
+]
+
+[now_playing_scene]
+script = '''
+const INK = #eaf4ff
+const SOFT = #b8d4f2
+const FAINT = #8ab0d8
+const BLUE = #2f86d8
+const CYAN = #4ac8e8
+const ORANGE = #f28c1a
+const GLASS = #10283f
+const GLASS_HI = #2a5a8a
+let icon_kind = badge == none && !playing ? pause : badge
+gradient(x, y, width, height, #14365e, #040a16)
+if width > height {
+    rounded(8, y + 6, 304, 96, 10, GLASS)
+    rect(18, y + 7, 284, 1, GLASS_HI)
+    cover(18, y + 14, 72)
+    outline(18, y + 14, 72, 72, GLASS_HI)
+    gradient(18, y + 88, 72, 10, #1c4476, GLASS)
+    line(song, title, 102, y + 14, 198, 24, left, INK)
+    line(artist, body, 102, y + 40, 198, 20, left, SOFT)
+    if present(lyric) {
+        line(lyric, body, 102, y + 62, 198, 20, left, INK)
+    } else {
+        line(album, body, 102, y + 62, 198, 20, left, FAINT)
+    }
+    repeat band from 0 to 24 {
+        let h = playing ? 2 + abs(sin((tick * 15 + band * 33) & 255)) / 18 : 1
+        rect(104 + band * 8, y + 96 - h, 6, h, band % 3 == 0 ? CYAN : BLUE)
+    }
+    bar(16, y + 108, 288, 5, #24507e, BLUE, ORANGE)
+    times(small, 16, y + 116, 288, 16, SOFT, SOFT)
+    icon(previous, 118, y + 122, 18, 16, INK)
+    ring(160 * 16 + 8, (y + 130) * 16 + 8, 224, 0, ORANGE)
+    ring(160 * 16 + 8, (y + 130) * 16 + 8, 224, 208, #ffc88a)
+    icon(icon_kind, 152, y + 122, 16, 16, #ffffff)
+    icon(next, 186, y + 122, 18, 16, INK)
+    if present(feedback) {
+        text(feedback, small, 216, y + 124, 88, 16, right, ORANGE)
+    } else {
+        text(stream, small, 216, y + 124, 88, 16, right, FAINT)
+    }
+    text(codec, small, 16, y + 124, 60, 16, left, FAINT)
+} else {
+    rounded(8, y + 6, 154, 196, 10, GLASS)
+    rect(16, y + 7, 138, 1, GLASS_HI)
+    cover(41, y + 16, 88)
+    outline(41, y + 16, 88, 88, GLASS_HI)
+    gradient(41, y + 106, 88, 10, #1c4476, GLASS)
+    line(song, title, 16, y + 122, 138, 24, center, INK)
+    line(artist, body, 16, y + 148, 138, 20, center, SOFT)
+    if present(lyric) {
+        line(lyric, small, 16, y + 170, 138, 16, center, INK)
+    } else {
+        line(album, small, 16, y + 170, 138, 16, center, FAINT)
+    }
+    repeat band from 0 to 18 {
+        let h = playing ? 2 + abs(sin((tick * 15 + band * 33) & 255)) / 18 : 1
+        rect(14 + band * 8, y + 198 - h, 6, h, band % 3 == 0 ? CYAN : BLUE)
+    }
+    bar(14, y + 210, 142, 5, #24507e, BLUE, ORANGE)
+    times(small, 14, y + 218, 142, 16, SOFT, SOFT)
+    icon(previous, 38, y + 240, 18, 16, INK)
+    ring(85 * 16 + 8, (y + 248) * 16 + 8, 224, 0, ORANGE)
+    ring(85 * 16 + 8, (y + 248) * 16 + 8, 224, 208, #ffc88a)
+    icon(icon_kind, 77, y + 240, 16, 16, #ffffff)
+    icon(next, 114, y + 240, 18, 16, INK)
+}
+'''
+
+[now_playing_scene.chrome]
+background = "#081421"
+text = "#eff7ff"
+text_secondary = "#bdd7f7"
+text_tertiary = "#8cb2de"
+selection_background = "#185dad"
+selection_top = "#2986de"
+selection_shine = "#8ccbff"
+selection_text = "#ffffff"
+header_background = "#082042"
+header_top = "#184573"
+header_text = "#eff7ff"
+divider = "#21517b"
+scrollbar_thumb = "#2986de"
+danger = "#ff794a"
+success = "#39dbad"
+chevron = "#8ccbff"
+
+[[accents]]
+name = "Azul cristal"
+selection_background = "#185dad"
+selection_top = "#2986de"
+selection_shine = "#8ccbff"
+
+[[accents]]
+name = "Naranja"
+selection_background = "#bd5d08"
+selection_top = "#ef8618"
+selection_shine = "#ffcb8c"
+
+[[accents]]
+name = "Verde"
+selection_background = "#187952"
+selection_top = "#29aa73"
+selection_shine = "#8cebc6"
+
+[[accents]]
+name = "Rosa"
+selection_background = "#ad385a"
+selection_top = "#ce597b"
+selection_shine = "#f7bace"
+
+[[accents]]
+name = "Grafito"
+selection_background = "#394142"
+selection_top = "#525963"
+selection_shine = "#ced3de"
