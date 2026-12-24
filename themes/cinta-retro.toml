@@ -1,0 +1,314 @@
+name = "Cinta Retro"
+author = "David VP"
+description = "retro cassette"
+selection = "selection"
+cover_flow = "dark"
+
+[spacing]
+row_height = 27
+padding = 12
+scrollbar_width = 4
+scrollbar_inset = 2
+detail_gap = 8
+
+[colors]
+background = "#101008"
+text = "#f7e7ce"
+text_secondary = "#ceba94"
+text_tertiary = "#a58a63"
+selection_background = "#b53418"
+selection_top = "#d64929"
+selection_shine = "#efa239"
+selection_text = "#fff7e7"
+header_background = "#211810"
+header_top = "#392c21"
+header_text = "#f7e7ce"
+divider = "#392c21"
+scrollbar_thumb = "#efa239"
+danger = "#ff6952"
+success = "#299ebd"
+chevron = "#efa239"
+
+[boxes.selection]
+fill = ["selection_top", "selection_background"]
+shine = "selection_shine"
+shine_height = 1
+ink = "selection_text"
+inset = [4, 2]
+radius = 7
+
+[boxes.selection_flat]
+fill = "selection_background"
+ink = "selection_text"
+inset = [4, 2]
+radius = 7
+
+[boxes.selection_outline]
+fill = "background"
+border = "selection_top"
+border_width = 1
+border_edges = "all"
+ink = "selection_top"
+inset = [6, 2]
+radius = 7
+
+[boxes.header]
+fill = ["header_top", "header_background"]
+border = "divider"
+border_width = 1
+border_edges = ["bottom"]
+ink = "header_text"
+
+[boxes.toast]
+fill = "header_background"
+border = "selection_shine"
+border_width = 1
+border_edges = "all"
+ink = "header_text"
+inset = [6, 4]
+radius = 6
+
+[boxes.section]
+fill = "selection_background"
+ink = "selection_text"
+radius = 6
+
+[boxes.scrollbar_thumb]
+fill = "scrollbar_thumb"
+ink = "background"
+radius = 2
+
+[boxes.progress_track]
+fill = "divider"
+ink = "background"
+radius = 3
+
+[boxes.progress_fill]
+fill = "selection_shine"
+ink = "background"
+radius = 3
+
+[boxes.progress_active]
+fill = "selection_top"
+ink = "background"
+radius = 3
+
+[wallpaper]
+palette = ["#292010", "#211810", "#101008"]
+rows = [
+    "222222222222222222222222222222222222222222222222",
+    "222222222222222222222222222222222222222222222222",
+    "222222222222222222222222222222222222222222222222",
+    "222222222222222222222222222222222222222222222222",
+    "222222222222222222222222222222222222222222222222",
+    "222222022222222222022222222222022222222222022222",
+    "222220002222222220002222222220002222222220002222",
+    "222222022222222222022222222222022222222222022222",
+    "222222222222222222222222222222222222222222222222",
+    "222222222222222222222222222222222222222222222222",
+    "222222222222222222222222222222222222222222222222",
+    "111111111111111111111111111111111111111111111111",
+    "222222222222222222222222222222222222222222222222",
+    "222222222222222222222222222222222222222222222222",
+    "222222222222222222222222222222222222222222222222",
+    "222222222222222222222222222222222222222222222222",
+    "222222222222222222222222222222222222222222222222",
+    "222222022222222222022222222222022222222222022222",
+    "222220002222222220002222222220002222222220002222",
+    "222222022222222222022222222222022222222222022222",
+    "222222222222222222222222222222222222222222222222",
+    "222222222222222222222222222222222222222222222222",
+    "222222222222222222222222222222222222222222222222",
+    "111111111111111111111111111111111111111111111111",
+    "222222222222222222222222222222222222222222222222",
+    "222222222222222222222222222222222222222222222222",
+    "222222222222222222222222222222222222222222222222",
+    "222222222222222222222222222222222222222222222222",
+    "222222222222222222222222222222222222222222222222",
+    "222222022222222222022222222222022222222222022222",
+    "222220002222222220002222222220002222222220002222",
+    "222222022222222222022222222222022222222222022222",
+    "222222222222222222222222222222222222222222222222",
+    "222222222222222222222222222222222222222222222222",
+    "222222222222222222222222222222222222222222222222",
+    "111111111111111111111111111111111111111111111111",
+    "222222222222222222222222222222222222222222222222",
+    "222222222222222222222222222222222222222222222222",
+    "222222222222222222222222222222222222222222222222",
+    "222222222222222222222222222222222222222222222222",
+    "222222222222222222222222222222222222222222222222",
+    "222222022222222222022222222222022222222222022222",
+    "222220002222222220002222222220002222222220002222",
+    "222222022222222222022222222222022222222222022222",
+    "222222222222222222222222222222222222222222222222",
+    "222222222222222222222222222222222222222222222222",
+    "222222222222222222222222222222222222222222222222",
+    "111111111111111111111111111111111111111111111111",
+]
+
+[now_playing_scene]
+script = '''
+const BG = #120e0a
+const SHELL = #3d434a
+const SHELL_HI = #6b7680
+const LABEL = #f3e6c8
+const INK = #2b2016
+const INK_SOFT = #6e5a40
+const RULE = #cbb98f
+const RED = #c84028
+const AMBER = #e8a13a
+const TEAL = #2a9db8
+const TAPE = #6e4526
+const DARK = #100d0b
+let icon_kind = badge == none && !playing ? pause : badge
+let turn = (0 - tick * 6) & 255
+gradient(x, y, width, height, #1d1610, BG)
+if width > height {
+    rounded(8, y + 3, 304, 140, 8, SHELL)
+    rect(16, y + 4, 288, 1, SHELL_HI)
+    ring(16 * 16 + 8, (y + 11) * 16 + 8, 56, 0, #9aa3ab)
+    rect(14, y + 11, 5, 1, DARK)
+    ring(304 * 16 + 8, (y + 11) * 16 + 8, 56, 0, #9aa3ab)
+    rect(302, y + 11, 5, 1, DARK)
+    ring(16 * 16 + 8, (y + 135) * 16 + 8, 56, 0, #9aa3ab)
+    rect(14, y + 135, 5, 1, DARK)
+    ring(304 * 16 + 8, (y + 135) * 16 + 8, 56, 0, #9aa3ab)
+    rect(302, y + 135, 5, 1, DARK)
+    rounded(20, y + 10, 280, 88, 4, LABEL)
+    rect(32, y + 36, 256, 1, RULE)
+    rect(20, y + 78, 280, 5, AMBER)
+    rect(20, y + 83, 280, 10, RED)
+    rect(20, y + 93, 280, 5, TEAL)
+    text("90", small, 28, y + 80, 40, 16, left, LABEL)
+    text(codec, small, 238, y + 80, 52, 16, right, LABEL)
+    line(song, title, 32, y + 13, 214, 22, left, INK)
+    text("A", title, 262, y + 13, 26, 22, center, RED)
+    if present(feedback) {
+        text(feedback, body, 32, y + 38, 256, 20, left, INK)
+    } else if present(lyric) {
+        line(lyric, body, 32, y + 38, 256, 20, left, INK)
+    } else {
+        line(artist, body, 32, y + 38, 256, 20, left, INK_SOFT)
+    }
+    rounded(62, y + 54, 196, 42, 6, #22262b)
+    rounded(65, y + 57, 190, 36, 5, DARK)
+    let played = progress(416 * 416 - 208 * 208)
+    let left_pack = isqrt(416 * 416 - played) & -16
+    let right_pack = isqrt(208 * 208 + played) & -16
+    clip(65, y + 57, 190, 36)
+    repeat reel from 0 to 2 {
+        let cx = reel == 0 ? 108 : 212
+        let cy = y + 75
+        ring(cx * 16 + 8, cy * 16 + 8, reel == 0 ? left_pack : right_pack, 0, TAPE)
+        ring(cx * 16 + 8, cy * 16 + 8, 176, 0, LABEL)
+        ring(cx * 16 + 8, cy * 16 + 8, 96, 0, DARK)
+        repeat tooth from 0 to 6 {
+            spoke(cx, cy, (turn + tooth * 43) & 255, 40, 4, 10, LABEL)
+        }
+    }
+    rect(108, y + 89, 104, 3, TAPE)
+    unclip()
+    icon(icon_kind, 151, y + 66, 18, 18, LABEL)
+    trapezoid(92, y + 106, 136, 34, 14, #565e66)
+    ring(128 * 16 + 8, (y + 120) * 16 + 8, 80, 0, DARK)
+    ring(192 * 16 + 8, (y + 120) * 16 + 8, 80, 0, DARK)
+    bar(36, y + 128, 248, 5, #2b2016, AMBER, LABEL)
+    times(small, 20, y + 108, 280, 16, LABEL, LABEL)
+} else {
+    rounded(8, y + 8, 154, 104, 8, SHELL)
+    rect(14, y + 9, 142, 1, SHELL_HI)
+    rounded(16, y + 14, 138, 68, 4, LABEL)
+    rect(16, y + 64, 138, 5, AMBER)
+    rect(16, y + 69, 138, 9, RED)
+    rect(16, y + 78, 138, 4, TEAL)
+    text("A", title, 22, y + 16, 20, 22, left, RED)
+    text(codec, small, 96, y + 20, 50, 16, right, INK_SOFT)
+    rounded(28, y + 36, 114, 38, 6, #22262b)
+    rounded(31, y + 39, 108, 32, 5, DARK)
+    let played = progress(352 * 352 - 176 * 176)
+    let left_pack = isqrt(352 * 352 - played) & -16
+    let right_pack = isqrt(176 * 176 + played) & -16
+    clip(31, y + 39, 108, 32)
+    repeat reel from 0 to 2 {
+        let cx = reel == 0 ? 58 : 112
+        let cy = y + 55
+        ring(cx * 16 + 8, cy * 16 + 8, reel == 0 ? left_pack : right_pack, 0, TAPE)
+        ring(cx * 16 + 8, cy * 16 + 8, 144, 0, LABEL)
+        ring(cx * 16 + 8, cy * 16 + 8, 80, 0, DARK)
+        repeat tooth from 0 to 6 {
+            spoke(cx, cy, (turn + tooth * 43) & 255, 32, 3, 8, LABEL)
+        }
+    }
+    rect(58, y + 67, 54, 3, TAPE)
+    unclip()
+    icon(icon_kind, 76, y + 46, 18, 18, LABEL)
+    trapezoid(42, y + 86, 86, 24, 10, #565e66)
+    bar(30, y + 98, 110, 4, #2b2016, AMBER, LABEL)
+    rounded(8, y + 122, 154, 140, 4, LABEL)
+    rect(8, y + 122, 154, 4, RED)
+    repeat rule from 0 to 4 {
+        rect(16, y + 152 + rule * 26, 138, 1, RULE)
+    }
+    line(song, title, 16, y + 130, 138, 22, center, INK)
+    line(artist, body, 16, y + 156, 138, 20, center, INK_SOFT)
+    if present(lyric) {
+        line(lyric, body, 16, y + 182, 138, 20, center, INK)
+    } else {
+        line(album, body, 16, y + 182, 138, 20, center, INK_SOFT)
+    }
+    if present(feedback) {
+        text(feedback, small, 16, y + 208, 138, 16, center, INK)
+    } else {
+        text(stream, small, 16, y + 208, 138, 16, center, INK_SOFT)
+    }
+    times(small, 16, y + 234, 138, 16, INK, INK)
+}
+'''
+
+[now_playing_scene.chrome]
+background = "#101008"
+text = "#f7e7ce"
+text_secondary = "#ceba94"
+text_tertiary = "#a58a63"
+selection_background = "#b53418"
+selection_top = "#d64929"
+selection_shine = "#efa239"
+selection_text = "#fff7e7"
+header_background = "#211810"
+header_top = "#392c21"
+header_text = "#f7e7ce"
+divider = "#392c21"
+scrollbar_thumb = "#efa239"
+danger = "#ff6952"
+success = "#299ebd"
+chevron = "#efa239"
+
+[[accents]]
+name = "Rojo cinta"
+selection_background = "#b53418"
+selection_top = "#d64929"
+selection_shine = "#efa239"
+
+[[accents]]
+name = "Oro retro"
+selection_background = "#9c6d08"
+selection_top = "#ce9208"
+selection_shine = "#ffe38c"
+
+[[accents]]
+name = "Azul cielo"
+selection_background = "#21718c"
+selection_top = "#319abd"
+selection_shine = "#9cdff7"
+
+[[accents]]
+name = "Cerezo"
+selection_background = "#ad385a"
+selection_top = "#ce597b"
+selection_shine = "#f7bace"
+
+[[accents]]
+name = "Grafito"
+selection_background = "#4a515a"
+selection_top = "#6b7584"
+selection_shine = "#ced3de"
