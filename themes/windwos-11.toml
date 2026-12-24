@@ -1,0 +1,525 @@
+name = "Windwos 11"
+author = "Alef - Brazil"
+description = "Tema baseado no windwos 11 para quem ainda gosta de modernidade"
+selection = "selection"
+
+[spacing]
+row_height = 26
+padding = 12
+
+[colors]
+background = "#1d6241"
+text = "#fff3f7"
+text_secondary = "#bbc8c0"
+text_tertiary = "#8eab9c"
+selection_background = "#c61873"
+selection_top = "#ff4d9c"
+selection_shine = "#ffcf73"
+selection_text = "#ffffff"
+header_background = "#2f6e50"
+header_top = "#41795e"
+header_text = "#fff3f7"
+divider = "#467c62"
+scrollbar_thumb = "#618e78"
+danger = "#ef9194"
+success = "#66bc92"
+chevron = "#83a393"
+
+[boxes.selection]
+fill = ["selection_top", "selection_background"]
+shine = "selection_shine"
+shine_height = 1
+ink = "selection_text"
+inset = [4, 2]
+radius = 5
+
+[boxes.selection_flat]
+fill = "selection_background"
+ink = "selection_text"
+inset = [4, 2]
+radius = 5
+
+[boxes.selection_outline]
+fill = "background"
+border = "selection_top"
+border_width = 1
+border_edges = "all"
+ink = "selection_top"
+inset = [4, 2]
+radius = 5
+
+[boxes.header]
+fill = ["header_top", "header_background"]
+border = "selection_top"
+border_width = 1
+border_edges = ["bottom"]
+ink = "header_text"
+
+[boxes.toast]
+fill = ["header_top", "header_background"]
+border = "selection_top"
+border_width = 1
+border_edges = "all"
+ink = "header_text"
+radius = 8
+
+[boxes.section]
+fill = "header_background"
+border = "scrollbar_thumb"
+border_width = 1
+border_edges = "all"
+ink = "header_text"
+radius = 8
+
+[boxes.scrollbar_thumb]
+fill = "scrollbar_thumb"
+ink = "background"
+radius = 2
+
+[boxes.progress_track]
+fill = "divider"
+ink = "background"
+radius = 2
+
+[boxes.progress_fill]
+fill = ["selection_shine", "selection_top"]
+ink = "background"
+radius = 2
+
+[boxes.progress_active]
+fill = "scrollbar_thumb"
+ink = "background"
+radius = 2
+
+[now_playing_scene]
+script = '''
+const NIGHT = #1a0a30
+const DUSK = #5a1a66
+const ROSE = #c23a7a
+const PEACH = #ff8a5b
+const HALO = #ff9f86
+const SUN_TOP = #ffd76a
+const SUN_MID = #ffb35c
+const SUN_LOW = #ff8a5e
+const SUN_DEEP = #ff6a6a
+const SEA_TOP = #3a1458
+const SEA_LOW = #0e0520
+const PALM = #12061e
+const NEON = #ff4f9e
+const TEAL = #27e0d0
+const TRACK = #3d1d5a
+const CREAM = #fff3e6
+const BLUSH = #ffd3e6
+const GLOW = #ffc58a
+const INK = #0a0410
+const ROUTE = #3a2550
+const DIM = #4a3a5a
+
+let wide = width > height
+let horizon = y + (wide ? 98 : 206)
+let sky = horizon - y
+gradient(x, y, width, sky / 2, NIGHT, DUSK)
+gradient(x, y + sky / 2, width, sky * 8 / 10 - sky / 2, DUSK, ROSE)
+gradient(x, y + sky * 8 / 10, width, sky - sky * 8 / 10, ROSE, PEACH)
+
+let r = wide ? 34 : 26
+let sx = x + (wide ? 272 : 85)
+let sy = horizon - r / 3
+ring(sx * 16 + 8, sy * 16 + 8, (r + 4) * 16, (r + 3) * 16, HALO)
+clip(sx - r, sy - r, 2 * r + 1, r * 3 / 5)
+ring(sx * 16 + 8, sy * 16 + 8, r * 16, 0, SUN_TOP)
+unclip()
+let cursor = sy - r + r * 3 / 5 + 1
+repeat band from 0 to 7 {
+    let tall_band = max(1, 5 - band * 2 / 3)
+    if cursor < horizon {
+        clip(sx - r, cursor, 2 * r + 1, min(tall_band, horizon - cursor))
+        ring(sx * 16 + 8, sy * 16 + 8, r * 16, 0, band < 2 ? SUN_MID : (band < 4 ? SUN_LOW : SUN_DEEP))
+        unclip()
+    }
+    cursor = cursor + tall_band + 1 + band / 2
+}
+
+gradient(x, horizon, width, y + height - horizon, SEA_TOP, SEA_LOW)
+rect(x, horizon, width, 1, PEACH)
+repeat glint from 0 to 4 {
+    let span = 2 * r * (4 - glint) / 5
+    rect(sx - span / 2, horizon + 3 + glint * (wide ? 4 : 3), span, 1, glint < 2 ? PEACH : ROSE)
+}
+
+if wide {
+    rounded(x + 232, horizon - 2, 100, 6, 3, PALM)
+} else {
+    rounded(x - 6, horizon - 2, 46, 6, 3, PALM)
+    rounded(x + 134, horizon - 2, 44, 6, 3, PALM)
+}
+repeat palm from 0 to 2 {
+    let bx = x + (wide ? (palm == 0 ? 300 : 246) : (palm == 0 ? 16 : 156))
+    let rise = wide ? (palm == 0 ? 72 : 48) : (palm == 0 ? 46 : 38)
+    let lean = wide ? (palm == 0 ? -16 : 9) : (palm == 0 ? 9 : -7)
+    repeat seg from 0 to rise {
+        let bend = lean * seg * seg / (rise * rise)
+        rect(bx + bend - 1, horizon - seg, seg < rise / 2 ? 3 : 2, 1, PALM)
+    }
+    let tx = bx + lean
+    let ty = horizon - rise
+    let piece = rise / 6 + 2
+    repeat frond from 0 to 8 {
+        let base = 20 + frond % 4 * 24
+        let a = frond < 4 ? base : 256 - base
+        let turn = frond < 4 ? 20 : -20
+        let fx = tx
+        let fy = ty
+        repeat part from 0 to 3 {
+            let angle = (a + turn * part) & 255
+            spoke(fx, fy, angle, 56 - part * 14, 0, piece + 1, PALM)
+            fx = fx + sin(angle) * piece / 255
+            fy = fy - cos(angle) * piece / 255
+        }
+    }
+    ring(tx * 16 + 8, ty * 16 + 24, 48, 0, PALM)
+}
+
+let rr = wide ? 38 : 42
+let rx = x + (wide ? 56 : 85)
+let ry = y + (wide ? 52 : 74)
+let lit = volume_shown ? volume_width(64) : progress(64)
+ring(rx * 16 + 8, ry * 16 + 8, (rr + 6) * 16, 0, INK)
+repeat mark from 0 to 64 {
+    spoke(rx, ry, mark * 4, 40, rr + 1, rr + 5, mark < lit ? (volume_shown ? TEAL : NEON) : ROUTE)
+}
+if has_cover {
+    round_cover(rx, ry, rr)
+} else {
+    ring(rx * 16 + 8, ry * 16 + 8, rr * 16, 0, ROSE)
+    ring(rx * 16 + 8, ry * 16 + 8, rr * 8, 0, SUN_TOP)
+    clip(rx - rr, ry + rr / 4, 2 * rr + 1, rr)
+    ring(rx * 16 + 8, ry * 16 + 8, rr * 16, 0, SEA_TOP)
+    unclip()
+}
+let blip = (lit * 4) & 255
+let bpx = rx + sin(blip) * (rr + 3) / 255
+let bpy = ry - cos(blip) * (rr + 3) / 255
+ring(bpx * 16 + 8, bpy * 16 + 8, 72, 0, INK)
+ring(bpx * 16 + 8, bpy * 16 + 8, 44, 0, CREAM)
+ring(rx * 16 + 8, (ry - rr - 3) * 16 + 8, 112, 0, INK)
+text("N", small, rx - 6, ry - rr - 11, 13, 15, center, CREAM)
+if wide {
+    rect(rx - rr, horizon + 3, 2 * rr, 1, NEON)
+    rect(rx - rr + 10, horizon + 7, 2 * rr - 20, 1, ROSE)
+    rect(rx - rr + 24, horizon + 11, 2 * rr - 48, 1, ROSE)
+}
+if badge != none {
+    ring(rx * 16 + 8, ry * 16 + 8, 16 * 16, 0, INK)
+    icon(badge, rx - 9, ry - 9, 18, 18, NEON)
+}
+
+let wanted = min(5, progress(6))
+let stx = x + (wide ? 246 : 55)
+let sty = y + 13
+repeat star from 0 to 5 {
+    let spx = stx + star * 15
+    let hot = star < wanted
+    repeat arm from 0 to 5 {
+        spoke(spx, sty, arm * 51, 80, 0, 8, INK)
+    }
+    repeat arm from 0 to 5 {
+        spoke(spx, sty, arm * 51, 40, 0, 6, hot ? CREAM : DIM)
+    }
+    ring(spx * 16 + 8, sty * 16 + 8, 52, 0, hot ? CREAM : DIM)
+}
+
+let tx = x + (wide ? 108 : 10)
+let tw = wide ? 124 : width - 20
+let along = wide ? left : center
+let ty = y + (wide ? 12 : 126)
+repeat edge from 0 to 4 {
+    let ox = edge == 0 ? -1 : (edge == 1 ? 1 : 0)
+    let oy = edge == 2 ? -1 : (edge == 3 ? 1 : 0)
+    line(song, title, tx + ox, ty + oy, tw, 22, along, INK)
+}
+line(song, title, tx, ty, tw, 22, along, CREAM)
+line(artist, body, tx + 1, ty + 24, tw, 20, along, INK)
+line(artist, body, tx, ty + 23, tw, 20, along, BLUSH)
+let ly = wide ? ty + 45 : y + 218
+if present(feedback) {
+    text(feedback, small, tx, ly, tw, 16, along, TEAL)
+} else if present(lyric) {
+    line(lyric, small, tx, ly, tw, 16, along, GLOW)
+} else {
+    line(album, small, tx, ly, tw, 16, along, GLOW)
+}
+format(small, tx, wide ? ty + 64 : y + 262, tw, 16, along, CREAM)
+
+let bx = x + 12
+let bw = width - 24
+let by = wide ? y + 124 : y + 240
+rounded(bx, by, bw, 4, 2, TRACK)
+let fill = volume_shown ? volume_width(bw) : progress(bw)
+if fill > 0 {
+    rounded(bx, by, max(4, fill), 4, 2, volume_shown || scrubbing ? TEAL : NEON)
+    ring((bx + fill) * 16, (by + 2) * 16, 56, 0, CREAM)
+}
+times(small, bx, by + 6, bw, 15, CREAM, BLUSH)
+if present(modes) {
+    text(modes, small, bx, by + 6, bw, 15, center, TEAL)
+}
+'''
+
+[home_scene]
+script = '''
+backdrop(x, y, width, height)
+if width > height {
+    let p0_0 = x + 192
+    let p0_1 = y + 8
+    let p0_2 = x + 176
+    if 1 {
+        let chosen_1 = selected()
+        let first_1 = max(0, chosen_1 / 2 - 1) * 2
+        repeat copy_1 from first_1 to min(items(), first_1 + 4) {
+            let cx_1 = x + (copy_1 - first_1) % 2 * 90
+            let cy_1 = y + (copy_1 - first_1) / 2 * 73
+            if copy_1 == chosen_1 {
+                rect(cx_1, cy_1, 86, 69, #fff3f7)
+            }
+            rect(cx_1 + 2, cy_1 + 2, 82, 65, #c61873)
+            item_icon(copy_1, cx_1 + 31, cy_1 + 15, 24, 24, #ffffff)
+            line(item(copy_1), small, cx_1 + 7, cy_1 + 46, 72, 16, left, #ffffff)
+        }
+    }
+    rect(p0_2, y, 144, 146, #08080a)
+    rect(p0_2, y, 1, 146, #467c62)
+    if has_cover {
+        cover(p0_0, p0_1, 112)
+        reflect(p0_0, p0_1, 112, 26)
+    } else {
+        rect(p0_0, p0_1, 112, 112, #08080a)
+    }
+    rect(p0_0, p0_1, 112, 138, #c61873)
+    ring((x + 248) * 16 + 8, (y + 73) * 16 + 8, 752, 0, #c61873)
+    lyrics(body, x + 70, y + 13, 180, 120, center, #fff3f7, #8eab9c)
+    if 1 {
+        let gx_1 = x + 146
+        let gy_1 = y + 59
+        ring((gx_1 + 14) * 16 + 8, (gy_1 + 14) * 16 + 8, 224, 0, #c61873)
+        icon(playing ? play : pause, gx_1 + 9, gy_1 + 9, 10, 10, #ffffff)
+    }
+} else {
+    let p0_0 = x + 19
+    let p0_1 = y + 9
+    if 1 {
+        let chosen_1 = selected()
+        let first_1 = max(0, chosen_1 / 2 - 1) * 2
+        repeat copy_1 from first_1 to min(items(), first_1 + 4) {
+            let cx_1 = x + (copy_1 - first_1) % 2 * 87
+            let cy_1 = y + (copy_1 - first_1) / 2 * 73
+            if copy_1 == chosen_1 {
+                rect(cx_1, cy_1, 83, 69, #fff3f7)
+            }
+            rect(cx_1 + 2, cy_1 + 2, 79, 65, #c61873)
+            item_icon(copy_1, cx_1 + 29, cy_1 + 15, 24, 24, #ffffff)
+            line(item(copy_1), small, cx_1 + 7, cy_1 + 46, 69, 16, left, #ffffff)
+        }
+    }
+    rect(x, y, 170, 172, #08080a)
+    rect(x, y, 170, 1, #467c62)
+    if has_cover {
+        cover(p0_0, p0_1, 132)
+        reflect(p0_0, p0_1, 132, 31)
+    } else {
+        rect(p0_0, p0_1, 132, 132, #08080a)
+    }
+    rect(p0_0, p0_1, 132, 163, #c61873)
+    ring((x + 85) * 16 + 8, (y + 86) * 16 + 8, 888, 0, #c61873)
+    lyrics(body, x, y + 15, 170, 142, center, #fff3f7, #8eab9c)
+    if 1 {
+        let gx_1 = x + 71
+        let gy_1 = y + 178
+        ring((gx_1 + 14) * 16 + 8, (gy_1 + 14) * 16 + 8, 224, 0, #c61873)
+        icon(playing ? play : pause, gx_1 + 9, gy_1 + 9, 10, 10, #ffffff)
+    }
+}
+'''
+design = "{\"version\":2,\"screen\":\"home\",\"elements\":[{\"id\":6,\"kind\":\"box\",\"name\":\"Background\",\"hidden\":false,\"at\":{\"wide\":{\"x\":0,\"y\":0,\"w\":320,\"h\":146},\"tall\":{\"x\":0,\"y\":0,\"w\":170,\"h\":280}},\"bind\":{},\"fill\":\"wallpaper\",\"color\":\"@header_background\",\"top\":\"@header_top\",\"bottom\":\"@header_background\",\"radius\":0,\"border\":0,\"borderColor\":\"@divider\",\"taper\":0,\"grid\":0,\"gridColor\":\"@background\",\"locked\":true},{\"id\":27,\"kind\":\"group\",\"name\":\"Menu tiles, sideways\",\"hidden\":false,\"at\":{\"wide\":{\"x\":0,\"y\":0,\"w\":176,\"h\":146},\"tall\":null},\"bind\":{},\"children\":[{\"id\":23,\"kind\":\"box\",\"name\":\"Highlight\",\"hidden\":false,\"at\":{\"wide\":{\"x\":0,\"y\":0,\"w\":86,\"h\":69},\"tall\":null},\"bind\":{\"show\":{\"when\":{\"on\":\"highlighted\"}}},\"fill\":\"solid\",\"color\":\"@text\",\"top\":\"@header_top\",\"bottom\":\"@header_background\",\"radius\":0,\"border\":0,\"borderColor\":\"@divider\",\"taper\":0,\"grid\":0,\"gridColor\":\"@background\"},{\"id\":24,\"kind\":\"box\",\"name\":\"Tile\",\"hidden\":false,\"at\":{\"wide\":{\"x\":2,\"y\":2,\"w\":82,\"h\":65},\"tall\":null},\"bind\":{},\"fill\":\"solid\",\"color\":\"@selection_background\",\"top\":\"@header_top\",\"bottom\":\"@header_background\",\"radius\":0,\"border\":0,\"borderColor\":\"@divider\",\"taper\":0,\"grid\":0,\"gridColor\":\"@background\"},{\"id\":25,\"kind\":\"symbol\",\"name\":\"Icon\",\"hidden\":false,\"at\":{\"wide\":{\"x\":31,\"y\":15,\"w\":24,\"h\":24},\"tall\":null},\"bind\":{},\"mark\":\"item\",\"color\":\"@selection_text\"},{\"id\":26,\"kind\":\"text\",\"name\":\"Name\",\"hidden\":false,\"at\":{\"wide\":{\"x\":7,\"y\":46,\"w\":72,\"h\":16},\"tall\":null},\"bind\":{},\"source\":\"item\",\"custom\":\"Hello\",\"size\":\"small\",\"align\":\"left\",\"color\":\"@selection_text\",\"scroll\":true}],\"clip\":false,\"repeat\":{\"count\":\"items\",\"columns\":2,\"rows\":2,\"dx\":90,\"dy\":73,\"turn\":0,\"start\":0,\"spin\":0}},{\"id\":32,\"kind\":\"group\",\"name\":\"Menu tiles, upright\",\"hidden\":false,\"at\":{\"wide\":null,\"tall\":{\"x\":0,\"y\":0,\"w\":170,\"h\":146}},\"bind\":{},\"children\":[{\"id\":28,\"kind\":\"box\",\"name\":\"Highlight\",\"hidden\":false,\"at\":{\"wide\":null,\"tall\":{\"x\":0,\"y\":0,\"w\":83,\"h\":69}},\"bind\":{\"show\":{\"when\":{\"on\":\"highlighted\"}}},\"fill\":\"solid\",\"color\":\"@text\",\"top\":\"@header_top\",\"bottom\":\"@header_background\",\"radius\":0,\"border\":0,\"borderColor\":\"@divider\",\"taper\":0,\"grid\":0,\"gridColor\":\"@background\"},{\"id\":29,\"kind\":\"box\",\"name\":\"Tile\",\"hidden\":false,\"at\":{\"wide\":null,\"tall\":{\"x\":2,\"y\":2,\"w\":79,\"h\":65}},\"bind\":{},\"fill\":\"solid\",\"color\":\"@selection_background\",\"top\":\"@header_top\",\"bottom\":\"@header_background\",\"radius\":0,\"border\":0,\"borderColor\":\"@divider\",\"taper\":0,\"grid\":0,\"gridColor\":\"@background\"},{\"id\":30,\"kind\":\"symbol\",\"name\":\"Icon\",\"hidden\":false,\"at\":{\"wide\":null,\"tall\":{\"x\":29,\"y\":15,\"w\":24,\"h\":24}},\"bind\":{},\"mark\":\"item\",\"color\":\"@selection_text\"},{\"id\":31,\"kind\":\"text\",\"name\":\"Name\",\"hidden\":false,\"at\":{\"wide\":null,\"tall\":{\"x\":7,\"y\":46,\"w\":69,\"h\":16}},\"bind\":{},\"source\":\"item\",\"custom\":\"Hello\",\"size\":\"small\",\"align\":\"left\",\"color\":\"@selection_text\",\"scroll\":true}],\"clip\":false,\"repeat\":{\"count\":\"items\",\"columns\":2,\"rows\":2,\"dx\":87,\"dy\":73,\"turn\":0,\"start\":0,\"spin\":0}},{\"id\":8,\"kind\":\"box\",\"name\":\"Art panel\",\"hidden\":false,\"at\":{\"wide\":{\"x\":176,\"y\":0,\"w\":144,\"h\":146},\"tall\":{\"x\":0,\"y\":0,\"w\":170,\"h\":172}},\"bind\":{},\"fill\":\"solid\",\"color\":\"#08080a\",\"top\":\"@header_top\",\"bottom\":\"@header_background\",\"radius\":0,\"border\":0,\"borderColor\":\"@divider\",\"taper\":0,\"grid\":0,\"gridColor\":\"@background\"},{\"id\":9,\"kind\":\"box\",\"name\":\"Divider\",\"hidden\":false,\"at\":{\"wide\":{\"x\":176,\"y\":0,\"w\":1,\"h\":146},\"tall\":{\"x\":0,\"y\":0,\"w\":170,\"h\":1}},\"bind\":{},\"fill\":\"solid\",\"color\":\"@divider\",\"top\":\"@header_top\",\"bottom\":\"@header_background\",\"radius\":0,\"border\":0,\"borderColor\":\"@divider\",\"taper\":0,\"grid\":0,\"gridColor\":\"@background\"},{\"id\":10,\"kind\":\"cover\",\"name\":\"\",\"hidden\":false,\"at\":{\"wide\":{\"x\":192,\"y\":8,\"w\":112,\"h\":138},\"tall\":{\"x\":19,\"y\":9,\"w\":132,\"h\":163}},\"bind\":{},\"shape\":\"square\",\"placeholder\":\"#08080a\",\"reflection\":true,\"corner\":0},{\"id\":11,\"kind\":\"box\",\"name\":\"\",\"hidden\":false,\"at\":{\"wide\":{\"x\":192,\"y\":8,\"w\":112,\"h\":138},\"tall\":{\"x\":19,\"y\":9,\"w\":132,\"h\":163}},\"bind\":{},\"fill\":\"solid\",\"color\":\"@selection_background\",\"top\":\"@header_top\",\"bottom\":\"@header_background\",\"radius\":0,\"border\":0,\"borderColor\":\"@divider\",\"taper\":0,\"grid\":0,\"gridColor\":\"@background\"},{\"id\":12,\"kind\":\"circle\",\"name\":\"\",\"hidden\":false,\"at\":{\"wide\":{\"x\":201,\"y\":24,\"w\":94,\"h\":98},\"tall\":{\"x\":30,\"y\":28,\"w\":111,\"h\":116}},\"bind\":{},\"color\":\"@selection_background\",\"thickness\":0},{\"id\":43,\"kind\":\"text\",\"name\":\"Lyrics\",\"hidden\":false,\"at\":{\"wide\":{\"x\":70,\"y\":13,\"w\":180,\"h\":120,\"align\":\"center\"},\"tall\":{\"x\":0,\"y\":15,\"w\":170,\"h\":142,\"align\":\"center\"}},\"bind\":{},\"source\":\"lyricpage\",\"custom\":\"Hello\",\"size\":\"medium\",\"align\":\"left\",\"color\":\"@text_tertiary\",\"scroll\":false,\"current\":\"@text\"},{\"id\":46,\"kind\":\"group\",\"name\":\"Play button\",\"hidden\":false,\"at\":{\"wide\":{\"x\":146,\"y\":59,\"w\":28,\"h\":28},\"tall\":{\"x\":71,\"y\":178,\"w\":28,\"h\":28}},\"bind\":{},\"children\":[{\"id\":44,\"kind\":\"circle\",\"name\":\"\",\"hidden\":false,\"at\":{\"wide\":{\"x\":0,\"y\":0,\"w\":28,\"h\":28},\"tall\":{\"x\":0,\"y\":0,\"w\":28,\"h\":28}},\"bind\":{},\"color\":\"@selection_background\",\"thickness\":0},{\"id\":45,\"kind\":\"symbol\",\"name\":\"\",\"hidden\":false,\"at\":{\"wide\":{\"x\":9,\"y\":9,\"w\":10,\"h\":10},\"tall\":{\"x\":9,\"y\":9,\"w\":10,\"h\":10}},\"bind\":{},\"mark\":\"playpause\",\"color\":\"@selection_text\"}],\"clip\":false,\"repeat\":null}],\"upright\":\"auto\"}"
+
+[[accents]]
+name = "Pink"
+selection_background = "#c61873"
+selection_top = "#ff4d9c"
+selection_shine = "#ffcf73"
+
+[[accents]]
+name = "Orange"
+selection_background = "#b53c10"
+selection_top = "#ef6129"
+selection_shine = "#ffd37b"
+
+[[accents]]
+name = "Teal"
+selection_background = "#086563"
+selection_top = "#10928c"
+selection_shine = "#8cfff7"
+
+[[accents]]
+name = "Purple"
+selection_background = "#6b20ce"
+selection_top = "#9c4dff"
+selection_shine = "#ff9ae7"
+
+[icons]
+home_music = [
+    "........................",
+    "..................354...",
+    "............358acfff8...",
+    "........4acfffffffff8...",
+    "........8fffffffffff8...",
+    "........8fffffffffff8...",
+    "........8ffffffca8af8...",
+    "........8fc853....8f8...",
+    "........8f8.......8f8...",
+    "........8f8.......8f8...",
+    "........8f8.......8f8...",
+    "........8f8.......8f8...",
+    "........8f8.......8f8...",
+    "........8f8...19ffdf8...",
+    "........8f8...cfffff8...",
+    "....19ffdf8..6ffffff8...",
+    "....cfffff8..8ffffff8...",
+    "...6ffffff8..6ffffff6...",
+    "...8ffffff8...cffffc....",
+    "...6ffffff6...19ff91....",
+    "....cffffc..............",
+    "....19ff91..............",
+    "........................",
+    "........................",
+]
+home_audiobooks = [
+    "........................",
+    "........................",
+    "........................",
+    "........................",
+    "........................",
+    "..da74............47ad..",
+    "..fffffb852..258bfffff..",
+    "..fffffffff..fffffffff..",
+    "..fffffffff..fffffffff..",
+    "..fffffffff..fffffffff..",
+    "..fffffffff..fffffffff..",
+    "..fffffffff..fffffffff..",
+    "..fffffffff..fffffffff..",
+    "..fffffffff..fffffffff..",
+    "..fffffffff..fffffffff..",
+    "..fffffffff..fffffffff..",
+    "..fffffffff..fffffffff..",
+    "..fffffffff..fffffffff..",
+    "..fffffffff..fffffffff..",
+    "..258bfffff..fffffb852..",
+    ".......47ad..da74.......",
+    "........................",
+    "........................",
+    "........................",
+]
+home_podcasts = [
+    "........................",
+    "........................",
+    "..........8ee8..........",
+    ".........8ffff8.........",
+    ".........effffe.........",
+    ".........ffffff.........",
+    ".........ffffff.........",
+    ".........ffffff.........",
+    ".........ffffff.........",
+    ".........ffffff.........",
+    ".........ffffff.........",
+    "....8f4..ffffff..4f8....",
+    "....5f8..cffffc..8f5....",
+    "....1fd..3effe3..df1....",
+    ".....9f8..2772..8f9.....",
+    ".....1ef8......8fe1.....",
+    "......3efd8448dfe3......",
+    ".......19ffffff91.......",
+    ".........15ff51.........",
+    "...........ff...........",
+    ".......1888ff8881.......",
+    ".......8ffffffff8.......",
+    ".......1888888881.......",
+    "........................",
+]
+home_settings = [
+    "........................",
+    ".........288882.........",
+    ".........4ffff4.........",
+    ".....69..4ffff4..96.....",
+    "....6ff9.6ffff6.9ff6....",
+    "...6ffffdffffffdffff6...",
+    "...9ffffffffffffffff9...",
+    "....9ffffffffffffff9....",
+    ".....dfffffbbfffffd.....",
+    ".2446ffffc2..2cffff6442.",
+    ".8fffffff2....2fffffff8.",
+    ".8ffffffb......bffffff8.",
+    ".8ffffffb......bffffff8.",
+    ".8fffffff2....2fffffff8.",
+    ".2446ffffc2..2cffff6442.",
+    ".....dfffffbbfffffd.....",
+    "....9ffffffffffffff9....",
+    "...9ffffffffffffffff9...",
+    "...6ffffdffffffdffff6...",
+    "....6ff9.6ffff6.9ff6....",
+    ".....69..4ffff4..96.....",
+    ".........4ffff4.........",
+    ".........288882.........",
+    "........................",
+]
+home_diagnostics = [
+    "........................",
+    "........................",
+    "........................",
+    "........................",
+    ".........3b3............",
+    ".........cfb............",
+    "........3fff1...........",
+    "........9fff5...........",
+    ".......1efff9...........",
+    ".......6ffcfd...........",
+    ".......cfc5ff3..........",
+    ".244446ff61ff7..2444442.",
+    "2effffffe1.bfb.2efffffe2",
+    "2effffff8..7ff17ffffffe2",
+    ".2444444...3ff5dfb44442.",
+    "............dfcff5......",
+    "............9fffe.......",
+    "............5fff8.......",
+    "............1fff2.......",
+    ".............bfc........",
+    ".............3b3........",
+    "........................",
+    "........................",
+    "........................",
+]
+home_now_playing = [
+    "........................",
+    ".........368863.........",
+    "......18dffffffd81......",
+    ".....4dffeb88beffd4.....",
+    "....6ffd6......6dff6....",
+    "...4ff91........19ff4...",
+    "..1df9............9fd1..",
+    "..8fd1...94.......1df8..",
+    "..df6....bfa1......6fd..",
+    ".3fe.....bffe7......ef3.",
+    ".6fb.....bffffc4....bf6.",
+    ".8f8.....bffffff91..8f8.",
+    ".8f8.....bffffff91..8f8.",
+    ".6fb.....bffffc4....bf6.",
+    ".3fe.....bffe7......ef3.",
+    "..df6....bfa1......6fd..",
+    "..8fd1...94.......1df8..",
+    "..1df9............9fd1..",
+    "...4ff91........19ff4...",
+    "....6ffd6......6dff6....",
+    ".....4dffeb88beffd4.....",
+    "......18dffffffd81......",
+    ".........368863.........",
+    "........................",
+]
