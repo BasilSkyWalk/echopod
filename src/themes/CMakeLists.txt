@@ -1,5 +1,5 @@
 set(ECHO_BUILTIN_THEMES dark light fjord dusk neon phosphor paper olive high_contrast
-    cassette vu turntable lcd)
+    cassette vu turntable lcd mesh)
 set(ECHO_BUILTIN_THEME_FILES "")
 set(builtin_arrays "")
 set(builtin_entries "")

@@ -118,6 +118,14 @@ class LanguageTest(unittest.TestCase):
         code, _ = compiled("repeat n from 0 to items() {\n    item_icon(n, n * 40, 0, 24, 24, #ffffff)\n}")
         self.assertIn("item_icon", [name for name, _ in decoded(code)])
 
+    def test_mesh_is_a_draw_op_with_one_fallback_colour(self):
+        self.assertEqual(1, OPS["mesh"]["count"])
+        self.assertEqual("DRAW", OPS["mesh"]["kind"])
+        code, _ = compiled("mesh(#000000)")
+        self.assertEqual([("mesh", [immediate(0)])], decoded(code)[:1])
+        with self.assertRaises(scene_compile.SceneError):
+            compiled("mesh()")
+
     def test_new_operations_leave_the_older_codes_alone(self):
         self.assertEqual(56, OPS["outline"]["code"])
         self.assertTrue(all(OPS[name]["code"] > OPS["outline"]["code"]

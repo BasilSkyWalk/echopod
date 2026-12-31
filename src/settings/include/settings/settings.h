@@ -150,6 +150,7 @@ enum {
     THEME_VU_METERS,
     THEME_TURNTABLE,
     THEME_LCD,
+    THEME_MESH,
     THEME_COUNT
 };
 
