@@ -38,7 +38,7 @@ If "Updating" flashes for under a second and FiiO's firmware comes back, the ins
 
 ## Your music
 
-- Put music on a microSD card formatted FAT32 or exFAT, in any folder layout.
+- Put music on a microSD card formatted FAT32 or exFAT, in any folder layout. The partition table must be in MBR format, not GPT.
 - EchoPod plays FLAC, ALAC (Apple Lossless `.m4a`), AAC (`.m4a`), Opus (`.opus`), Ogg Vorbis (`.ogg`), QOA (`.qoa`), MP3 and WAV, up to 192 kHz. HE-AAC plays without its high band, so it sounds duller than AAC-LC, and HE-AAC v2 plays in mono. It lists the other formats FiiO lists, and says when it can't play one.
 - Album covers come from art inside one of each album's first four tracks (Ogg and Opus pictures included), or from a `cover`, `folder`, `front` or `albumart` JPEG or PNG next to the tracks.
 - `.m3u` and `.m3u8` playlists anywhere on the card appear under Music → Playlists. A folder can go there too: hold ▶ on it under Music → Folders (or on its tile when Folders is a Cover Flow) and it appears at the top of Playlists. There it opens as one list of its songs, those in its folders at any depth included, like a playlist, with Shuffle all at the top. Hold ▶ on it again, in Playlists or under Folders, to take it out. A folder in Playlists has a ★ under Folders. It stays through a rescan as long as it keeps its name and its place on the card. Folders in Playlists and favorite albums share room for 256.
