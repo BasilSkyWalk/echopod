@@ -1,0 +1,575 @@
+# Fonts: I drew them, or they came with EchoPod
+name = "Capsule NV1"
+author = "NestiTrol"
+description = "Inspired in Deadpool & Wolverine Colors"
+selection = "selection"
+cover_flow = "dark"
+
+[spacing]
+row_height = 28
+padding = 10
+
+[colors]
+background = "#2d0101"
+text = "#ffffff"
+text_secondary = "#c0b3b3"
+text_tertiary = "#968080"
+selection_background = "#ef2525"
+selection_top = "#f14646"
+selection_shine = "#f57171"
+selection_text = "#000000"
+header_background = "#3e1515"
+header_top = "#ef2525"
+header_text = "#a8a2a2"
+divider = "#532f2f"
+scrollbar_thumb = "#6c4d4d"
+danger = "#e5484d"
+success = "#30a46c"
+chevron = "#8c7373"
+
+[boxes.selection]
+fill = "selection_background"
+ink = "selection_text"
+inset = [6, 2]
+radius = 16
+
+[boxes.selection_flat]
+fill = "selection_background"
+ink = "selection_text"
+
+[boxes.selection_outline]
+fill = "background"
+border = "selection_top"
+border_width = 1
+border_edges = "all"
+ink = "selection_top"
+inset = [6, 1]
+
+[boxes.header]
+fill = ["divider", "header_background"]
+ink = "header_text"
+inset = [6, 3]
+radius = 5
+opacity = 60
+
+[boxes.toast]
+fill = "header_background"
+border = "text"
+border_width = 1
+border_edges = "all"
+ink = "header_text"
+radius = 14
+
+[boxes.section]
+fill = "header_background"
+border = "text"
+border_width = 1
+border_edges = "all"
+ink = "header_text"
+radius = 16
+
+[boxes.scrollbar_thumb]
+fill = "scrollbar_thumb"
+ink = "background"
+radius = 2
+
+[boxes.progress_track]
+fill = "divider"
+ink = "background"
+
+[boxes.progress_fill]
+fill = "text"
+ink = "background"
+
+[boxes.progress_active]
+fill = "selection_shine"
+ink = "background"
+
+[fonts.title]
+ascent = 16
+descent = 2
+glyphs = [
+    { char = "0", left = 0, top = 14, advance = 12, rows = ["..ffffff..", "..ffffff..", "ff......ff", "ff......ff", "ff....ffff", "ff....ffff", "ff..ff..ff", "ff..ff..ff", "ffff....ff", "ffff....ff", "ff......ff", "ff......ff", "..ffffff..", "..ffffff.."] },
+    { char = "1", left = 2, top = 14, advance = 12, rows = ["..ff..", "..ff..", "ffff..", "ffff..", "..ff..", "..ff..", "..ff..", "..ff..", "..ff..", "..ff..", "..ff..", "..ff..", "ffffff", "ffffff"] },
+    { char = "2", left = 0, top = 14, advance = 12, rows = ["..ffffff..", "..ffffff..", "ff......ff", "ff......ff", "........ff", "........ff", "......ff..", "......ff..", "....ff....", "....ff....", "..ff......", "..ff......", "ffffffffff", "ffffffffff"] },
+    { char = "3", left = 0, top = 14, advance = 12, rows = ["ffffffffff", "ffffffffff", "......ff..", "......ff..", "....ff....", "....ff....", "......ff..", "......ff..", "........ff", "........ff", "ff......ff", "ff......ff", "..ffffff..", "..ffffff.."] },
+    { char = "4", left = 0, top = 14, advance = 12, rows = ["......ff..", "......ff..", "....ffff..", "....ffff..", "..ff..ff..", "..ff..ff..", "ff....ff..", "ff....ff..", "ffffffffff", "ffffffffff", "......ff..", "......ff..", "......ff..", "......ff.."] },
+    { char = "5", left = 0, top = 14, advance = 12, rows = ["ffffffffff", "ffffffffff", "ff........", "ff........", "ffffffff..", "ffffffff..", "........ff", "........ff", "........ff", "........ff", "ff......ff", "ff......ff", "..ffffff..", "..ffffff.."] },
+    { char = "6", left = 0, top = 14, advance = 12, rows = ["....ffff..", "....ffff..", "..ff......", "..ff......", "ff........", "ff........", "ffffffff..", "ffffffff..", "ff......ff", "ff......ff", "ff......ff", "ff......ff", "..ffffff..", "..ffffff.."] },
+    { char = "7", left = 0, top = 14, advance = 12, rows = ["ffffffffff", "ffffffffff", "........ff", "........ff", "......ff..", "......ff..", "....ff....", "....ff....", "..ff......", "..ff......", "..ff......", "..ff......", "..ff......", "..ff......"] },
+    { char = "8", left = 0, top = 14, advance = 12, rows = ["..ffffff..", "..ffffff..", "ff......ff", "ff......ff", "ff......ff", "ff......ff", "..ffffff..", "..ffffff..", "ff......ff", "ff......ff", "ff......ff", "ff......ff", "..ffffff..", "..ffffff.."] },
+    { char = "9", left = 0, top = 14, advance = 12, rows = ["..ffffff..", "..ffffff..", "ff......ff", "ff......ff", "ff......ff", "ff......ff", "..ffffffff", "..ffffffff", "........ff", "........ff", "......ff..", "......ff..", "..ffff....", "..ffff...."] },
+    { char = " ", left = 0, top = 14, advance = 12, rows = [] },
+    { char = "!", left = 4, top = 14, advance = 12, rows = ["ff", "ff", "ff", "ff", "ff", "ff", "ff", "ff", "ff", "ff", "..", "..", "ff", "ff"] },
+    { char = "\"", left = 2, top = 14, advance = 12, rows = ["ff..ff", "ff..ff", "ff..ff", "ff..ff"] },
+    { char = "#", left = 0, top = 14, advance = 12, rows = ["..ff..ff..", "..ff..ff..", "..ff..ff..", "..ff..ff..", "ffffffffff", "ffffffffff", "..ff..ff..", "..ff..ff..", "ffffffffff", "ffffffffff", "..ff..ff..", "..ff..ff..", "..ff..ff..", "..ff..ff.."] },
+    { char = "$", left = 0, top = 14, advance = 12, rows = ["....ff....", "....ff....", "..ffffffff", "..ffffffff", "ff..ff....", "ff..ff....", "..ffffff..", "..ffffff..", "....ff..ff", "....ff..ff", "ffffffff..", "ffffffff..", "....ff....", "....ff...."] },
+    { char = "%", left = 0, top = 14, advance = 12, rows = ["ffff......", "ffff......", "ffff....ff", "ffff....ff", "......ff..", "......ff..", "....ff....", "....ff....", "..ff......", "..ff......", "ff....ffff", "ff....ffff", "......ffff", "......ffff"] },
+    { char = "&", left = 0, top = 14, advance = 12, rows = ["..ffff....", "..ffff....", "ff....ff..", "ff....ff..", "ff..ff....", "ff..ff....", "..ff......", "..ff......", "ff..ff..ff", "ff..ff..ff", "ff....ff..", "ff....ff..", "..ffff..ff", "..ffff..ff"] },
+    { char = "'", left = 4, top = 14, advance = 12, rows = ["ff", "ff", "ff", "ff"] },
+    { char = "(", left = 2, top = 14, advance = 12, rows = ["....ff", "....ff", "..ff..", "..ff..", "ff....", "ff....", "ff....", "ff....", "ff....", "ff....", "..ff..", "..ff..", "....ff", "....ff"] },
+    { char = ")", left = 2, top = 14, advance = 12, rows = ["ff....", "ff....", "..ff..", "..ff..", "....ff", "....ff", "....ff", "....ff", "....ff", "....ff", "..ff..", "..ff..", "ff....", "ff...."] },
+    { char = "*", left = 0, top = 12, advance = 12, rows = ["....ff....", "....ff....", "ff..ff..ff", "ff..ff..ff", "..ffffff..", "..ffffff..", "ff..ff..ff", "ff..ff..ff", "....ff....", "....ff...."] },
+    { char = "+", left = 0, top = 12, advance = 12, rows = ["....ff....", "....ff....", "....ff....", "....ff....", "ffffffffff", "ffffffffff", "....ff....", "....ff....", "....ff....", "....ff...."] },
+    { char = ",", left = 2, top = 6, advance = 12, rows = ["..ffff", "..ffff", "..ff..", "..ff..", "ff....", "ff...."] },
+    { char = "-", left = 0, top = 8, advance = 12, rows = ["ffffffffff", "ffffffffff"] },
+    { char = ".", left = 2, top = 4, advance = 12, rows = ["ffff", "ffff", "ffff", "ffff"] },
+    { char = "/", left = 0, top = 12, advance = 12, rows = ["........ff", "........ff", "......ff..", "......ff..", "....ff....", "....ff....", "..ff......", "..ff......", "ff........", "ff........"] },
+    { char = ":", left = 2, top = 12, advance = 12, rows = ["ffff", "ffff", "ffff", "ffff", "....", "....", "ffff", "ffff", "ffff", "ffff"] },
+    { char = ";", left = 2, top = 12, advance = 12, rows = ["ffff", "ffff", "ffff", "ffff", "....", "....", "ffff", "ffff", "..ff", "..ff", "ff..", "ff.."] },
+    { char = "<", left = 0, top = 14, advance = 12, rows = ["......ff", "......ff", "....ff..", "....ff..", "..ff....", "..ff....", "ff......", "ff......", "..ff....", "..ff....", "....ff..", "....ff..", "......ff", "......ff"] },
+    { char = "=", left = 0, top = 10, advance = 12, rows = ["ffffffffff", "ffffffffff", "..........", "..........", "ffffffffff", "ffffffffff"] },
+    { char = ">", left = 2, top = 14, advance = 12, rows = ["ff......", "ff......", "..ff....", "..ff....", "....ff..", "....ff..", "......ff", "......ff", "....ff..", "....ff..", "..ff....", "..ff....", "ff......", "ff......"] },
+    { char = "?", left = 0, top = 14, advance = 12, rows = ["..ffffff..", "..ffffff..", "ff......ff", "ff......ff", "........ff", "........ff", "......ff..", "......ff..", "....ff....", "....ff....", "..........", "..........", "....ff....", "....ff...."] },
+    { char = "@", left = 0, top = 14, advance = 12, rows = ["..ffffff..", "..ffffff..", "ff......ff", "ff......ff", "........ff", "........ff", "..ffff..ff", "..ffff..ff", "ff..ff..ff", "ff..ff..ff", "ff..ff..ff", "ff..ff..ff", "..ffffff..", "..ffffff.."] },
+    { char = "A", left = 0, top = 14, advance = 12, rows = ["..ffffff..", "..ffffff..", "ff......ff", "ff......ff", "ff......ff", "ff......ff", "ffffffffff", "ffffffffff", "ff......ff", "ff......ff", "ff......ff", "ff......ff", "ff......ff", "ff......ff"] },
+    { char = "a", left = 0, top = 14, advance = 12, rows = ["..ffffff..", "..ffffff..", "ff......ff", "ff......ff", "ff......ff", "ff......ff", "ffffffffff", "ffffffffff", "ff......ff", "ff......ff", "ff......ff", "ff......ff", "ff......ff", "ff......ff"] },
+    { char = "B", left = 0, top = 14, advance = 12, rows = ["ffffffff..", "ffffffff..", "ff......ff", "ff......ff", "ff......ff", "ff......ff", "ffffffff..", "ffffffff..", "ff......ff", "ff......ff", "ff......ff", "ff......ff", "ffffffff..", "ffffffff.."] },
+    { char = "b", left = 0, top = 14, advance = 12, rows = ["ffffffff..", "ffffffff..", "ff......ff", "ff......ff", "ff......ff", "ff......ff", "ffffffff..", "ffffffff..", "ff......ff", "ff......ff", "ff......ff", "ff......ff", "ffffffff..", "ffffffff.."] },
+    { char = "C", left = 0, top = 14, advance = 12, rows = ["..ffffff..", "..ffffff..", "ff......ff", "ff......ff", "ff........", "ff........", "ff........", "ff........", "ff........", "ff........", "ff......ff", "ff......ff", "..ffffff..", "..ffffff.."] },
+    { char = "c", left = 0, top = 14, advance = 12, rows = ["..ffffff..", "..ffffff..", "ff......ff", "ff......ff", "ff........", "ff........", "ff........", "ff........", "ff........", "ff........", "ff......ff", "ff......ff", "..ffffff..", "..ffffff.."] },
+    { char = "D", left = 0, top = 14, advance = 12, rows = ["ffffff....", "ffffff....", "ff....ff..", "ff....ff..", "ff......ff", "ff......ff", "ff......ff", "ff......ff", "ff......ff", "ff......ff", "ff....ff..", "ff....ff..", "ffffff....", "ffffff...."] },
+    { char = "d", left = 0, top = 14, advance = 12, rows = ["ffffff....", "ffffff....", "ff....ff..", "ff....ff..", "ff......ff", "ff......ff", "ff......ff", "ff......ff", "ff......ff", "ff......ff", "ff....ff..", "ff....ff..", "ffffff....", "ffffff...."] },
+    { char = "E", left = 0, top = 14, advance = 12, rows = ["ffffffffff", "ffffffffff", "ff........", "ff........", "ff........", "ff........", "ffffffff..", "ffffffff..", "ff........", "ff........", "ff........", "ff........", "ffffffffff", "ffffffffff"] },
+    { char = "e", left = 0, top = 14, advance = 12, rows = ["ffffffffff", "ffffffffff", "ff........", "ff........", "ff........", "ff........", "ffffffff..", "ffffffff..", "ff........", "ff........", "ff........", "ff........", "ffffffffff", "ffffffffff"] },
+    { char = "F", left = 0, top = 14, advance = 12, rows = ["ffffffffff", "ffffffffff", "ff........", "ff........", "ff........", "ff........", "ffffffff..", "ffffffff..", "ff........", "ff........", "ff........", "ff........", "ff........", "ff........"] },
+    { char = "f", left = 0, top = 14, advance = 12, rows = ["ffffffffff", "ffffffffff", "ff........", "ff........", "ff........", "ff........", "ffffffff..", "ffffffff..", "ff........", "ff........", "ff........", "ff........", "ff........", "ff........"] },
+    { char = "G", left = 0, top = 14, advance = 12, rows = ["..ffffff..", "..ffffff..", "ff......ff", "ff......ff", "ff........", "ff........", "ff..ffffff", "ff..ffffff", "ff......ff", "ff......ff", "ff......ff", "ff......ff", "..ffffffff", "..ffffffff"] },
+    { char = "g", left = 0, top = 14, advance = 12, rows = ["..ffffff..", "..ffffff..", "ff......ff", "ff......ff", "ff........", "ff........", "ff..ffffff", "ff..ffffff", "ff......ff", "ff......ff", "ff......ff", "ff......ff", "..ffffffff", "..ffffffff"] },
+    { char = "H", left = 0, top = 14, advance = 12, rows = ["ff......ff", "ff......ff", "ff......ff", "ff......ff", "ff......ff", "ff......ff", "ffffffffff", "ffffffffff", "ff......ff", "ff......ff", "ff......ff", "ff......ff", "ff......ff", "ff......ff"] },
+    { char = "h", left = 0, top = 14, advance = 12, rows = ["ff......ff", "ff......ff", "ff......ff", "ff......ff", "ff......ff", "ff......ff", "ffffffffff", "ffffffffff", "ff......ff", "ff......ff", "ff......ff", "ff......ff", "ff......ff", "ff......ff"] },
+    { char = "I", left = 2, top = 14, advance = 12, rows = ["ffffff", "ffffff", "..ff..", "..ff..", "..ff..", "..ff..", "..ff..", "..ff..", "..ff..", "..ff..", "..ff..", "..ff..", "ffffff", "ffffff"] },
+    { char = "i", left = 2, top = 14, advance = 12, rows = ["ffffff", "ffffff", "..ff..", "..ff..", "..ff..", "..ff..", "..ff..", "..ff..", "..ff..", "..ff..", "..ff..", "..ff..", "ffffff", "ffffff"] },
+    { char = "J", left = 0, top = 14, advance = 12, rows = ["....ffffff", "....ffffff", "......ff..", "......ff..", "......ff..", "......ff..", "......ff..", "......ff..", "......ff..", "......ff..", "ff....ff..", "ff....ff..", "..ffff....", "..ffff...."] },
+    { char = "j", left = 0, top = 14, advance = 12, rows = ["....ffffff", "....ffffff", "......ff..", "......ff..", "......ff..", "......ff..", "......ff..", "......ff..", "......ff..", "......ff..", "ff....ff..", "ff....ff..", "..ffff....", "..ffff...."] },
+    { char = "K", left = 0, top = 14, advance = 12, rows = ["ff......ff", "ff......ff", "ff....ff..", "ff....ff..", "ff..ff....", "ff..ff....", "ffff......", "ffff......", "ff..ff....", "ff..ff....", "ff....ff..", "ff....ff..", "ff......ff", "ff......ff"] },
+    { char = "k", left = 0, top = 14, advance = 12, rows = ["ff......ff", "ff......ff", "ff....ff..", "ff....ff..", "ff..ff....", "ff..ff....", "ffff......", "ffff......", "ff..ff....", "ff..ff....", "ff....ff..", "ff....ff..", "ff......ff", "ff......ff"] },
+    { char = "L", left = 0, top = 14, advance = 12, rows = ["ff........", "ff........", "ff........", "ff........", "ff........", "ff........", "ff........", "ff........", "ff........", "ff........", "ff........", "ff........", "ffffffffff", "ffffffffff"] },
+    { char = "l", left = 0, top = 14, advance = 12, rows = ["ff........", "ff........", "ff........", "ff........", "ff........", "ff........", "ff........", "ff........", "ff........", "ff........", "ff........", "ff........", "ffffffffff", "ffffffffff"] },
+    { char = "M", left = 0, top = 14, advance = 12, rows = ["ff......ff", "ff......ff", "ffff..ffff", "ffff..ffff", "ff..ff..ff", "ff..ff..ff", "ff..ff..ff", "ff..ff..ff", "ff......ff", "ff......ff", "ff......ff", "ff......ff", "ff......ff", "ff......ff"] },
+    { char = "m", left = 0, top = 14, advance = 12, rows = ["ff......ff", "ff......ff", "ffff..ffff", "ffff..ffff", "ff..ff..ff", "ff..ff..ff", "ff..ff..ff", "ff..ff..ff", "ff......ff", "ff......ff", "ff......ff", "ff......ff", "ff......ff", "ff......ff"] },
+    { char = "N", left = 0, top = 14, advance = 12, rows = ["ff......ff", "ff......ff", "ff......ff", "ff......ff", "ffff....ff", "ffff....ff", "ff..ff..ff", "ff..ff..ff", "ff....ffff", "ff....ffff", "ff......ff", "ff......ff", "ff......ff", "ff......ff"] },
+    { char = "n", left = 0, top = 14, advance = 12, rows = ["ff......ff", "ff......ff", "ff......ff", "ff......ff", "ffff....ff", "ffff....ff", "ff..ff..ff", "ff..ff..ff", "ff....ffff", "ff....ffff", "ff......ff", "ff......ff", "ff......ff", "ff......ff"] },
+    { char = "O", left = 0, top = 14, advance = 12, rows = ["..ffffff..", "..ffffff..", "ff......ff", "ff......ff", "ff......ff", "ff......ff", "ff......ff", "ff......ff", "ff......ff", "ff......ff", "ff......ff", "ff......ff", "..ffffff..", "..ffffff.."] },
+    { char = "o", left = 0, top = 14, advance = 12, rows = ["..ffffff..", "..ffffff..", "ff......ff", "ff......ff", "ff......ff", "ff......ff", "ff......ff", "ff......ff", "ff......ff", "ff......ff", "ff......ff", "ff......ff", "..ffffff..", "..ffffff.."] },
+    { char = "P", left = 0, top = 14, advance = 12, rows = ["ffffffff..", "ffffffff..", "ff......ff", "ff......ff", "ff......ff", "ff......ff", "ffffffff..", "ffffffff..", "ff........", "ff........", "ff........", "ff........", "ff........", "ff........"] },
+    { char = "p", left = 0, top = 14, advance = 12, rows = ["ffffffff..", "ffffffff..", "ff......ff", "ff......ff", "ff......ff", "ff......ff", "ffffffff..", "ffffffff..", "ff........", "ff........", "ff........", "ff........", "ff........", "ff........"] },
+    { char = "Q", left = 0, top = 14, advance = 12, rows = ["..ffffff..", "..ffffff..", "ff......ff", "ff......ff", "ff......ff", "ff......ff", "ff......ff", "ff......ff", "ff..ff..ff", "ff..ff..ff", "ff....ff..", "ff....ff..", "..ffff..ff", "..ffff..ff"] },
+    { char = "q", left = 0, top = 14, advance = 12, rows = ["..ffffff..", "..ffffff..", "ff......ff", "ff......ff", "ff......ff", "ff......ff", "ff......ff", "ff......ff", "ff..ff..ff", "ff..ff..ff", "ff....ff..", "ff....ff..", "..ffff..ff", "..ffff..ff"] },
+    { char = "R", left = 0, top = 14, advance = 12, rows = ["ffffffff..", "ffffffff..", "ff......ff", "ff......ff", "ff......ff", "ff......ff", "ffffffff..", "ffffffff..", "ff..ff....", "ff..ff....", "ff....ff..", "ff....ff..", "ff......ff", "ff......ff"] },
+    { char = "r", left = 0, top = 14, advance = 12, rows = ["ffffffff..", "ffffffff..", "ff......ff", "ff......ff", "ff......ff", "ff......ff", "ffffffff..", "ffffffff..", "ff..ff....", "ff..ff....", "ff....ff..", "ff....ff..", "ff......ff", "ff......ff"] },
+    { char = "S", left = 0, top = 14, advance = 12, rows = ["..ffffffff", "..ffffffff", "ff........", "ff........", "ff........", "ff........", "..ffffff..", "..ffffff..", "........ff", "........ff", "........ff", "........ff", "ffffffff..", "ffffffff.."] },
+    { char = "s", left = 0, top = 14, advance = 12, rows = ["..ffffffff", "..ffffffff", "ff........", "ff........", "ff........", "ff........", "..ffffff..", "..ffffff..", "........ff", "........ff", "........ff", "........ff", "ffffffff..", "ffffffff.."] },
+    { char = "T", left = 0, top = 14, advance = 12, rows = ["ffffffffff", "ffffffffff", "....ff....", "....ff....", "....ff....", "....ff....", "....ff....", "....ff....", "....ff....", "....ff....", "....ff....", "....ff....", "....ff....", "....ff...."] },
+    { char = "t", left = 0, top = 14, advance = 12, rows = ["ffffffffff", "ffffffffff", "....ff....", "....ff....", "....ff....", "....ff....", "....ff....", "....ff....", "....ff....", "....ff....", "....ff....", "....ff....", "....ff....", "....ff...."] },
+    { char = "U", left = 0, top = 14, advance = 12, rows = ["ff......ff", "ff......ff", "ff......ff", "ff......ff", "ff......ff", "ff......ff", "ff......ff", "ff......ff", "ff......ff", "ff......ff", "ff......ff", "ff......ff", "..ffffff..", "..ffffff.."] },
+    { char = "u", left = 0, top = 14, advance = 12, rows = ["ff......ff", "ff......ff", "ff......ff", "ff......ff", "ff......ff", "ff......ff", "ff......ff", "ff......ff", "ff......ff", "ff......ff", "ff......ff", "ff......ff", "..ffffff..", "..ffffff.."] },
+    { char = "V", left = 0, top = 14, advance = 12, rows = ["ff......ff", "ff......ff", "ff......ff", "ff......ff", "ff......ff", "ff......ff", "ff......ff", "ff......ff", "ff......ff", "ff......ff", "..ff..ff..", "..ff..ff..", "....ff....", "....ff...."] },
+    { char = "v", left = 0, top = 14, advance = 12, rows = ["ff......ff", "ff......ff", "ff......ff", "ff......ff", "ff......ff", "ff......ff", "ff......ff", "ff......ff", "ff......ff", "ff......ff", "..ff..ff..", "..ff..ff..", "....ff....", "....ff...."] },
+    { char = "W", left = 0, top = 14, advance = 12, rows = ["ff......ff", "ff......ff", "ff......ff", "ff......ff", "ff......ff", "ff......ff", "ff..ff..ff", "ff..ff..ff", "ff..ff..ff", "ff..ff..ff", "ff..ff..ff", "ff..ff..ff", "..ff..ff..", "..ff..ff.."] },
+    { char = "w", left = 0, top = 14, advance = 12, rows = ["ff......ff", "ff......ff", "ff......ff", "ff......ff", "ff......ff", "ff......ff", "ff..ff..ff", "ff..ff..ff", "ff..ff..ff", "ff..ff..ff", "ff..ff..ff", "ff..ff..ff", "..ff..ff..", "..ff..ff.."] },
+    { char = "X", left = 0, top = 14, advance = 12, rows = ["ff......ff", "ff......ff", "ff......ff", "ff......ff", "..ff..ff..", "..ff..ff..", "....ff....", "....ff....", "..ff..ff..", "..ff..ff..", "ff......ff", "ff......ff", "ff......ff", "ff......ff"] },
+    { char = "x", left = 0, top = 14, advance = 12, rows = ["ff......ff", "ff......ff", "ff......ff", "ff......ff", "..ff..ff..", "..ff..ff..", "....ff....", "....ff....", "..ff..ff..", "..ff..ff..", "ff......ff", "ff......ff", "ff......ff", "ff......ff"] },
+    { char = "Y", left = 0, top = 14, advance = 12, rows = ["ff......ff", "ff......ff", "ff......ff", "ff......ff", "..ff..ff..", "..ff..ff..", "....ff....", "....ff....", "....ff....", "....ff....", "....ff....", "....ff....", "....ff....", "....ff...."] },
+    { char = "y", left = 0, top = 14, advance = 12, rows = ["ff......ff", "ff......ff", "ff......ff", "ff......ff", "..ff..ff..", "..ff..ff..", "....ff....", "....ff....", "....ff....", "....ff....", "....ff....", "....ff....", "....ff....", "....ff...."] },
+    { char = "Z", left = 0, top = 14, advance = 12, rows = ["ffffffffff", "ffffffffff", "........ff", "........ff", "......ff..", "......ff..", "....ff....", "....ff....", "..ff......", "..ff......", "ff........", "ff........", "ffffffffff", "ffffffffff"] },
+    { char = "z", left = 0, top = 14, advance = 12, rows = ["ffffffffff", "ffffffffff", "........ff", "........ff", "......ff..", "......ff..", "....ff....", "....ff....", "..ff......", "..ff......", "ff........", "ff........", "ffffffffff", "ffffffffff"] },
+    { char = "[", left = 2, top = 14, advance = 12, rows = ["ffffff", "ffffff", "ff....", "ff....", "ff....", "ff....", "ff....", "ff....", "ff....", "ff....", "ff....", "ff....", "ffffff", "ffffff"] },
+    { char = "\\", left = 0, top = 12, advance = 12, rows = ["ff........", "ff........", "..ff......", "..ff......", "....ff....", "....ff....", "......ff..", "......ff..", "........ff", "........ff"] },
+    { char = "]", left = 2, top = 14, advance = 12, rows = ["ffffff", "ffffff", "....ff", "....ff", "....ff", "....ff", "....ff", "....ff", "....ff", "....ff", "....ff", "....ff", "ffffff", "ffffff"] },
+    { char = "^", left = 0, top = 14, advance = 12, rows = ["....ff....", "....ff....", "..ff..ff..", "..ff..ff..", "ff......ff", "ff......ff"] },
+    { char = "_", left = 0, top = 2, advance = 12, rows = ["ffffffffff", "ffffffffff"] },
+    { char = "`", left = 2, top = 14, advance = 12, rows = ["ff..", "ff..", "..ff", "..ff"] },
+    { char = "{", left = 2, top = 14, advance = 12, rows = ["....ff", "....ff", "..ff..", "..ff..", "..ff..", "..ff..", "ff....", "ff....", "..ff..", "..ff..", "..ff..", "..ff..", "....ff", "....ff"] },
+    { char = "|", left = 4, top = 14, advance = 12, rows = ["ff", "ff", "ff", "ff", "ff", "ff", "ff", "ff", "ff", "ff", "ff", "ff", "ff", "ff"] },
+    { char = "}", left = 2, top = 14, advance = 12, rows = ["ff....", "ff....", "..ff..", "..ff..", "..ff..", "..ff..", "....ff", "....ff", "..ff..", "..ff..", "..ff..", "..ff..", "ff....", "ff...."] },
+    { char = "~", left = 0, top = 10, advance = 12, rows = ["..ff......", "..ff......", "ff..ff..ff", "ff..ff..ff", "......ff..", "......ff.."] },
+    { char = "–", left = 0, top = 8, advance = 12, rows = ["ffffffffff", "ffffffffff"] },
+    { char = "—", left = 0, top = 8, advance = 12, rows = ["ffffffffff", "ffffffffff"] },
+    { char = "‘", left = 4, top = 14, advance = 12, rows = ["ff", "ff", "ff", "ff"] },
+    { char = "’", left = 4, top = 14, advance = 12, rows = ["ff", "ff", "ff", "ff"] },
+    { char = "“", left = 2, top = 14, advance = 12, rows = ["ff..ff", "ff..ff", "ff..ff", "ff..ff"] },
+    { char = "”", left = 2, top = 14, advance = 12, rows = ["ff..ff", "ff..ff", "ff..ff", "ff..ff"] },
+    { char = "•", left = 2, top = 10, advance = 12, rows = ["ffffff", "ffffff", "ffffff", "ffffff", "ffffff", "ffffff"] },
+    { char = "…", left = 0, top = 2, advance = 12, rows = ["ff..ff..ff", "ff..ff..ff"] },
+    { char = "€", left = 0, top = 14, advance = 12, rows = ["....ffffff", "....ffffff", "..ff......", "..ff......", "ffffffff..", "ffffffff..", "..ff......", "..ff......", "ffffffff..", "ffffffff..", "..ff......", "..ff......", "....ffffff", "....ffffff"] },
+    { char = "™", left = 0, top = 14, advance = 12, rows = ["ffffffffff", "ffffffffff", "....ff....", "....ff....", "....ff....", "....ff....", "..........", "..........", "ff......ff", "ff......ff", "ffff..ffff", "ffff..ffff", "ff..ff..ff", "ff..ff..ff"] },
+    { char = "›", left = 2, top = 12, advance = 12, rows = ["ff....", "ff....", "..ff..", "..ff..", "....ff", "....ff", "..ff..", "..ff..", "ff....", "ff...."] },
+    { char = "★", left = 0, top = 14, advance = 12, rows = ["....ff....", "....ff....", "....ff....", "....ff....", "ffffffffff", "ffffffffff", "..ffffff..", "..ffffff..", "..ffffff..", "..ffffff..", "ff......ff", "ff......ff"] },
+    { char = "✓", left = 0, top = 12, advance = 12, rows = ["........ff", "........ff", "......ff..", "......ff..", "ff..ff....", "ff..ff....", "..ff......", "..ff......"] },
+]
+
+[fonts.body]
+ascent = 9
+descent = 2
+glyphs = [
+    { char = "0", left = 0, top = 7, advance = 6, rows = [".fff.", "f...f", "f..ff", "f.f.f", "ff..f", "f...f", ".fff."] },
+    { char = "1", left = 1, top = 7, advance = 6, rows = [".f.", "ff.", ".f.", ".f.", ".f.", ".f.", "fff"] },
+    { char = "2", left = 0, top = 7, advance = 6, rows = [".fff.", "f...f", "....f", "...f.", "..f..", ".f...", "fffff"] },
+    { char = "3", left = 0, top = 7, advance = 6, rows = ["fffff", "...f.", "..f..", "...f.", "....f", "f...f", ".fff."] },
+    { char = "4", left = 0, top = 7, advance = 6, rows = ["...f.", "..ff.", ".f.f.", "f..f.", "fffff", "...f.", "...f."] },
+    { char = "5", left = 0, top = 7, advance = 6, rows = ["fffff", "f....", "ffff.", "....f", "....f", "f...f", ".fff."] },
+    { char = "6", left = 0, top = 7, advance = 6, rows = ["..ff.", ".f...", "f....", "ffff.", "f...f", "f...f", ".fff."] },
+    { char = "7", left = 0, top = 7, advance = 6, rows = ["fffff", "....f", "...f.", "..f..", ".f...", ".f...", ".f..."] },
+    { char = "8", left = 0, top = 7, advance = 6, rows = [".fff.", "f...f", "f...f", ".fff.", "f...f", "f...f", ".fff."] },
+    { char = "9", left = 0, top = 7, advance = 6, rows = [".fff.", "f...f", "f...f", ".ffff", "....f", "...f.", ".ff.."] },
+    { char = " ", left = 0, top = 7, advance = 6, rows = [] },
+    { char = "!", left = 2, top = 7, advance = 6, rows = ["f", "f", "f", "f", "f", ".", "f"] },
+    { char = "\"", left = 1, top = 7, advance = 6, rows = ["f.f", "f.f"] },
+    { char = "#", left = 0, top = 7, advance = 6, rows = [".f.f.", ".f.f.", "fffff", ".f.f.", "fffff", ".f.f.", ".f.f."] },
+    { char = "$", left = 0, top = 7, advance = 6, rows = ["..f..", ".ffff", "f.f..", ".fff.", "..f.f", "ffff.", "..f.."] },
+    { char = "%", left = 0, top = 7, advance = 6, rows = ["ff...", "ff..f", "...f.", "..f..", ".f...", "f..ff", "...ff"] },
+    { char = "&", left = 0, top = 7, advance = 6, rows = [".ff..", "f..f.", "f.f..", ".f...", "f.f.f", "f..f.", ".ff.f"] },
+    { char = "'", left = 2, top = 7, advance = 6, rows = ["f", "f"] },
+    { char = "(", left = 1, top = 7, advance = 6, rows = ["..f", ".f.", "f..", "f..", "f..", ".f.", "..f"] },
+    { char = ")", left = 1, top = 7, advance = 6, rows = ["f..", ".f.", "..f", "..f", "..f", ".f.", "f.."] },
+    { char = "*", left = 0, top = 6, advance = 6, rows = ["..f..", "f.f.f", ".fff.", "f.f.f", "..f.."] },
+    { char = "+", left = 0, top = 6, advance = 6, rows = ["..f..", "..f..", "fffff", "..f..", "..f.."] },
+    { char = ",", left = 1, top = 3, advance = 6, rows = [".ff", ".f.", "f.."] },
+    { char = "-", left = 0, top = 4, advance = 6, rows = ["fffff"] },
+    { char = ".", left = 1, top = 2, advance = 6, rows = ["ff", "ff"] },
+    { char = "/", left = 0, top = 6, advance = 6, rows = ["....f", "...f.", "..f..", ".f...", "f...."] },
+    { char = ":", left = 1, top = 6, advance = 6, rows = ["ff", "ff", "..", "ff", "ff"] },
+    { char = ";", left = 1, top = 6, advance = 6, rows = ["ff", "ff", "..", "ff", ".f", "f."] },
+    { char = "<", left = 0, top = 7, advance = 6, rows = ["...f", "..f.", ".f..", "f...", ".f..", "..f.", "...f"] },
+    { char = "=", left = 0, top = 5, advance = 6, rows = ["fffff", ".....", "fffff"] },
+    { char = ">", left = 1, top = 7, advance = 6, rows = ["f...", ".f..", "..f.", "...f", "..f.", ".f..", "f..."] },
+    { char = "?", left = 0, top = 7, advance = 6, rows = [".fff.", "f...f", "....f", "...f.", "..f..", ".....", "..f.."] },
+    { char = "@", left = 0, top = 7, advance = 6, rows = [".fff.", "f...f", "....f", ".ff.f", "f.f.f", "f.f.f", ".fff."] },
+    { char = "A", left = 0, top = 7, advance = 6, rows = [".fff.", "f...f", "f...f", "fffff", "f...f", "f...f", "f...f"] },
+    { char = "a", left = 0, top = 7, advance = 6, rows = [".fff.", "f...f", "f...f", "fffff", "f...f", "f...f", "f...f"] },
+    { char = "B", left = 0, top = 7, advance = 6, rows = ["ffff.", "f...f", "f...f", "ffff.", "f...f", "f...f", "ffff."] },
+    { char = "b", left = 0, top = 7, advance = 6, rows = ["ffff.", "f...f", "f...f", "ffff.", "f...f", "f...f", "ffff."] },
+    { char = "C", left = 0, top = 7, advance = 6, rows = [".fff.", "f...f", "f....", "f....", "f....", "f...f", ".fff."] },
+    { char = "c", left = 0, top = 7, advance = 6, rows = [".fff.", "f...f", "f....", "f....", "f....", "f...f", ".fff."] },
+    { char = "D", left = 0, top = 7, advance = 6, rows = ["fff..", "f..f.", "f...f", "f...f", "f...f", "f..f.", "fff.."] },
+    { char = "d", left = 0, top = 7, advance = 6, rows = ["fff..", "f..f.", "f...f", "f...f", "f...f", "f..f.", "fff.."] },
+    { char = "E", left = 0, top = 7, advance = 6, rows = ["fffff", "f....", "f....", "ffff.", "f....", "f....", "fffff"] },
+    { char = "e", left = 0, top = 7, advance = 6, rows = ["fffff", "f....", "f....", "ffff.", "f....", "f....", "fffff"] },
+    { char = "F", left = 0, top = 7, advance = 6, rows = ["fffff", "f....", "f....", "ffff.", "f....", "f....", "f...."] },
+    { char = "f", left = 0, top = 7, advance = 6, rows = ["fffff", "f....", "f....", "ffff.", "f....", "f....", "f...."] },
+    { char = "G", left = 0, top = 7, advance = 6, rows = [".fff.", "f...f", "f....", "f.fff", "f...f", "f...f", ".ffff"] },
+    { char = "g", left = 0, top = 7, advance = 6, rows = [".fff.", "f...f", "f....", "f.fff", "f...f", "f...f", ".ffff"] },
+    { char = "H", left = 0, top = 7, advance = 6, rows = ["f...f", "f...f", "f...f", "fffff", "f...f", "f...f", "f...f"] },
+    { char = "h", left = 0, top = 7, advance = 6, rows = ["f...f", "f...f", "f...f", "fffff", "f...f", "f...f", "f...f"] },
+    { char = "I", left = 1, top = 7, advance = 6, rows = ["fff", ".f.", ".f.", ".f.", ".f.", ".f.", "fff"] },
+    { char = "i", left = 1, top = 7, advance = 6, rows = ["fff", ".f.", ".f.", ".f.", ".f.", ".f.", "fff"] },
+    { char = "J", left = 0, top = 7, advance = 6, rows = ["..fff", "...f.", "...f.", "...f.", "...f.", "f..f.", ".ff.."] },
+    { char = "j", left = 0, top = 7, advance = 6, rows = ["..fff", "...f.", "...f.", "...f.", "...f.", "f..f.", ".ff.."] },
+    { char = "K", left = 0, top = 7, advance = 6, rows = ["f...f", "f..f.", "f.f..", "ff...", "f.f..", "f..f.", "f...f"] },
+    { char = "k", left = 0, top = 7, advance = 6, rows = ["f...f", "f..f.", "f.f..", "ff...", "f.f..", "f..f.", "f...f"] },
+    { char = "L", left = 0, top = 7, advance = 6, rows = ["f....", "f....", "f....", "f....", "f....", "f....", "fffff"] },
+    { char = "l", left = 0, top = 7, advance = 6, rows = ["f....", "f....", "f....", "f....", "f....", "f....", "fffff"] },
+    { char = "M", left = 0, top = 7, advance = 6, rows = ["f...f", "ff.ff", "f.f.f", "f.f.f", "f...f", "f...f", "f...f"] },
+    { char = "m", left = 0, top = 7, advance = 6, rows = ["f...f", "ff.ff", "f.f.f", "f.f.f", "f...f", "f...f", "f...f"] },
+    { char = "N", left = 0, top = 7, advance = 6, rows = ["f...f", "f...f", "ff..f", "f.f.f", "f..ff", "f...f", "f...f"] },
+    { char = "n", left = 0, top = 7, advance = 6, rows = ["f...f", "f...f", "ff..f", "f.f.f", "f..ff", "f...f", "f...f"] },
+    { char = "O", left = 0, top = 7, advance = 6, rows = [".fff.", "f...f", "f...f", "f...f", "f...f", "f...f", ".fff."] },
+    { char = "o", left = 0, top = 7, advance = 6, rows = [".fff.", "f...f", "f...f", "f...f", "f...f", "f...f", ".fff."] },
+    { char = "P", left = 0, top = 7, advance = 6, rows = ["ffff.", "f...f", "f...f", "ffff.", "f....", "f....", "f...."] },
+    { char = "p", left = 0, top = 7, advance = 6, rows = ["ffff.", "f...f", "f...f", "ffff.", "f....", "f....", "f...."] },
+    { char = "Q", left = 0, top = 7, advance = 6, rows = [".fff.", "f...f", "f...f", "f...f", "f.f.f", "f..f.", ".ff.f"] },
+    { char = "q", left = 0, top = 7, advance = 6, rows = [".fff.", "f...f", "f...f", "f...f", "f.f.f", "f..f.", ".ff.f"] },
+    { char = "R", left = 0, top = 7, advance = 6, rows = ["ffff.", "f...f", "f...f", "ffff.", "f.f..", "f..f.", "f...f"] },
+    { char = "r", left = 0, top = 7, advance = 6, rows = ["ffff.", "f...f", "f...f", "ffff.", "f.f..", "f..f.", "f...f"] },
+    { char = "S", left = 0, top = 7, advance = 6, rows = [".ffff", "f....", "f....", ".fff.", "....f", "....f", "ffff."] },
+    { char = "s", left = 0, top = 7, advance = 6, rows = [".ffff", "f....", "f....", ".fff.", "....f", "....f", "ffff."] },
+    { char = "T", left = 0, top = 7, advance = 6, rows = ["fffff", "..f..", "..f..", "..f..", "..f..", "..f..", "..f.."] },
+    { char = "t", left = 0, top = 7, advance = 6, rows = ["fffff", "..f..", "..f..", "..f..", "..f..", "..f..", "..f.."] },
+    { char = "U", left = 0, top = 7, advance = 6, rows = ["f...f", "f...f", "f...f", "f...f", "f...f", "f...f", ".fff."] },
+    { char = "u", left = 0, top = 7, advance = 6, rows = ["f...f", "f...f", "f...f", "f...f", "f...f", "f...f", ".fff."] },
+    { char = "V", left = 0, top = 7, advance = 6, rows = ["f...f", "f...f", "f...f", "f...f", "f...f", ".f.f.", "..f.."] },
+    { char = "v", left = 0, top = 7, advance = 6, rows = ["f...f", "f...f", "f...f", "f...f", "f...f", ".f.f.", "..f.."] },
+    { char = "W", left = 0, top = 7, advance = 6, rows = ["f...f", "f...f", "f...f", "f.f.f", "f.f.f", "f.f.f", ".f.f."] },
+    { char = "w", left = 0, top = 7, advance = 6, rows = ["f...f", "f...f", "f...f", "f.f.f", "f.f.f", "f.f.f", ".f.f."] },
+    { char = "X", left = 0, top = 7, advance = 6, rows = ["f...f", "f...f", ".f.f.", "..f..", ".f.f.", "f...f", "f...f"] },
+    { char = "x", left = 0, top = 7, advance = 6, rows = ["f...f", "f...f", ".f.f.", "..f..", ".f.f.", "f...f", "f...f"] },
+    { char = "Y", left = 0, top = 7, advance = 6, rows = ["f...f", "f...f", ".f.f.", "..f..", "..f..", "..f..", "..f.."] },
+    { char = "y", left = 0, top = 7, advance = 6, rows = ["f...f", "f...f", ".f.f.", "..f..", "..f..", "..f..", "..f.."] },
+    { char = "Z", left = 0, top = 7, advance = 6, rows = ["fffff", "....f", "...f.", "..f..", ".f...", "f....", "fffff"] },
+    { char = "z", left = 0, top = 7, advance = 6, rows = ["fffff", "....f", "...f.", "..f..", ".f...", "f....", "fffff"] },
+    { char = "[", left = 1, top = 7, advance = 6, rows = ["fff", "f..", "f..", "f..", "f..", "f..", "fff"] },
+    { char = "\\", left = 0, top = 6, advance = 6, rows = ["f....", ".f...", "..f..", "...f.", "....f"] },
+    { char = "]", left = 1, top = 7, advance = 6, rows = ["fff", "..f", "..f", "..f", "..f", "..f", "fff"] },
+    { char = "^", left = 0, top = 7, advance = 6, rows = ["..f..", ".f.f.", "f...f"] },
+    { char = "_", left = 0, top = 1, advance = 6, rows = ["fffff"] },
+    { char = "`", left = 1, top = 7, advance = 6, rows = ["f.", ".f"] },
+    { char = "{", left = 1, top = 7, advance = 6, rows = ["..f", ".f.", ".f.", "f..", ".f.", ".f.", "..f"] },
+    { char = "|", left = 2, top = 7, advance = 6, rows = ["f", "f", "f", "f", "f", "f", "f"] },
+    { char = "}", left = 1, top = 7, advance = 6, rows = ["f..", ".f.", ".f.", "..f", ".f.", ".f.", "f.."] },
+    { char = "~", left = 0, top = 5, advance = 6, rows = [".f...", "f.f.f", "...f."] },
+    { char = "–", left = 0, top = 4, advance = 6, rows = ["fffff"] },
+    { char = "—", left = 0, top = 4, advance = 6, rows = ["fffff"] },
+    { char = "‘", left = 2, top = 7, advance = 6, rows = ["f", "f"] },
+    { char = "’", left = 2, top = 7, advance = 6, rows = ["f", "f"] },
+    { char = "“", left = 1, top = 7, advance = 6, rows = ["f.f", "f.f"] },
+    { char = "”", left = 1, top = 7, advance = 6, rows = ["f.f", "f.f"] },
+    { char = "•", left = 1, top = 5, advance = 6, rows = ["fff", "fff", "fff"] },
+    { char = "…", left = 0, top = 1, advance = 6, rows = ["f.f.f"] },
+    { char = "€", left = 0, top = 7, advance = 6, rows = ["..fff", ".f...", "ffff.", ".f...", "ffff.", ".f...", "..fff"] },
+    { char = "™", left = 0, top = 7, advance = 6, rows = ["fffff", "..f..", "..f..", ".....", "f...f", "ff.ff", "f.f.f"] },
+    { char = "›", left = 1, top = 6, advance = 6, rows = ["f..", ".f.", "..f", ".f.", "f.."] },
+    { char = "★", left = 0, top = 7, advance = 6, rows = ["..f..", "..f..", "fffff", ".fff.", ".fff.", "f...f"] },
+    { char = "✓", left = 0, top = 6, advance = 6, rows = ["....f", "...f.", "f.f..", ".f..."] },
+]
+
+[fonts.small]
+ascent = 9
+descent = 2
+glyphs = [
+    { char = "0", left = 0, top = 7, advance = 6, rows = [".fff.", "f...f", "f..ff", "f.f.f", "ff..f", "f...f", ".fff."] },
+    { char = "1", left = 1, top = 7, advance = 6, rows = [".f.", "ff.", ".f.", ".f.", ".f.", ".f.", "fff"] },
+    { char = "2", left = 0, top = 7, advance = 6, rows = [".fff.", "f...f", "....f", "...f.", "..f..", ".f...", "fffff"] },
+    { char = "3", left = 0, top = 7, advance = 6, rows = ["fffff", "...f.", "..f..", "...f.", "....f", "f...f", ".fff."] },
+    { char = "4", left = 0, top = 7, advance = 6, rows = ["...f.", "..ff.", ".f.f.", "f..f.", "fffff", "...f.", "...f."] },
+    { char = "5", left = 0, top = 7, advance = 6, rows = ["fffff", "f....", "ffff.", "....f", "....f", "f...f", ".fff."] },
+    { char = "6", left = 0, top = 7, advance = 6, rows = ["..ff.", ".f...", "f....", "ffff.", "f...f", "f...f", ".fff."] },
+    { char = "7", left = 0, top = 7, advance = 6, rows = ["fffff", "....f", "...f.", "..f..", ".f...", ".f...", ".f..."] },
+    { char = "8", left = 0, top = 7, advance = 6, rows = [".fff.", "f...f", "f...f", ".fff.", "f...f", "f...f", ".fff."] },
+    { char = "9", left = 0, top = 7, advance = 6, rows = [".fff.", "f...f", "f...f", ".ffff", "....f", "...f.", ".ff.."] },
+    { char = " ", left = 0, top = 7, advance = 6, rows = [] },
+    { char = "!", left = 2, top = 7, advance = 6, rows = ["f", "f", "f", "f", "f", ".", "f"] },
+    { char = "\"", left = 1, top = 7, advance = 6, rows = ["f.f", "f.f"] },
+    { char = "#", left = 0, top = 7, advance = 6, rows = [".f.f.", ".f.f.", "fffff", ".f.f.", "fffff", ".f.f.", ".f.f."] },
+    { char = "$", left = 0, top = 7, advance = 6, rows = ["..f..", ".ffff", "f.f..", ".fff.", "..f.f", "ffff.", "..f.."] },
+    { char = "%", left = 0, top = 7, advance = 6, rows = ["ff...", "ff..f", "...f.", "..f..", ".f...", "f..ff", "...ff"] },
+    { char = "&", left = 0, top = 7, advance = 6, rows = [".ff..", "f..f.", "f.f..", ".f...", "f.f.f", "f..f.", ".ff.f"] },
+    { char = "'", left = 2, top = 7, advance = 6, rows = ["f", "f"] },
+    { char = "(", left = 1, top = 7, advance = 6, rows = ["..f", ".f.", "f..", "f..", "f..", ".f.", "..f"] },
+    { char = ")", left = 1, top = 7, advance = 6, rows = ["f..", ".f.", "..f", "..f", "..f", ".f.", "f.."] },
+    { char = "*", left = 0, top = 6, advance = 6, rows = ["..f..", "f.f.f", ".fff.", "f.f.f", "..f.."] },
+    { char = "+", left = 0, top = 6, advance = 6, rows = ["..f..", "..f..", "fffff", "..f..", "..f.."] },
+    { char = ",", left = 1, top = 3, advance = 6, rows = [".ff", ".f.", "f.."] },
+    { char = "-", left = 0, top = 4, advance = 6, rows = ["fffff"] },
+    { char = ".", left = 1, top = 2, advance = 6, rows = ["ff", "ff"] },
+    { char = "/", left = 0, top = 6, advance = 6, rows = ["....f", "...f.", "..f..", ".f...", "f...."] },
+    { char = ":", left = 1, top = 6, advance = 6, rows = ["ff", "ff", "..", "ff", "ff"] },
+    { char = ";", left = 1, top = 6, advance = 6, rows = ["ff", "ff", "..", "ff", ".f", "f."] },
+    { char = "<", left = 0, top = 7, advance = 6, rows = ["...f", "..f.", ".f..", "f...", ".f..", "..f.", "...f"] },
+    { char = "=", left = 0, top = 5, advance = 6, rows = ["fffff", ".....", "fffff"] },
+    { char = ">", left = 1, top = 7, advance = 6, rows = ["f...", ".f..", "..f.", "...f", "..f.", ".f..", "f..."] },
+    { char = "?", left = 0, top = 7, advance = 6, rows = [".fff.", "f...f", "....f", "...f.", "..f..", ".....", "..f.."] },
+    { char = "@", left = 0, top = 7, advance = 6, rows = [".fff.", "f...f", "....f", ".ff.f", "f.f.f", "f.f.f", ".fff."] },
+    { char = "A", left = 0, top = 7, advance = 6, rows = [".fff.", "f...f", "f...f", "fffff", "f...f", "f...f", "f...f"] },
+    { char = "a", left = 0, top = 7, advance = 6, rows = [".fff.", "f...f", "f...f", "fffff", "f...f", "f...f", "f...f"] },
+    { char = "B", left = 0, top = 7, advance = 6, rows = ["ffff.", "f...f", "f...f", "ffff.", "f...f", "f...f", "ffff."] },
+    { char = "b", left = 0, top = 7, advance = 6, rows = ["ffff.", "f...f", "f...f", "ffff.", "f...f", "f...f", "ffff."] },
+    { char = "C", left = 0, top = 7, advance = 6, rows = [".fff.", "f...f", "f....", "f....", "f....", "f...f", ".fff."] },
+    { char = "c", left = 0, top = 7, advance = 6, rows = [".fff.", "f...f", "f....", "f....", "f....", "f...f", ".fff."] },
+    { char = "D", left = 0, top = 7, advance = 6, rows = ["fff..", "f..f.", "f...f", "f...f", "f...f", "f..f.", "fff.."] },
+    { char = "d", left = 0, top = 7, advance = 6, rows = ["fff..", "f..f.", "f...f", "f...f", "f...f", "f..f.", "fff.."] },
+    { char = "E", left = 0, top = 7, advance = 6, rows = ["fffff", "f....", "f....", "ffff.", "f....", "f....", "fffff"] },
+    { char = "e", left = 0, top = 7, advance = 6, rows = ["fffff", "f....", "f....", "ffff.", "f....", "f....", "fffff"] },
+    { char = "F", left = 0, top = 7, advance = 6, rows = ["fffff", "f....", "f....", "ffff.", "f....", "f....", "f...."] },
+    { char = "f", left = 0, top = 7, advance = 6, rows = ["fffff", "f....", "f....", "ffff.", "f....", "f....", "f...."] },
+    { char = "G", left = 0, top = 7, advance = 6, rows = [".fff.", "f...f", "f....", "f.fff", "f...f", "f...f", ".ffff"] },
+    { char = "g", left = 0, top = 7, advance = 6, rows = [".fff.", "f...f", "f....", "f.fff", "f...f", "f...f", ".ffff"] },
+    { char = "H", left = 0, top = 7, advance = 6, rows = ["f...f", "f...f", "f...f", "fffff", "f...f", "f...f", "f...f"] },
+    { char = "h", left = 0, top = 7, advance = 6, rows = ["f...f", "f...f", "f...f", "fffff", "f...f", "f...f", "f...f"] },
+    { char = "I", left = 1, top = 7, advance = 6, rows = ["fff", ".f.", ".f.", ".f.", ".f.", ".f.", "fff"] },
+    { char = "i", left = 1, top = 7, advance = 6, rows = ["fff", ".f.", ".f.", ".f.", ".f.", ".f.", "fff"] },
+    { char = "J", left = 0, top = 7, advance = 6, rows = ["..fff", "...f.", "...f.", "...f.", "...f.", "f..f.", ".ff.."] },
+    { char = "j", left = 0, top = 7, advance = 6, rows = ["..fff", "...f.", "...f.", "...f.", "...f.", "f..f.", ".ff.."] },
+    { char = "K", left = 0, top = 7, advance = 6, rows = ["f...f", "f..f.", "f.f..", "ff...", "f.f..", "f..f.", "f...f"] },
+    { char = "k", left = 0, top = 7, advance = 6, rows = ["f...f", "f..f.", "f.f..", "ff...", "f.f..", "f..f.", "f...f"] },
+    { char = "L", left = 0, top = 7, advance = 6, rows = ["f....", "f....", "f....", "f....", "f....", "f....", "fffff"] },
+    { char = "l", left = 0, top = 7, advance = 6, rows = ["f....", "f....", "f....", "f....", "f....", "f....", "fffff"] },
+    { char = "M", left = 0, top = 7, advance = 6, rows = ["f...f", "ff.ff", "f.f.f", "f.f.f", "f...f", "f...f", "f...f"] },
+    { char = "m", left = 0, top = 7, advance = 6, rows = ["f...f", "ff.ff", "f.f.f", "f.f.f", "f...f", "f...f", "f...f"] },
+    { char = "N", left = 0, top = 7, advance = 6, rows = ["f...f", "f...f", "ff..f", "f.f.f", "f..ff", "f...f", "f...f"] },
+    { char = "n", left = 0, top = 7, advance = 6, rows = ["f...f", "f...f", "ff..f", "f.f.f", "f..ff", "f...f", "f...f"] },
+    { char = "O", left = 0, top = 7, advance = 6, rows = [".fff.", "f...f", "f...f", "f...f", "f...f", "f...f", ".fff."] },
+    { char = "o", left = 0, top = 7, advance = 6, rows = [".fff.", "f...f", "f...f", "f...f", "f...f", "f...f", ".fff."] },
+    { char = "P", left = 0, top = 7, advance = 6, rows = ["ffff.", "f...f", "f...f", "ffff.", "f....", "f....", "f...."] },
+    { char = "p", left = 0, top = 7, advance = 6, rows = ["ffff.", "f...f", "f...f", "ffff.", "f....", "f....", "f...."] },
+    { char = "Q", left = 0, top = 7, advance = 6, rows = [".fff.", "f...f", "f...f", "f...f", "f.f.f", "f..f.", ".ff.f"] },
+    { char = "q", left = 0, top = 7, advance = 6, rows = [".fff.", "f...f", "f...f", "f...f", "f.f.f", "f..f.", ".ff.f"] },
+    { char = "R", left = 0, top = 7, advance = 6, rows = ["ffff.", "f...f", "f...f", "ffff.", "f.f..", "f..f.", "f...f"] },
+    { char = "r", left = 0, top = 7, advance = 6, rows = ["ffff.", "f...f", "f...f", "ffff.", "f.f..", "f..f.", "f...f"] },
+    { char = "S", left = 0, top = 7, advance = 6, rows = [".ffff", "f....", "f....", ".fff.", "....f", "....f", "ffff."] },
+    { char = "s", left = 0, top = 7, advance = 6, rows = [".ffff", "f....", "f....", ".fff.", "....f", "....f", "ffff."] },
+    { char = "T", left = 0, top = 7, advance = 6, rows = ["fffff", "..f..", "..f..", "..f..", "..f..", "..f..", "..f.."] },
+    { char = "t", left = 0, top = 7, advance = 6, rows = ["fffff", "..f..", "..f..", "..f..", "..f..", "..f..", "..f.."] },
+    { char = "U", left = 0, top = 7, advance = 6, rows = ["f...f", "f...f", "f...f", "f...f", "f...f", "f...f", ".fff."] },
+    { char = "u", left = 0, top = 7, advance = 6, rows = ["f...f", "f...f", "f...f", "f...f", "f...f", "f...f", ".fff."] },
+    { char = "V", left = 0, top = 7, advance = 6, rows = ["f...f", "f...f", "f...f", "f...f", "f...f", ".f.f.", "..f.."] },
+    { char = "v", left = 0, top = 7, advance = 6, rows = ["f...f", "f...f", "f...f", "f...f", "f...f", ".f.f.", "..f.."] },
+    { char = "W", left = 0, top = 7, advance = 6, rows = ["f...f", "f...f", "f...f", "f.f.f", "f.f.f", "f.f.f", ".f.f."] },
+    { char = "w", left = 0, top = 7, advance = 6, rows = ["f...f", "f...f", "f...f", "f.f.f", "f.f.f", "f.f.f", ".f.f."] },
+    { char = "X", left = 0, top = 7, advance = 6, rows = ["f...f", "f...f", ".f.f.", "..f..", ".f.f.", "f...f", "f...f"] },
+    { char = "x", left = 0, top = 7, advance = 6, rows = ["f...f", "f...f", ".f.f.", "..f..", ".f.f.", "f...f", "f...f"] },
+    { char = "Y", left = 0, top = 7, advance = 6, rows = ["f...f", "f...f", ".f.f.", "..f..", "..f..", "..f..", "..f.."] },
+    { char = "y", left = 0, top = 7, advance = 6, rows = ["f...f", "f...f", ".f.f.", "..f..", "..f..", "..f..", "..f.."] },
+    { char = "Z", left = 0, top = 7, advance = 6, rows = ["fffff", "....f", "...f.", "..f..", ".f...", "f....", "fffff"] },
+    { char = "z", left = 0, top = 7, advance = 6, rows = ["fffff", "....f", "...f.", "..f..", ".f...", "f....", "fffff"] },
+    { char = "[", left = 1, top = 7, advance = 6, rows = ["fff", "f..", "f..", "f..", "f..", "f..", "fff"] },
+    { char = "\\", left = 0, top = 6, advance = 6, rows = ["f....", ".f...", "..f..", "...f.", "....f"] },
+    { char = "]", left = 1, top = 7, advance = 6, rows = ["fff", "..f", "..f", "..f", "..f", "..f", "fff"] },
+    { char = "^", left = 0, top = 7, advance = 6, rows = ["..f..", ".f.f.", "f...f"] },
+    { char = "_", left = 0, top = 1, advance = 6, rows = ["fffff"] },
+    { char = "`", left = 1, top = 7, advance = 6, rows = ["f.", ".f"] },
+    { char = "{", left = 1, top = 7, advance = 6, rows = ["..f", ".f.", ".f.", "f..", ".f.", ".f.", "..f"] },
+    { char = "|", left = 2, top = 7, advance = 6, rows = ["f", "f", "f", "f", "f", "f", "f"] },
+    { char = "}", left = 1, top = 7, advance = 6, rows = ["f..", ".f.", ".f.", "..f", ".f.", ".f.", "f.."] },
+    { char = "~", left = 0, top = 5, advance = 6, rows = [".f...", "f.f.f", "...f."] },
+    { char = "–", left = 0, top = 4, advance = 6, rows = ["fffff"] },
+    { char = "—", left = 0, top = 4, advance = 6, rows = ["fffff"] },
+    { char = "‘", left = 2, top = 7, advance = 6, rows = ["f", "f"] },
+    { char = "’", left = 2, top = 7, advance = 6, rows = ["f", "f"] },
+    { char = "“", left = 1, top = 7, advance = 6, rows = ["f.f", "f.f"] },
+    { char = "”", left = 1, top = 7, advance = 6, rows = ["f.f", "f.f"] },
+    { char = "•", left = 1, top = 5, advance = 6, rows = ["fff", "fff", "fff"] },
+    { char = "…", left = 0, top = 1, advance = 6, rows = ["f.f.f"] },
+    { char = "€", left = 0, top = 7, advance = 6, rows = ["..fff", ".f...", "ffff.", ".f...", "ffff.", ".f...", "..fff"] },
+    { char = "™", left = 0, top = 7, advance = 6, rows = ["fffff", "..f..", "..f..", ".....", "f...f", "ff.ff", "f.f.f"] },
+    { char = "›", left = 1, top = 6, advance = 6, rows = ["f..", ".f.", "..f", ".f.", "f.."] },
+    { char = "★", left = 0, top = 7, advance = 6, rows = ["..f..", "..f..", "fffff", ".fff.", ".fff.", "f...f"] },
+    { char = "✓", left = 0, top = 6, advance = 6, rows = ["....f", "...f.", "f.f..", ".f..."] },
+]
+
+[now_playing_scene]
+script = '''
+const PAPER = #2d0101
+const PILL = #101010
+const WHITE = #ef2525
+const SOFT = #b6b909
+const HOT = #e60505
+const HOLE = #b6b909
+const INK = #c0b3b3
+const MUTED = #c0b3b3
+
+rect(x, y, width, height, PAPER)
+let wide = width > height
+let px = wide ? x + 16 : x + 35
+let py = wide ? y + 26 : y + 12
+let cx = wide ? px + 36 : x + 85
+let cy = wide ? py + 34 : py + 52
+let reach = wide ? 23 : 38
+if wide {
+    rounded(px, py, 288, 68, 34, PILL)
+} else {
+    rounded(px, py, 100, 176, 50, PILL)
+}
+let lit = volume_shown ? volume_width(40) : progress(40)
+repeat mark from 0 to 40 {
+    spoke(cx, cy, mark * 32 / 5, 28, reach + 4, reach + 7, mark < lit ? (volume_shown ? WHITE : HOT) : HOLE)
+}
+if has_cover {
+    round_cover(cx, cy, reach)
+} else {
+    ring(cx * 16 + 8, cy * 16 + 8, reach * 16, 0, HOLE)
+    ring(cx * 16 + 8, cy * 16 + 8, 64, 0, SOFT)
+}
+if badge != none {
+    ring(cx * 16 + 8, cy * 16 + 8, 14 * 16, 0, PILL)
+    icon(badge, cx - 8, cy - 8, 16, 16, WHITE)
+}
+let bx = wide ? px + 222 : cx - 25
+let by = wide ? cy : py + 136
+repeat stick from 0 to 6 {
+    let tall = playing ? 6 + abs(sin(tick * (29 + stick * 6) + stick * 70)) * 26 / 255 : 4
+    rounded(bx + stick * 9, by - tall / 2, 5, tall, 2, HOT)
+}
+let tx = wide ? px + 76 : x + 8
+let ty = wide ? py + 13 : y + 196
+let tw = wide ? 136 : 154
+let along = wide ? left : center
+line(song, title, tx, ty, tw, 22, along, wide ? WHITE : INK)
+if present(feedback) {
+    text(feedback, body, tx, ty + 23, tw, 20, along, HOT)
+} else if present(lyric) {
+    line(lyric, body, tx, ty + 23, tw, 20, along, wide ? SOFT : MUTED)
+} else {
+    line(artist, body, tx, ty + 23, tw, 20, along, wide ? SOFT : MUTED)
+}
+let sy = wide ? y + 108 : y + 244
+text(stream, small, x + (wide ? 70 : 8), sy, width - (wide ? 140 : 16), 16, center, MUTED)
+if wide {
+    times(small, x + 30, sy, 260, 16, INK, MUTED)
+} else {
+    times(small, x + 10, sy + 18, 150, 16, INK, MUTED)
+}
+'''
+
+[home_scene]
+script = '''
+const PAPER = #2d0101
+const PILL = #101010
+const WHITE = #ef2525
+const SOFT = #b6b909
+const FAINT = #ffffff
+const HOLE = #968080
+
+rect(x, y, width, height, PAPER)
+let wide = width > height
+let pw = wide ? 240 : 158
+let ph = wide ? 56 : 52
+let px = x + (width - pw) / 2
+let py = y + (height - ph) / 2
+let chosen = selected()
+if chosen > 0 {
+    text(item(chosen - 1), body, px, py - 30, pw, 20, center, FAINT)
+}
+if chosen + 1 < items() {
+    text(item(chosen + 1), body, px, py + ph + 10, pw, 20, center, FAINT)
+}
+rounded(px, py, pw, ph, ph / 2, PILL)
+let cx = px + ph / 2
+let cy = py + ph / 2
+if has_cover {
+    round_cover(cx, cy, ph / 2 - 6)
+} else {
+    ring(cx * 16 + 8, cy * 16 + 8, (ph / 2 - 6) * 16, 0, HOLE)
+    ring(cx * 16 + 8, cy * 16 + 8, 64, 0, SOFT)
+}
+let tx = px + ph + 2
+let tw = pw - ph - 30
+if present(song) {
+    line(item(chosen), body, tx, cy - 20, tw, 20, left, WHITE)
+    line(song, small, tx, cy + 2, tw, 15, left, SOFT)
+} else {
+    line(item(chosen), body, tx, cy - 10, tw, 20, left, WHITE)
+}
+spoke(px + pw - 18, cy, 224, 28, 0, 8, WHITE)
+spoke(px + pw - 18, cy, 160, 28, 0, 8, WHITE)
+'''
+
+[lyrics_scene]
+script = '''
+backdrop(x, y, width, height)
+if width > height {
+    let p0_0 = x - 4
+    let p0_1 = y + 6
+    lyrics(body, x + 83, y, 237, 146, center, #ffffff, #968080)
+    if has_cover {
+        cover(p0_0, p0_1, 82)
+    } else {
+        rect(p0_0, p0_1, 82, 82, #532f2f)
+    }
+    if 1 {
+        let gy_1 = y + 87
+        rect(x, gy_1, 78, 17, #2d0101)
+        rect(x, gy_1, (78 * (volume_shown ? volume_width(1000) : progress(1000)) / 1000), 3, #ef2525)
+        text(elapsed, small, x, gy_1 + 4, 27, 10, left, #b6b909)
+        text(remaining, small, x + 3, gy_1 + 5, 75, 9, right, #b6b909)
+    }
+} else {
+    let p0_0 = x + 34
+    let p0_1 = y + 146
+    lyrics(body, x, y, 170, 146, center, #ffffff, #968080)
+    if has_cover {
+        cover(p0_0, p0_1, 103)
+    } else {
+        rect(p0_0, p0_1, 103, 103, #532f2f)
+    }
+    if 1 {
+        let gx_1 = x + 39
+        let gy_1 = y + 247
+        rect(gx_1, gy_1, 98, 21, #2d0101)
+        rect(gx_1, gy_1, (98 * (volume_shown ? volume_width(1000) : progress(1000)) / 1000), 4, #ef2525)
+        text(elapsed, small, gx_1, gy_1 + 5, 34, 13, left, #b6b909)
+        text(remaining, small, gx_1 + 4, gy_1 + 6, 94, 11, left, #b6b909)
+    }
+}
+'''
+design = "{\"version\":2,\"screen\":\"lyrics\",\"elements\":[{\"id\":943,\"kind\":\"box\",\"name\":\"Background\",\"hidden\":false,\"at\":{\"wide\":{\"x\":0,\"y\":0,\"w\":320,\"h\":146},\"tall\":{\"x\":0,\"y\":0,\"w\":170,\"h\":280}},\"bind\":{},\"fill\":\"wallpaper\",\"color\":\"@header_background\",\"top\":\"@header_top\",\"bottom\":\"@header_background\",\"radius\":0,\"border\":0,\"borderColor\":\"@divider\",\"taper\":0,\"grid\":0,\"gridColor\":\"@background\",\"locked\":true},{\"id\":944,\"kind\":\"text\",\"name\":\"Lyrics\",\"hidden\":false,\"at\":{\"wide\":{\"x\":83,\"y\":0,\"w\":237,\"h\":146,\"align\":\"center\"},\"tall\":{\"x\":0,\"y\":0,\"w\":170,\"h\":146,\"align\":\"center\"}},\"bind\":{},\"source\":\"lyricpage\",\"custom\":\"Hello\",\"size\":\"medium\",\"align\":\"left\",\"color\":\"@text_tertiary\",\"scroll\":false,\"current\":\"@text\"},{\"id\":945,\"kind\":\"cover\",\"name\":\"\",\"hidden\":false,\"at\":{\"wide\":{\"x\":-4,\"y\":6,\"w\":82,\"h\":85},\"tall\":{\"x\":34,\"y\":146,\"w\":103,\"h\":106}},\"bind\":{},\"shape\":\"square\",\"placeholder\":\"@divider\",\"reflection\":false,\"corner\":0},{\"id\":950,\"kind\":\"group\",\"name\":\"Progress and times\",\"hidden\":false,\"at\":{\"wide\":{\"x\":0,\"y\":87,\"w\":78,\"h\":17},\"tall\":{\"x\":39,\"y\":247,\"w\":98,\"h\":21}},\"bind\":{},\"children\":[{\"id\":946,\"kind\":\"box\",\"name\":\"Progress track\",\"hidden\":false,\"at\":{\"wide\":{\"x\":0,\"y\":0,\"w\":78,\"h\":17},\"tall\":{\"x\":0,\"y\":0,\"w\":98,\"h\":21}},\"bind\":{},\"fill\":\"solid\",\"color\":\"#2d0101\",\"top\":\"@header_top\",\"bottom\":\"@header_background\",\"radius\":0,\"border\":0,\"borderColor\":\"@divider\",\"taper\":0,\"grid\":0,\"gridColor\":\"@background\"},{\"id\":947,\"kind\":\"box\",\"name\":\"Progress\",\"hidden\":false,\"at\":{\"wide\":{\"x\":0,\"y\":0,\"w\":78,\"h\":3},\"tall\":{\"x\":0,\"y\":0,\"w\":98,\"h\":4}},\"bind\":{\"w\":{\"source\":\"progress_volume\",\"from\":0,\"to\":100}},\"fill\":\"solid\",\"color\":\"#ef2525\",\"top\":\"@header_top\",\"bottom\":\"@header_background\",\"radius\":0,\"border\":0,\"borderColor\":\"@divider\",\"taper\":0,\"grid\":0,\"gridColor\":\"@background\"},{\"id\":948,\"kind\":\"text\",\"name\":\"\",\"hidden\":false,\"at\":{\"wide\":{\"x\":0,\"y\":4,\"w\":27,\"h\":10},\"tall\":{\"x\":0,\"y\":5,\"w\":34,\"h\":13}},\"bind\":{},\"source\":\"elapsed\",\"custom\":\"Hello\",\"size\":\"small\",\"align\":\"left\",\"color\":\"#b6b909\",\"scroll\":false},{\"id\":949,\"kind\":\"text\",\"name\":\"\",\"hidden\":false,\"at\":{\"wide\":{\"x\":3,\"y\":5,\"w\":75,\"h\":9,\"align\":\"right\"},\"tall\":{\"x\":4,\"y\":6,\"w\":94,\"h\":11}},\"bind\":{},\"source\":\"remaining\",\"custom\":\"Hello\",\"size\":\"small\",\"align\":\"left\",\"color\":\"#b6b909\",\"scroll\":false}],\"clip\":false,\"repeat\":null}],\"upright\":\"auto\"}"
