@@ -1,0 +1,361 @@
+name = "Starry Red"
+author = "dih"
+description = "my own theme"
+selection = "selection"
+
+[colors]
+background = "#261d29"
+text = "#fffb8f"
+text_secondary = "#fffb8f"
+text_tertiary = "#954b53"
+selection_background = "#cb96e3"
+selection_top = "#d3a6e7"
+selection_shine = "#ddbbed"
+selection_text = "#000000"
+header_background = "#45242f"
+header_top = "#45242f"
+header_text = "#cb96e3"
+divider = "#48252f"
+scrollbar_thumb = "#5f2a34"
+danger = "#00fffb"
+success = "#30a46c"
+chevron = "#864149"
+
+[boxes.selection]
+fill = ["selection_top", "selection_background"]
+shine = "selection_shine"
+shine_height = 1
+ink = "selection_text"
+inset = [0, 3]
+
+[boxes.selection_flat]
+fill = "selection_background"
+ink = "selection_text"
+
+[boxes.selection_outline]
+fill = "background"
+border = "selection_top"
+border_width = 1
+border_edges = "all"
+ink = "selection_top"
+inset = [6, 1]
+
+[boxes.header]
+fill = ["header_top", "header_background"]
+border = "divider"
+border_width = 1
+border_edges = ["top","bottom"]
+ink = "header_text"
+
+[boxes.toast]
+fill = "header_background"
+border = "divider"
+border_width = 1
+border_edges = "all"
+ink = "header_text"
+
+[boxes.section]
+fill = "header_background"
+border = "divider"
+border_width = 1
+border_edges = "all"
+ink = "header_text"
+
+[boxes.scrollbar_thumb]
+fill = "scrollbar_thumb"
+ink = "background"
+
+[boxes.progress_track]
+fill = "divider"
+ink = "background"
+
+[boxes.progress_fill]
+fill = "text"
+ink = "background"
+
+[boxes.progress_active]
+fill = "selection_background"
+ink = "background"
+
+[now_playing_scene]
+script = '''
+rect(x, y, width, height, #181418)
+if width > height {
+    if 1 {
+        let gx_1 = x + 12
+        let gy_1 = y + 3
+        let p1_0 = gx_1 + 6
+        let p1_1 = gy_1 + 102
+        let p1_2 = gx_1 + 76
+        let p1_3 = gy_1 + 26
+        let p1_4 = gy_1 + 115
+        let p1_5 = gy_1 + 130
+        rounded(gx_1, gy_1, 297, 140, 6, #48252f)
+        rect(p1_0, gy_1 + 1, 285, 1, #261d29)
+        if 1 {
+            let gx_2 = gx_1 + 3
+            let gy_2 = gy_1 + 4
+            repeat copy_2 from 0 to 4 {
+                let cx_2 = gx_2 + copy_2 % 2 * 282
+                let cy_2 = gy_2 + copy_2 / 2 * 125
+                let p2_0 = cy_2 + 3
+                ring((cx_2 + 3) * 16 + 8, (p2_0) * 16 + 8, 56, 0, #ffffb8)
+                rect(cx_2 + 1, p2_0, 5, 1, #48252f)
+            }
+        }
+        if 1 {
+            let gx_2 = gx_1 + 14
+            let p2_0 = gy_1 + 2
+            let p2_1 = gx_2 + 95
+            let p2_2 = gx_2 + 229
+            let p2_3 = gy_1 + 27
+            rounded(gx_2 + 91, p2_0, 180, 96, 4, #261d29)
+            if has_cover {
+                if has_cover {
+                    cover(gx_2, p2_0, 96)
+                } else {
+                    rect(gx_2, p2_0, 96, 96, #48252f)
+                }
+            }
+            rect(gx_2 + 109, p1_3, 160, 1, #ffffb8)
+            rect(gx_2 + 113, gy_1 + 49, 156, 1, #ffffb8)
+            text("A", title, p2_2, gy_1 + 48, 42, 30, center, #cb96e3)
+            text(codec, small, p2_2, gy_1 + 67, 42, 31, center, #cb96e3)
+            line(song, title, p2_1, gy_1 + 6, 174, 20, right, #cb96e3)
+            if !(present(feedback)) {
+                if present(lyric) {
+                    line(lyric, body, p2_1, p2_3, 174, 20, right, (present(lyric) ? #282020 : #cb96e3))
+                } else {
+                    line(artist, body, p2_1, p2_3, 174, 20, right, (present(lyric) ? #282020 : #cb96e3))
+                }
+            }
+        }
+        if 1 {
+            let gx_2 = gx_1 + 54
+            let gy_2 = gy_1 + 53
+            let p2_0 = gx_2 + 2
+            let p2_1 = gy_2 + 2
+            rounded(gx_2, gy_2, 189, 39, 5, #261d29)
+            rounded(p2_0, p2_1, 185, 35, 4, #48252f)
+            if 1 {
+                clip(p2_0, p2_1, 185, 35)
+                let p3_0 = gy_2 + 19
+                let p3_1 = gx_2 + 34
+                let p3_2 = gx_2 + 154
+                if 1 {
+                    let cr = min((53 * (100000 + -52 * progress(1000)) / 100000), (53 * (100000 + -52 * progress(1000)) / 100000)) * 8
+                    ring((p3_1) * 16 + 8, (p3_0) * 16 + 8, cr, 0, #cb96e3)
+                }
+                ring((p3_1) * 16 + 8, (p3_0) * 16 + 8, 168, 0, #ffffb8)
+                ring((p3_1) * 16 + 8, (p3_0) * 16 + 8, 104, 0, #181418)
+                repeat copy_4 from 0 to 3 {
+                    let turn_4 = (copy_4 * 85333 / 1000 + tick * -8) & 255
+                    ring((gx_2 + 34 + (0 - -5 * sin(turn_4)) / 255) * 16 + 8, (gy_2 + 19 + (-5 * cos(turn_4)) / 255) * 16 + 8, 32, 0, #f0e4c8)
+                }
+                if 1 {
+                    let cr = min((53 * (48000 + 52 * progress(1000)) / 100000), (53 * (48000 + 52 * progress(1000)) / 100000)) * 8
+                    ring((p3_2) * 16 + 8, (p3_0) * 16 + 8, cr, 0, #cb96e3)
+                }
+                ring((p3_2) * 16 + 8, (p3_0) * 16 + 8, 168, 0, #ffffb8)
+                ring((p3_2) * 16 + 8, (p3_0) * 16 + 8, 104, 0, #181418)
+                repeat copy_4 from 0 to 3 {
+                    let turn_4 = (copy_4 * 85333 / 1000 + tick * -8) & 255
+                    ring((gx_2 + 154 + (0 - -5 * sin(turn_4)) / 255) * 16 + 8, (gy_2 + 19 + (-5 * cos(turn_4)) / 255) * 16 + 8, 32, 0, #f0e4c8)
+                }
+                unclip()
+            }
+            icon(badge != none ? badge : (playing ? none : pause), gx_2 + 86, gy_2 + 10, 18, 18, #cb96e3)
+        }
+        trapezoid(gx_1 + 60, p1_1, 177, 38, 12, #261d29)
+        ring((gx_1 + 93) * 16 + 8, (p1_4) * 16 + 8, 72, 0, #cb96e3)
+        ring((gx_1 + 205) * 16 + 8, (p1_4) * 16 + 8, 72, 0, #cb96e3)
+        rect(p1_2, gy_1 + 126, 145, 14, #48252f)
+        rect(p1_2, p1_5, 145, 3, #5e5c64)
+        rect(p1_2, p1_5, (145 * (volume_shown ? volume_width(1000) : progress(1000)) / 1000), 3, (volume_shown ? #f0e4c8 : #fffb8f))
+        text(elapsed, small, p1_0, p1_1, 286, 16, left, #fffb8f)
+        text(remaining, small, p1_0, p1_1, 286, 16, right, #fffb8f)
+        text(feedback, body, gx_1 + 9, p1_3, 255, 20, right, #cb96e3)
+    }
+} else {
+    if 1 {
+        let gx_1 = x + 8
+        let gy_1 = y + 31
+        let p1_0 = gx_1 + 38
+        let p1_1 = gy_1 + 82
+        let p1_2 = gy_1 + 92
+        rounded(gx_1, gy_1, 153, 100, 6, #48252f)
+        rect(gx_1 + 6, gy_1 + 1, 141, 1, #48252f)
+        if 1 {
+            let gx_2 = gx_1 + 4
+            let gy_2 = gy_1 + 4
+            repeat copy_2 from 0 to 4 {
+                let cx_2 = gx_2 + copy_2 % 2 * 140
+                let cy_2 = gy_2 + copy_2 / 2 * 86
+                let p2_0 = cy_2 + 2
+                ring((cx_2 + 2) * 16 + 8, (p2_0) * 16 + 8, 40, 0, #fffb8f)
+                rect(cx_2 + 1, p2_0, 3, 1, #48252f)
+            }
+        }
+        if 1 {
+            let gx_2 = gx_1 + 12
+            let gy_2 = gy_1 + 5
+            let p2_0 = gx_2 + 5
+            rect(gx_2, gy_2, 129, 63, #261d29)
+            rect(p2_0, gy_2 + 23, 119, 1, #b8a888)
+            rect(gx_2, gy_2 + 26, 129, 3, #cb96e3)
+            rect(gx_2, gy_2 + 29, 129, 27, #fffb8f)
+            rect(gx_2, gy_2 + 56, 129, 3, #cb96e3)
+            text("A", title, p2_0, gy_2 + 1, 14, 20, left, #cb96e3)
+            text(codec, small, gx_2 + 80, gy_2 + 5, 44, 16, right, #cb96e3)
+        }
+        if 1 {
+            let gx_2 = gx_1 + 26
+            let gy_2 = gy_1 + 30
+            let p2_0 = gx_2 + 2
+            let p2_1 = gy_2 + 2
+            rounded(gx_2, gy_2, 101, 35, 5, #261d29)
+            rounded(p2_0, p2_1, 97, 31, 4, #48252f)
+            if 1 {
+                clip(p2_0, p2_1, 97, 31)
+                let p3_0 = gy_2 + 17
+                let p3_1 = gx_2 + 24
+                let p3_2 = gx_2 + 76
+                if 1 {
+                    let cr = min((39 * (100000 + -51 * progress(1000)) / 100000), (39 * (100000 + -51 * progress(1000)) / 100000)) * 8
+                    ring((p3_1) * 16 + 8, (p3_0) * 16 + 8, cr, 0, #cb96e3)
+                }
+                ring((p3_1) * 16 + 8, (p3_0) * 16 + 8, 136, 0, #fffb8f)
+                ring((p3_1) * 16 + 8, (p3_0) * 16 + 8, 88, 0, #48252f)
+                if 1 {
+                    let gy_4 = gy_2 + 12
+                    repeat copy_4 from 0 to 3 {
+                        let turn_4 = (copy_4 * 85333 / 1000 + tick * -8) & 255
+                        ring((gx_2 + 24 + (0 - -4 * sin(turn_4)) / 255) * 16 + 8, (gy_4 + 5 + (-4 * cos(turn_4)) / 255) * 16 + 8, 24, 0, #f0e4c8)
+                    }
+                }
+                if 1 {
+                    let cr = min((39 * (49000 + 51 * progress(1000)) / 100000), (39 * (49000 + 51 * progress(1000)) / 100000)) * 8
+                    ring((p3_2) * 16 + 8, (p3_0) * 16 + 8, cr, 0, #cb96e3)
+                }
+                ring((p3_2) * 16 + 8, (p3_0) * 16 + 8, 136, 0, #fffb8f)
+                ring((p3_2) * 16 + 8, (p3_0) * 16 + 8, 88, 0, #48252f)
+                if 1 {
+                    let gy_4 = gy_2 + 12
+                    repeat copy_4 from 0 to 3 {
+                        let turn_4 = (copy_4 * 85333 / 1000 + tick * -8) & 255
+                        ring((gx_2 + 76 + (0 - -4 * sin(turn_4)) / 255) * 16 + 8, (gy_4 + 5 + (-4 * cos(turn_4)) / 255) * 16 + 8, 24, 0, #f0e4c8)
+                    }
+                }
+                unclip()
+            }
+            icon(badge != none ? badge : (playing ? none : pause), gx_2 + 42, gy_2 + 8, 18, 18, #f0e4c8)
+        }
+        trapezoid(gx_1 + 26, gy_1 + 72, 101, 28, 8, #261d29)
+        ring((gx_1 + 50) * 16 + 8, (p1_1) * 16 + 8, 56, 0, #cb96e3)
+        ring((gx_1 + 102) * 16 + 8, (p1_1) * 16 + 8, 56, 0, #cb96e3)
+        rect(p1_0, gy_1 + 89, 77, 11, #181418)
+        rect(p1_0, p1_2, 77, 3, #545454)
+        rect(p1_0, p1_2, (77 * (volume_shown ? volume_width(1000) : progress(1000)) / 1000), 3, (volume_shown ? #f0e4c8 : #fffb8f))
+    }
+    if 1 {
+        let gx_1 = x + 8
+        let gy_1 = y + 140
+        let p1_0 = gx_1 + 8
+        let p1_1 = gy_1 + 49
+        let p1_2 = gy_1 + 73
+        let p1_3 = gy_1 + 90
+        rect(gx_1, gy_1, 153, 109, #261d29)
+        rect(gx_1, gy_1, 153, 2, #cb96e3)
+        if 1 {
+            let gx_2 = gx_1 + 8
+            let gy_2 = gy_1 + 24
+            repeat copy_2 from 0 to 3 {
+                let cy_2 = gy_2 + copy_2 * 23
+                rect(gx_2, cy_2, 137, 1, #fffb8f)
+            }
+        }
+        line(song, title, p1_0, gy_1 + 2, 137, 20, center, #cb96e3)
+        line(artist, body, p1_0, gy_1 + 25, 137, 20, center, #cb96e3)
+        if present(lyric) {
+            if present(lyric) {
+                line(lyric, body, p1_0, p1_1, 137, 20, center, #282020)
+            } else {
+                line(artist, body, p1_0, p1_1, 137, 20, center, #282020)
+            }
+        }
+        if !(present(lyric)) {
+            line(album, body, p1_0, p1_1, 137, 20, center, #cb96e3)
+        }
+        if !(present(feedback)) {
+            text(stream, small, p1_0, p1_2, 137, 16, center, #cb96e3)
+        }
+        text(elapsed, small, p1_0, p1_3, 137, 16, left, #cb96e3)
+        text(remaining, small, p1_0, p1_3, 137, 16, right, #cb96e3)
+        if present(feedback) {
+            text(feedback, small, p1_0, p1_2, 137, 16, center, #cb96e3)
+        }
+    }
+}
+'''
+design = "{\"version\":2,\"screen\":\"playing\",\"elements\":[{\"id\":33,\"kind\":\"box\",\"name\":\"Background\",\"hidden\":false,\"at\":{\"wide\":{\"x\":0,\"y\":0,\"w\":320,\"h\":146},\"tall\":{\"x\":0,\"y\":0,\"w\":170,\"h\":280}},\"bind\":{},\"fill\":\"solid\",\"color\":\"#181418\",\"top\":\"@header_top\",\"bottom\":\"@header_background\",\"radius\":0,\"border\":0,\"borderColor\":\"@divider\",\"taper\":0,\"grid\":0,\"gridColor\":\"@background\",\"locked\":true},{\"id\":74,\"kind\":\"group\",\"name\":\"Cassette\",\"hidden\":false,\"at\":{\"wide\":{\"x\":12,\"y\":3,\"w\":297,\"h\":140},\"tall\":null},\"bind\":{},\"children\":[{\"id\":37,\"kind\":\"box\",\"name\":\"Shell\",\"hidden\":false,\"at\":{\"wide\":{\"x\":0,\"y\":0,\"w\":297,\"h\":140},\"tall\":null},\"bind\":{},\"fill\":\"solid\",\"color\":\"@divider\",\"top\":\"@header_top\",\"bottom\":\"@header_background\",\"radius\":6,\"border\":0,\"borderColor\":\"@divider\",\"taper\":0,\"grid\":0,\"gridColor\":\"@background\"},{\"id\":38,\"kind\":\"box\",\"name\":\"Shine\",\"hidden\":false,\"at\":{\"wide\":{\"x\":6,\"y\":1,\"w\":285,\"h\":1},\"tall\":null},\"bind\":{},\"fill\":\"solid\",\"color\":\"@background\",\"top\":\"@header_top\",\"bottom\":\"@header_background\",\"radius\":0,\"border\":0,\"borderColor\":\"@divider\",\"taper\":0,\"grid\":0,\"gridColor\":\"@background\"},{\"id\":41,\"kind\":\"group\",\"name\":\"Screws\",\"hidden\":false,\"at\":{\"wide\":{\"x\":3,\"y\":4,\"w\":7,\"h\":7},\"tall\":null},\"bind\":{},\"children\":[{\"id\":39,\"kind\":\"circle\",\"name\":\"Screw\",\"hidden\":false,\"at\":{\"wide\":{\"x\":0,\"y\":0,\"w\":7,\"h\":7},\"tall\":null},\"bind\":{},\"color\":\"#ffffb8\",\"thickness\":0},{\"id\":40,\"kind\":\"box\",\"name\":\"Slot\",\"hidden\":false,\"at\":{\"wide\":{\"x\":1,\"y\":3,\"w\":5,\"h\":1},\"tall\":null},\"bind\":{},\"fill\":\"solid\",\"color\":\"@divider\",\"top\":\"@header_top\",\"bottom\":\"@header_background\",\"radius\":0,\"border\":0,\"borderColor\":\"@divider\",\"taper\":0,\"grid\":0,\"gridColor\":\"@background\"}],\"clip\":false,\"repeat\":{\"count\":4,\"columns\":2,\"dx\":282,\"dy\":125,\"turn\":0,\"start\":0,\"spin\":0}},{\"id\":50,\"kind\":\"group\",\"name\":\"Label\",\"hidden\":false,\"at\":{\"wide\":{\"x\":14,\"y\":4,\"w\":269,\"h\":92},\"tall\":null},\"bind\":{},\"children\":[{\"id\":42,\"kind\":\"box\",\"name\":\"Paper\",\"hidden\":false,\"at\":{\"wide\":{\"x\":91,\"y\":-2,\"w\":180,\"h\":96},\"tall\":null},\"bind\":{},\"fill\":\"solid\",\"color\":\"@background\",\"top\":\"@header_top\",\"bottom\":\"@header_background\",\"radius\":4,\"border\":0,\"borderColor\":\"@divider\",\"taper\":0,\"grid\":0,\"gridColor\":\"@background\",\"locked\":true},{\"id\":127,\"kind\":\"cover\",\"name\":\"\",\"hidden\":false,\"at\":{\"wide\":{\"x\":0,\"y\":-2,\"w\":96,\"h\":96},\"tall\":null},\"bind\":{\"show\":{\"when\":{\"on\":\"cover\",\"not\":false}}},\"shape\":\"square\",\"placeholder\":\"@divider\",\"reflection\":false,\"corner\":0,\"locked\":true},{\"id\":43,\"kind\":\"box\",\"name\":\"Rule\",\"hidden\":false,\"at\":{\"wide\":{\"x\":109,\"y\":22,\"w\":160,\"h\":1},\"tall\":null},\"bind\":{},\"fill\":\"solid\",\"color\":\"#ffffb8\",\"top\":\"@header_top\",\"bottom\":\"@header_background\",\"radius\":0,\"border\":0,\"borderColor\":\"@divider\",\"taper\":0,\"grid\":0,\"gridColor\":\"@background\"},{\"id\":44,\"kind\":\"box\",\"name\":\"Rule\",\"hidden\":false,\"at\":{\"wide\":{\"x\":113,\"y\":45,\"w\":156,\"h\":1},\"tall\":null},\"bind\":{},\"fill\":\"solid\",\"color\":\"#ffffb8\",\"top\":\"@header_top\",\"bottom\":\"@header_background\",\"radius\":0,\"border\":0,\"borderColor\":\"@divider\",\"taper\":0,\"grid\":0,\"gridColor\":\"@background\"},{\"id\":45,\"kind\":\"box\",\"name\":\"Stripe\",\"hidden\":true,\"at\":{\"wide\":{\"x\":0,\"y\":48,\"w\":269,\"h\":4},\"tall\":null},\"bind\":{},\"fill\":\"solid\",\"color\":\"#e89828\",\"top\":\"@header_top\",\"bottom\":\"@header_background\",\"radius\":0,\"border\":0,\"borderColor\":\"@divider\",\"taper\":0,\"grid\":0,\"gridColor\":\"@background\"},{\"id\":46,\"kind\":\"box\",\"name\":\"Band\",\"hidden\":true,\"at\":{\"wide\":{\"x\":0,\"y\":52,\"w\":269,\"h\":31},\"tall\":null},\"bind\":{},\"fill\":\"solid\",\"color\":\"#b03020\",\"top\":\"@header_top\",\"bottom\":\"@header_background\",\"radius\":0,\"border\":0,\"borderColor\":\"@divider\",\"taper\":0,\"grid\":0,\"gridColor\":\"@background\"},{\"id\":47,\"kind\":\"box\",\"name\":\"Stripe\",\"hidden\":true,\"at\":{\"wide\":{\"x\":0,\"y\":83,\"w\":269,\"h\":4},\"tall\":null},\"bind\":{},\"fill\":\"solid\",\"color\":\"#e89828\",\"top\":\"@header_top\",\"bottom\":\"@header_background\",\"radius\":0,\"border\":0,\"borderColor\":\"@divider\",\"taper\":0,\"grid\":0,\"gridColor\":\"@background\"},{\"id\":48,\"kind\":\"text\",\"name\":\"\",\"hidden\":false,\"at\":{\"wide\":{\"x\":229,\"y\":44,\"w\":42,\"h\":30,\"align\":\"center\"},\"tall\":null},\"bind\":{},\"source\":\"custom\",\"custom\":\"A\",\"size\":\"large\",\"align\":\"left\",\"color\":\"@selection_background\",\"scroll\":false},{\"id\":49,\"kind\":\"text\",\"name\":\"\",\"hidden\":false,\"at\":{\"wide\":{\"x\":229,\"y\":63,\"w\":42,\"h\":31,\"align\":\"center\"},\"tall\":null},\"bind\":{},\"source\":\"codec\",\"custom\":\"Hello\",\"size\":\"small\",\"align\":\"left\",\"color\":\"@selection_background\",\"scroll\":false},{\"id\":34,\"kind\":\"text\",\"name\":\"\",\"hidden\":false,\"at\":{\"wide\":{\"x\":95,\"y\":2,\"w\":174,\"h\":20,\"align\":\"right\"},\"tall\":null},\"bind\":{},\"source\":\"song\",\"custom\":\"Hello\",\"size\":\"large\",\"align\":\"left\",\"color\":\"@selection_background\",\"scroll\":true},{\"id\":36,\"kind\":\"text\",\"name\":\"\",\"hidden\":false,\"at\":{\"wide\":{\"x\":95,\"y\":23,\"w\":174,\"h\":20,\"align\":\"right\"},\"tall\":null},\"bind\":{\"show\":{\"when\":{\"on\":\"feedback\",\"not\":true}},\"color\":{\"when\":{\"on\":\"lyric\"},\"color\":\"#282020\"}},\"source\":\"lyric\",\"custom\":\"Hello\",\"size\":\"medium\",\"align\":\"left\",\"color\":\"@selection_background\",\"scroll\":true}],\"clip\":false,\"repeat\":null},{\"id\":65,\"kind\":\"group\",\"name\":\"Window\",\"hidden\":false,\"at\":{\"wide\":{\"x\":54,\"y\":53,\"w\":189,\"h\":39},\"tall\":null},\"bind\":{},\"children\":[{\"id\":51,\"kind\":\"box\",\"name\":\"Frame\",\"hidden\":false,\"at\":{\"wide\":{\"x\":0,\"y\":0,\"w\":189,\"h\":39},\"tall\":null},\"bind\":{},\"fill\":\"solid\",\"color\":\"@background\",\"top\":\"@header_top\",\"bottom\":\"@header_background\",\"radius\":5,\"border\":0,\"borderColor\":\"@divider\",\"taper\":0,\"grid\":0,\"gridColor\":\"@background\"},{\"id\":52,\"kind\":\"box\",\"name\":\"Glass\",\"hidden\":false,\"at\":{\"wide\":{\"x\":2,\"y\":2,\"w\":185,\"h\":35},\"tall\":null},\"bind\":{},\"fill\":\"solid\",\"color\":\"@divider\",\"top\":\"@header_top\",\"bottom\":\"@header_background\",\"radius\":4,\"border\":0,\"borderColor\":\"@divider\",\"taper\":0,\"grid\":0,\"gridColor\":\"@background\"},{\"id\":63,\"kind\":\"group\",\"name\":\"Reels\",\"hidden\":false,\"at\":{\"wide\":{\"x\":2,\"y\":2,\"w\":185,\"h\":35},\"tall\":null},\"bind\":{},\"children\":[{\"id\":53,\"kind\":\"circle\",\"name\":\"Tape\",\"hidden\":false,\"at\":{\"wide\":{\"x\":6,\"y\":-9,\"w\":53,\"h\":53},\"tall\":null},\"bind\":{\"w\":{\"source\":\"progress\",\"from\":100,\"to\":48},\"h\":{\"source\":\"progress\",\"from\":100,\"to\":48}},\"color\":\"@selection_background\",\"thickness\":0},{\"id\":54,\"kind\":\"circle\",\"name\":\"Hub\",\"hidden\":false,\"at\":{\"wide\":{\"x\":22,\"y\":7,\"w\":21,\"h\":21},\"tall\":null},\"bind\":{},\"color\":\"#ffffb8\",\"thickness\":0},{\"id\":55,\"kind\":\"circle\",\"name\":\"Hole\",\"hidden\":false,\"at\":{\"wide\":{\"x\":26,\"y\":11,\"w\":13,\"h\":13},\"tall\":null},\"bind\":{},\"color\":\"#181418\",\"thickness\":0},{\"id\":57,\"kind\":\"group\",\"name\":\"Teeth\",\"hidden\":false,\"at\":{\"wide\":{\"x\":26,\"y\":11,\"w\":13,\"h\":13},\"tall\":null},\"bind\":{},\"children\":[{\"id\":56,\"kind\":\"circle\",\"name\":\"Tooth\",\"hidden\":false,\"at\":{\"wide\":{\"x\":4,\"y\":-1,\"w\":4,\"h\":4},\"tall\":null},\"bind\":{},\"color\":\"#f0e4c8\",\"thickness\":0}],\"clip\":false,\"repeat\":{\"count\":3,\"columns\":1,\"dx\":0,\"dy\":0,\"turn\":120,\"start\":0,\"spin\":-8}},{\"id\":58,\"kind\":\"circle\",\"name\":\"Tape\",\"hidden\":false,\"at\":{\"wide\":{\"x\":126,\"y\":-9,\"w\":53,\"h\":53},\"tall\":null},\"bind\":{\"w\":{\"source\":\"progress\",\"from\":48,\"to\":100},\"h\":{\"source\":\"progress\",\"from\":48,\"to\":100}},\"color\":\"@selection_background\",\"thickness\":0},{\"id\":59,\"kind\":\"circle\",\"name\":\"Hub\",\"hidden\":false,\"at\":{\"wide\":{\"x\":142,\"y\":7,\"w\":21,\"h\":21},\"tall\":null},\"bind\":{},\"color\":\"#ffffb8\",\"thickness\":0},{\"id\":60,\"kind\":\"circle\",\"name\":\"Hole\",\"hidden\":false,\"at\":{\"wide\":{\"x\":146,\"y\":11,\"w\":13,\"h\":13},\"tall\":null},\"bind\":{},\"color\":\"#181418\",\"thickness\":0},{\"id\":62,\"kind\":\"group\",\"name\":\"Teeth\",\"hidden\":false,\"at\":{\"wide\":{\"x\":146,\"y\":11,\"w\":13,\"h\":13},\"tall\":null},\"bind\":{},\"children\":[{\"id\":61,\"kind\":\"circle\",\"name\":\"Tooth\",\"hidden\":false,\"at\":{\"wide\":{\"x\":4,\"y\":-1,\"w\":4,\"h\":4},\"tall\":null},\"bind\":{},\"color\":\"#f0e4c8\",\"thickness\":0}],\"clip\":false,\"repeat\":{\"count\":3,\"columns\":1,\"dx\":0,\"dy\":0,\"turn\":120,\"start\":0,\"spin\":-8}}],\"clip\":true,\"repeat\":null},{\"id\":64,\"kind\":\"symbol\",\"name\":\"\",\"hidden\":false,\"at\":{\"wide\":{\"x\":86,\"y\":10,\"w\":18,\"h\":18},\"tall\":null},\"bind\":{},\"mark\":\"state\",\"color\":\"@selection_background\"}],\"clip\":false,\"repeat\":null},{\"id\":66,\"kind\":\"box\",\"name\":\"Head\",\"hidden\":false,\"at\":{\"wide\":{\"x\":60,\"y\":102,\"w\":177,\"h\":38},\"tall\":null},\"bind\":{},\"fill\":\"solid\",\"color\":\"@background\",\"top\":\"@header_top\",\"bottom\":\"@header_background\",\"radius\":0,\"border\":0,\"borderColor\":\"@divider\",\"taper\":12,\"grid\":0,\"gridColor\":\"@background\"},{\"id\":67,\"kind\":\"circle\",\"name\":\"Guide\",\"hidden\":false,\"at\":{\"wide\":{\"x\":88,\"y\":111,\"w\":11,\"h\":9},\"tall\":null},\"bind\":{},\"color\":\"@selection_background\",\"thickness\":0},{\"id\":68,\"kind\":\"circle\",\"name\":\"Guide\",\"hidden\":false,\"at\":{\"wide\":{\"x\":201,\"y\":111,\"w\":9,\"h\":9},\"tall\":null},\"bind\":{},\"color\":\"@selection_background\",\"thickness\":0},{\"id\":69,\"kind\":\"box\",\"name\":\"Slot\",\"hidden\":false,\"at\":{\"wide\":{\"x\":76,\"y\":126,\"w\":145,\"h\":14},\"tall\":null},\"bind\":{},\"fill\":\"solid\",\"color\":\"@divider\",\"top\":\"@header_top\",\"bottom\":\"@header_background\",\"radius\":0,\"border\":0,\"borderColor\":\"@divider\",\"taper\":0,\"grid\":0,\"gridColor\":\"@background\"},{\"id\":70,\"kind\":\"box\",\"name\":\"Progress track\",\"hidden\":false,\"at\":{\"wide\":{\"x\":76,\"y\":130,\"w\":145,\"h\":3},\"tall\":null},\"bind\":{},\"fill\":\"solid\",\"color\":\"#5e5c64\",\"top\":\"@header_top\",\"bottom\":\"@header_background\",\"radius\":0,\"border\":0,\"borderColor\":\"@divider\",\"taper\":0,\"grid\":0,\"gridColor\":\"@background\"},{\"id\":71,\"kind\":\"box\",\"name\":\"Progress\",\"hidden\":false,\"at\":{\"wide\":{\"x\":76,\"y\":130,\"w\":145,\"h\":3},\"tall\":null},\"bind\":{\"w\":{\"source\":\"progress_volume\",\"from\":0,\"to\":100},\"color\":{\"when\":{\"on\":\"volume\"},\"color\":\"#f0e4c8\"}},\"fill\":\"solid\",\"color\":\"@text_secondary\",\"top\":\"@header_top\",\"bottom\":\"@header_background\",\"radius\":0,\"border\":0,\"borderColor\":\"@divider\",\"taper\":0,\"grid\":0,\"gridColor\":\"@background\"},{\"id\":72,\"kind\":\"text\",\"name\":\"\",\"hidden\":false,\"at\":{\"wide\":{\"x\":6,\"y\":102,\"w\":286,\"h\":16},\"tall\":null},\"bind\":{},\"source\":\"elapsed\",\"custom\":\"Hello\",\"size\":\"small\",\"align\":\"left\",\"color\":\"@text\",\"scroll\":false},{\"id\":73,\"kind\":\"text\",\"name\":\"\",\"hidden\":false,\"at\":{\"wide\":{\"x\":6,\"y\":102,\"w\":286,\"h\":16,\"align\":\"right\"},\"tall\":null},\"bind\":{},\"source\":\"remaining\",\"custom\":\"Hello\",\"size\":\"small\",\"align\":\"left\",\"color\":\"@text\",\"scroll\":false},{\"id\":129,\"kind\":\"text\",\"name\":\"Messages\",\"hidden\":false,\"at\":{\"wide\":{\"x\":9,\"y\":26,\"w\":255,\"h\":20,\"align\":\"right\"},\"tall\":null},\"bind\":{},\"source\":\"feedback\",\"custom\":\"Hello\",\"size\":\"medium\",\"align\":\"left\",\"color\":\"@selection_background\",\"scroll\":false}],\"clip\":false,\"repeat\":null},{\"id\":109,\"kind\":\"group\",\"name\":\"Cassette\",\"hidden\":false,\"at\":{\"wide\":null,\"tall\":{\"x\":8,\"y\":31,\"w\":153,\"h\":100}},\"bind\":{},\"children\":[{\"id\":75,\"kind\":\"box\",\"name\":\"Shell\",\"hidden\":false,\"at\":{\"wide\":null,\"tall\":{\"x\":0,\"y\":0,\"w\":153,\"h\":100}},\"bind\":{},\"fill\":\"solid\",\"color\":\"@divider\",\"top\":\"@header_top\",\"bottom\":\"@header_background\",\"radius\":6,\"border\":0,\"borderColor\":\"@divider\",\"taper\":0,\"grid\":0,\"gridColor\":\"@background\"},{\"id\":76,\"kind\":\"box\",\"name\":\"Shine\",\"hidden\":false,\"at\":{\"wide\":null,\"tall\":{\"x\":6,\"y\":1,\"w\":141,\"h\":1}},\"bind\":{},\"fill\":\"solid\",\"color\":\"@divider\",\"top\":\"@header_top\",\"bottom\":\"@header_background\",\"radius\":0,\"border\":0,\"borderColor\":\"@divider\",\"taper\":0,\"grid\":0,\"gridColor\":\"@background\"},{\"id\":79,\"kind\":\"group\",\"name\":\"Screws\",\"hidden\":false,\"at\":{\"wide\":null,\"tall\":{\"x\":4,\"y\":4,\"w\":5,\"h\":5}},\"bind\":{},\"children\":[{\"id\":77,\"kind\":\"circle\",\"name\":\"Screw\",\"hidden\":false,\"at\":{\"wide\":null,\"tall\":{\"x\":0,\"y\":0,\"w\":5,\"h\":5}},\"bind\":{},\"color\":\"@text\",\"thickness\":0},{\"id\":78,\"kind\":\"box\",\"name\":\"Slot\",\"hidden\":false,\"at\":{\"wide\":null,\"tall\":{\"x\":1,\"y\":2,\"w\":3,\"h\":1}},\"bind\":{},\"fill\":\"solid\",\"color\":\"@divider\",\"top\":\"@header_top\",\"bottom\":\"@header_background\",\"radius\":0,\"border\":0,\"borderColor\":\"@divider\",\"taper\":0,\"grid\":0,\"gridColor\":\"@background\"}],\"clip\":false,\"repeat\":{\"count\":4,\"columns\":2,\"dx\":140,\"dy\":86,\"turn\":0,\"start\":0,\"spin\":0}},{\"id\":87,\"kind\":\"group\",\"name\":\"Label\",\"hidden\":false,\"at\":{\"wide\":null,\"tall\":{\"x\":12,\"y\":5,\"w\":129,\"h\":63}},\"bind\":{},\"children\":[{\"id\":80,\"kind\":\"box\",\"name\":\"Paper\",\"hidden\":false,\"at\":{\"wide\":null,\"tall\":{\"x\":0,\"y\":0,\"w\":129,\"h\":63}},\"bind\":{},\"fill\":\"solid\",\"color\":\"@background\",\"top\":\"@header_top\",\"bottom\":\"@header_background\",\"radius\":0,\"border\":0,\"borderColor\":\"@divider\",\"taper\":0,\"grid\":0,\"gridColor\":\"@background\"},{\"id\":81,\"kind\":\"box\",\"name\":\"Rule\",\"hidden\":false,\"at\":{\"wide\":null,\"tall\":{\"x\":5,\"y\":23,\"w\":119,\"h\":1}},\"bind\":{},\"fill\":\"solid\",\"color\":\"#b8a888\",\"top\":\"@header_top\",\"bottom\":\"@header_background\",\"radius\":0,\"border\":0,\"borderColor\":\"@divider\",\"taper\":0,\"grid\":0,\"gridColor\":\"@background\"},{\"id\":82,\"kind\":\"box\",\"name\":\"Stripe\",\"hidden\":false,\"at\":{\"wide\":null,\"tall\":{\"x\":0,\"y\":26,\"w\":129,\"h\":3}},\"bind\":{},\"fill\":\"solid\",\"color\":\"@selection_background\",\"top\":\"@header_top\",\"bottom\":\"@header_background\",\"radius\":0,\"border\":0,\"borderColor\":\"@divider\",\"taper\":0,\"grid\":0,\"gridColor\":\"@background\"},{\"id\":83,\"kind\":\"box\",\"name\":\"Band\",\"hidden\":false,\"at\":{\"wide\":null,\"tall\":{\"x\":0,\"y\":29,\"w\":129,\"h\":27}},\"bind\":{},\"fill\":\"solid\",\"color\":\"@text\",\"top\":\"@header_top\",\"bottom\":\"@header_background\",\"radius\":0,\"border\":0,\"borderColor\":\"@divider\",\"taper\":0,\"grid\":0,\"gridColor\":\"@background\"},{\"id\":84,\"kind\":\"box\",\"name\":\"Stripe\",\"hidden\":false,\"at\":{\"wide\":null,\"tall\":{\"x\":0,\"y\":56,\"w\":129,\"h\":3}},\"bind\":{},\"fill\":\"solid\",\"color\":\"@selection_background\",\"top\":\"@header_top\",\"bottom\":\"@header_background\",\"radius\":0,\"border\":0,\"borderColor\":\"@divider\",\"taper\":0,\"grid\":0,\"gridColor\":\"@background\"},{\"id\":85,\"kind\":\"text\",\"name\":\"\",\"hidden\":false,\"at\":{\"wide\":null,\"tall\":{\"x\":5,\"y\":1,\"w\":14,\"h\":20}},\"bind\":{},\"source\":\"custom\",\"custom\":\"A\",\"size\":\"large\",\"align\":\"left\",\"color\":\"@selection_background\",\"scroll\":false},{\"id\":86,\"kind\":\"text\",\"name\":\"\",\"hidden\":false,\"at\":{\"wide\":null,\"tall\":{\"x\":80,\"y\":5,\"w\":44,\"h\":16,\"align\":\"right\"}},\"bind\":{},\"source\":\"codec\",\"custom\":\"Hello\",\"size\":\"small\",\"align\":\"left\",\"color\":\"@selection_background\",\"scroll\":false}],\"clip\":false,\"repeat\":null},{\"id\":102,\"kind\":\"group\",\"name\":\"Window\",\"hidden\":false,\"at\":{\"wide\":null,\"tall\":{\"x\":26,\"y\":30,\"w\":101,\"h\":35}},\"bind\":{},\"children\":[{\"id\":88,\"kind\":\"box\",\"name\":\"Frame\",\"hidden\":false,\"at\":{\"wide\":null,\"tall\":{\"x\":0,\"y\":0,\"w\":101,\"h\":35}},\"bind\":{},\"fill\":\"solid\",\"color\":\"@background\",\"top\":\"@header_top\",\"bottom\":\"@header_background\",\"radius\":5,\"border\":0,\"borderColor\":\"@divider\",\"taper\":0,\"grid\":0,\"gridColor\":\"@background\"},{\"id\":89,\"kind\":\"box\",\"name\":\"Glass\",\"hidden\":false,\"at\":{\"wide\":null,\"tall\":{\"x\":2,\"y\":2,\"w\":97,\"h\":31}},\"bind\":{},\"fill\":\"solid\",\"color\":\"@divider\",\"top\":\"@header_top\",\"bottom\":\"@header_background\",\"radius\":4,\"border\":0,\"borderColor\":\"@divider\",\"taper\":0,\"grid\":0,\"gridColor\":\"@background\"},{\"id\":100,\"kind\":\"group\",\"name\":\"Reels\",\"hidden\":false,\"at\":{\"wide\":null,\"tall\":{\"x\":2,\"y\":2,\"w\":97,\"h\":31}},\"bind\":{},\"children\":[{\"id\":90,\"kind\":\"circle\",\"name\":\"Tape\",\"hidden\":false,\"at\":{\"wide\":null,\"tall\":{\"x\":3,\"y\":-4,\"w\":39,\"h\":39}},\"bind\":{\"w\":{\"source\":\"progress\",\"from\":100,\"to\":49},\"h\":{\"source\":\"progress\",\"from\":100,\"to\":49}},\"color\":\"@selection_background\",\"thickness\":0},{\"id\":91,\"kind\":\"circle\",\"name\":\"Hub\",\"hidden\":false,\"at\":{\"wide\":null,\"tall\":{\"x\":14,\"y\":7,\"w\":17,\"h\":17}},\"bind\":{},\"color\":\"@text\",\"thickness\":0},{\"id\":92,\"kind\":\"circle\",\"name\":\"Hole\",\"hidden\":false,\"at\":{\"wide\":null,\"tall\":{\"x\":17,\"y\":10,\"w\":11,\"h\":11}},\"bind\":{},\"color\":\"@divider\",\"thickness\":0},{\"id\":94,\"kind\":\"group\",\"name\":\"Teeth\",\"hidden\":false,\"at\":{\"wide\":null,\"tall\":{\"x\":17,\"y\":10,\"w\":11,\"h\":11}},\"bind\":{},\"children\":[{\"id\":93,\"kind\":\"circle\",\"name\":\"Tooth\",\"hidden\":false,\"at\":{\"wide\":null,\"tall\":{\"x\":4,\"y\":0,\"w\":3,\"h\":3}},\"bind\":{},\"color\":\"#f0e4c8\",\"thickness\":0}],\"clip\":false,\"repeat\":{\"count\":3,\"columns\":1,\"dx\":0,\"dy\":0,\"turn\":120,\"start\":0,\"spin\":-8}},{\"id\":95,\"kind\":\"circle\",\"name\":\"Tape\",\"hidden\":false,\"at\":{\"wide\":null,\"tall\":{\"x\":55,\"y\":-4,\"w\":39,\"h\":39}},\"bind\":{\"w\":{\"source\":\"progress\",\"from\":49,\"to\":100},\"h\":{\"source\":\"progress\",\"from\":49,\"to\":100}},\"color\":\"@selection_background\",\"thickness\":0},{\"id\":96,\"kind\":\"circle\",\"name\":\"Hub\",\"hidden\":false,\"at\":{\"wide\":null,\"tall\":{\"x\":66,\"y\":7,\"w\":17,\"h\":17}},\"bind\":{},\"color\":\"@text_secondary\",\"thickness\":0},{\"id\":97,\"kind\":\"circle\",\"name\":\"Hole\",\"hidden\":false,\"at\":{\"wide\":null,\"tall\":{\"x\":69,\"y\":10,\"w\":11,\"h\":11}},\"bind\":{},\"color\":\"@divider\",\"thickness\":0},{\"id\":99,\"kind\":\"group\",\"name\":\"Teeth\",\"hidden\":false,\"at\":{\"wide\":null,\"tall\":{\"x\":69,\"y\":10,\"w\":11,\"h\":11}},\"bind\":{},\"children\":[{\"id\":98,\"kind\":\"circle\",\"name\":\"Tooth\",\"hidden\":false,\"at\":{\"wide\":null,\"tall\":{\"x\":4,\"y\":0,\"w\":3,\"h\":3}},\"bind\":{},\"color\":\"#f0e4c8\",\"thickness\":0}],\"clip\":false,\"repeat\":{\"count\":3,\"columns\":1,\"dx\":0,\"dy\":0,\"turn\":120,\"start\":0,\"spin\":-8}}],\"clip\":true,\"repeat\":null},{\"id\":101,\"kind\":\"symbol\",\"name\":\"\",\"hidden\":false,\"at\":{\"wide\":null,\"tall\":{\"x\":42,\"y\":8,\"w\":18,\"h\":18}},\"bind\":{},\"mark\":\"state\",\"color\":\"#f0e4c8\"}],\"clip\":false,\"repeat\":null},{\"id\":103,\"kind\":\"box\",\"name\":\"Head\",\"hidden\":false,\"at\":{\"wide\":null,\"tall\":{\"x\":26,\"y\":72,\"w\":101,\"h\":28}},\"bind\":{},\"fill\":\"solid\",\"color\":\"@background\",\"top\":\"@header_top\",\"bottom\":\"@header_background\",\"radius\":0,\"border\":0,\"borderColor\":\"@divider\",\"taper\":8,\"grid\":0,\"gridColor\":\"@background\"},{\"id\":104,\"kind\":\"circle\",\"name\":\"Guide\",\"hidden\":false,\"at\":{\"wide\":null,\"tall\":{\"x\":47,\"y\":79,\"w\":7,\"h\":7}},\"bind\":{},\"color\":\"@selection_background\",\"thickness\":0},{\"id\":105,\"kind\":\"circle\",\"name\":\"Guide\",\"hidden\":false,\"at\":{\"wide\":null,\"tall\":{\"x\":99,\"y\":79,\"w\":7,\"h\":7}},\"bind\":{},\"color\":\"@selection_background\",\"thickness\":0},{\"id\":106,\"kind\":\"box\",\"name\":\"Slot\",\"hidden\":false,\"at\":{\"wide\":null,\"tall\":{\"x\":38,\"y\":89,\"w\":77,\"h\":11}},\"bind\":{},\"fill\":\"solid\",\"color\":\"#181418\",\"top\":\"@header_top\",\"bottom\":\"@header_background\",\"radius\":0,\"border\":0,\"borderColor\":\"@divider\",\"taper\":0,\"grid\":0,\"gridColor\":\"@background\"},{\"id\":107,\"kind\":\"box\",\"name\":\"Progress track\",\"hidden\":false,\"at\":{\"wide\":null,\"tall\":{\"x\":38,\"y\":92,\"w\":77,\"h\":3}},\"bind\":{},\"fill\":\"solid\",\"color\":\"#545454\",\"top\":\"@header_top\",\"bottom\":\"@header_background\",\"radius\":0,\"border\":0,\"borderColor\":\"@divider\",\"taper\":0,\"grid\":0,\"gridColor\":\"@background\"},{\"id\":108,\"kind\":\"box\",\"name\":\"Progress\",\"hidden\":false,\"at\":{\"wide\":null,\"tall\":{\"x\":38,\"y\":92,\"w\":77,\"h\":3}},\"bind\":{\"w\":{\"source\":\"progress_volume\",\"from\":0,\"to\":100},\"color\":{\"when\":{\"on\":\"volume\"},\"color\":\"#f0e4c8\"}},\"fill\":\"solid\",\"color\":\"@text\",\"top\":\"@header_top\",\"bottom\":\"@header_background\",\"radius\":0,\"border\":0,\"borderColor\":\"@divider\",\"taper\":0,\"grid\":0,\"gridColor\":\"@background\"}],\"clip\":false,\"repeat\":null,\"locked\":true},{\"id\":122,\"kind\":\"group\",\"name\":\"Card\",\"hidden\":false,\"at\":{\"wide\":null,\"tall\":{\"x\":8,\"y\":140,\"w\":153,\"h\":109}},\"bind\":{},\"children\":[{\"id\":110,\"kind\":\"box\",\"name\":\"Paper\",\"hidden\":false,\"at\":{\"wide\":null,\"tall\":{\"x\":0,\"y\":0,\"w\":153,\"h\":109}},\"bind\":{},\"fill\":\"solid\",\"color\":\"@background\",\"top\":\"@header_top\",\"bottom\":\"@header_background\",\"radius\":0,\"border\":0,\"borderColor\":\"@divider\",\"taper\":0,\"grid\":0,\"gridColor\":\"@background\"},{\"id\":111,\"kind\":\"box\",\"name\":\"Edge\",\"hidden\":false,\"at\":{\"wide\":null,\"tall\":{\"x\":0,\"y\":0,\"w\":153,\"h\":2}},\"bind\":{},\"fill\":\"solid\",\"color\":\"@selection_background\",\"top\":\"@header_top\",\"bottom\":\"@header_background\",\"radius\":0,\"border\":0,\"borderColor\":\"@divider\",\"taper\":0,\"grid\":0,\"gridColor\":\"@background\"},{\"id\":113,\"kind\":\"group\",\"name\":\"Rules\",\"hidden\":false,\"at\":{\"wide\":null,\"tall\":{\"x\":8,\"y\":24,\"w\":137,\"h\":1}},\"bind\":{},\"children\":[{\"id\":112,\"kind\":\"box\",\"name\":\"Rule\",\"hidden\":false,\"at\":{\"wide\":null,\"tall\":{\"x\":0,\"y\":0,\"w\":137,\"h\":1}},\"bind\":{},\"fill\":\"solid\",\"color\":\"@text\",\"top\":\"@header_top\",\"bottom\":\"@header_background\",\"radius\":0,\"border\":0,\"borderColor\":\"@divider\",\"taper\":0,\"grid\":0,\"gridColor\":\"@background\"}],\"clip\":false,\"repeat\":{\"count\":3,\"columns\":1,\"dx\":0,\"dy\":23,\"turn\":0,\"start\":0,\"spin\":0}},{\"id\":114,\"kind\":\"text\",\"name\":\"\",\"hidden\":false,\"at\":{\"wide\":null,\"tall\":{\"x\":8,\"y\":2,\"w\":137,\"h\":20,\"align\":\"center\"}},\"bind\":{},\"source\":\"song\",\"custom\":\"Hello\",\"size\":\"large\",\"align\":\"left\",\"color\":\"@selection_background\",\"scroll\":true},{\"id\":115,\"kind\":\"text\",\"name\":\"\",\"hidden\":false,\"at\":{\"wide\":null,\"tall\":{\"x\":8,\"y\":25,\"w\":137,\"h\":20,\"align\":\"center\"}},\"bind\":{},\"source\":\"artist\",\"custom\":\"Hello\",\"size\":\"medium\",\"align\":\"left\",\"color\":\"@selection_background\",\"scroll\":true},{\"id\":116,\"kind\":\"text\",\"name\":\"\",\"hidden\":false,\"at\":{\"wide\":null,\"tall\":{\"x\":8,\"y\":49,\"w\":137,\"h\":20,\"align\":\"center\"}},\"bind\":{\"show\":{\"when\":{\"on\":\"lyric\"}}},\"source\":\"lyric\",\"custom\":\"Hello\",\"size\":\"medium\",\"align\":\"left\",\"color\":\"#282020\",\"scroll\":true},{\"id\":117,\"kind\":\"text\",\"name\":\"\",\"hidden\":false,\"at\":{\"wide\":null,\"tall\":{\"x\":8,\"y\":49,\"w\":137,\"h\":20,\"align\":\"center\"}},\"bind\":{\"show\":{\"when\":{\"on\":\"lyric\",\"not\":true}}},\"source\":\"album\",\"custom\":\"Hello\",\"size\":\"medium\",\"align\":\"left\",\"color\":\"@selection_background\",\"scroll\":true},{\"id\":119,\"kind\":\"text\",\"name\":\"\",\"hidden\":false,\"at\":{\"wide\":null,\"tall\":{\"x\":8,\"y\":73,\"w\":137,\"h\":16,\"align\":\"center\"}},\"bind\":{\"show\":{\"when\":{\"on\":\"feedback\",\"not\":true}}},\"source\":\"stream\",\"custom\":\"Hello\",\"size\":\"small\",\"align\":\"left\",\"color\":\"@selection_background\",\"scroll\":false},{\"id\":120,\"kind\":\"text\",\"name\":\"\",\"hidden\":false,\"at\":{\"wide\":null,\"tall\":{\"x\":8,\"y\":90,\"w\":137,\"h\":16}},\"bind\":{},\"source\":\"elapsed\",\"custom\":\"Hello\",\"size\":\"small\",\"align\":\"left\",\"color\":\"@selection_background\",\"scroll\":false},{\"id\":121,\"kind\":\"text\",\"name\":\"\",\"hidden\":false,\"at\":{\"wide\":null,\"tall\":{\"x\":8,\"y\":90,\"w\":137,\"h\":16,\"align\":\"right\"}},\"bind\":{},\"source\":\"remaining\",\"custom\":\"Hello\",\"size\":\"small\",\"align\":\"left\",\"color\":\"@selection_background\",\"scroll\":false},{\"id\":118,\"kind\":\"text\",\"name\":\"Messages\",\"hidden\":false,\"at\":{\"wide\":null,\"tall\":{\"x\":8,\"y\":73,\"w\":137,\"h\":16,\"align\":\"center\"}},\"bind\":{\"show\":{\"when\":{\"on\":\"feedback\"}}},\"source\":\"feedback\",\"custom\":\"Hello\",\"size\":\"small\",\"align\":\"left\",\"color\":\"@selection_background\",\"scroll\":false}],\"clip\":false,\"repeat\":null}]}"
+
+[home_scene]
+script = '''
+backdrop(x, y, width, height)
+if width > height {
+    let p0_0 = x + 180
+    let p0_1 = y + 4
+    let p0_2 = x + 313
+    let p0_3 = y + 137
+    let p0_4 = x + 176
+    let p0_5 = x + 185
+    menu(x, y, 176, 146)
+    rect(p0_4, y, 144, 146, #48252f)
+    rect(p0_4, y, 1, 146, #48252f)
+    if has_cover {
+        cover(p0_0, p0_1, 138)
+        clip(p0_0, p0_1, 5, 5)
+        ring((p0_5) * 16, (y + 9) * 16, 120, 80, #48252f)
+        unclip()
+        clip(p0_2, p0_1, 5, 5)
+        ring((p0_2) * 16, (y + 9) * 16, 120, 80, #48252f)
+        unclip()
+        clip(p0_0, p0_3, 5, 5)
+        ring((p0_5) * 16, (p0_3) * 16, 120, 80, #48252f)
+        unclip()
+        clip(p0_2, p0_3, 5, 5)
+        ring((p0_2) * 16, (p0_3) * 16, 120, 80, #48252f)
+        unclip()
+    } else {
+        rounded(p0_0, p0_1, 138, 138, 5, #dc8add)
+    }
+} else {
+    let p0_0 = x + 22
+    let p0_1 = y + 150
+    let p0_2 = x + 144
+    let p0_3 = y + 272
+    let p0_4 = y + 146
+    let p0_5 = x + 27
+    menu(x, y, 170, 146)
+    rect(x, p0_4, 170, 134, #48252f)
+    rect(x, p0_4, 170, 1, #48252f)
+    if has_cover {
+        cover(p0_0, p0_1, 127)
+        clip(p0_0, p0_1, 5, 5)
+        ring((p0_5) * 16, (y + 155) * 16, 120, 80, #48252f)
+        unclip()
+        clip(p0_2, p0_1, 5, 5)
+        ring((p0_2) * 16, (y + 155) * 16, 120, 80, #48252f)
+        unclip()
+        clip(p0_0, p0_3, 5, 5)
+        ring((p0_5) * 16, (p0_3) * 16, 120, 80, #48252f)
+        unclip()
+        clip(p0_2, p0_3, 5, 5)
+        ring((p0_2) * 16, (p0_3) * 16, 120, 80, #48252f)
+        unclip()
+    } else {
+        rounded(p0_0, p0_1, 127, 127, 5, #dc8add)
+    }
+}
+'''
+design = "{\"version\":2,\"screen\":\"home\",\"elements\":[{\"id\":28,\"kind\":\"box\",\"name\":\"Background\",\"hidden\":false,\"at\":{\"wide\":{\"x\":0,\"y\":0,\"w\":320,\"h\":146},\"tall\":{\"x\":0,\"y\":0,\"w\":170,\"h\":280}},\"bind\":{},\"fill\":\"wallpaper\",\"color\":\"@header_background\",\"top\":\"@header_top\",\"bottom\":\"@header_background\",\"radius\":0,\"border\":0,\"borderColor\":\"@divider\",\"taper\":0,\"grid\":0,\"gridColor\":\"@background\",\"locked\":true},{\"id\":29,\"kind\":\"menu\",\"name\":\"Menu\",\"hidden\":false,\"at\":{\"wide\":{\"x\":0,\"y\":0,\"w\":176,\"h\":146},\"tall\":{\"x\":0,\"y\":0,\"w\":170,\"h\":146}},\"bind\":{}},{\"id\":30,\"kind\":\"box\",\"name\":\"Art panel\",\"hidden\":false,\"at\":{\"wide\":{\"x\":176,\"y\":0,\"w\":144,\"h\":146},\"tall\":{\"x\":0,\"y\":146,\"w\":170,\"h\":134}},\"bind\":{},\"fill\":\"solid\",\"color\":\"@divider\",\"top\":\"@header_top\",\"bottom\":\"@header_background\",\"radius\":0,\"border\":0,\"borderColor\":\"@divider\",\"taper\":0,\"grid\":0,\"gridColor\":\"@background\"},{\"id\":31,\"kind\":\"box\",\"name\":\"Divider\",\"hidden\":false,\"at\":{\"wide\":{\"x\":176,\"y\":0,\"w\":1,\"h\":146},\"tall\":{\"x\":0,\"y\":146,\"w\":170,\"h\":1}},\"bind\":{},\"fill\":\"solid\",\"color\":\"@divider\",\"top\":\"@header_top\",\"bottom\":\"@header_background\",\"radius\":0,\"border\":0,\"borderColor\":\"@divider\",\"taper\":0,\"grid\":0,\"gridColor\":\"@background\"},{\"id\":32,\"kind\":\"cover\",\"name\":\"\",\"hidden\":false,\"at\":{\"wide\":{\"x\":180,\"y\":4,\"w\":138,\"h\":138},\"tall\":{\"x\":22,\"y\":150,\"w\":127,\"h\":127}},\"bind\":{},\"shape\":\"square\",\"placeholder\":\"#dc8add\",\"reflection\":true,\"corner\":5}],\"upright\":\"own\"}"
